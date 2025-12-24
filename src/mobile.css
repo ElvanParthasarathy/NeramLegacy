@@ -1,0 +1,346 @@
+/* ---- Mobile CSS: Final Compact Version (Optimized Fake Glass) ---- */
+
+/* 1. GLOBAL OVERRIDE: Hide mobile-only elements on Desktop */
+.nav-icon { display: none; }
+.title-pill { display: none; } 
+.nav-links { display: none; } 
+.logo-pill { display: none; } 
+.cta-pill { display: none; } 
+.profile-pill { display: none; } 
+
+/* ---- COLOR CONFIGURATION ---- */
+:root {
+  /* Core accent color #0056b3 */
+  --mobile-accent: #0056b3; 
+}
+
+/* ---- MOBILE STYLES (Max-Width 768px) ---- */
+@media (max-width: 768px) {
+
+  /* 0. STABILIZE VIEWPORT & PREVENT ZOOM */
+  html, body {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important; 
+    -webkit-text-size-adjust: 100%; 
+    touch-action: manipulation; 
+  }
+
+  * { 
+    -webkit-tap-highlight-color: transparent; 
+    outline: none; 
+    box-sizing: border-box !important; 
+  }
+
+  /* SHOW MOBILE ELEMENTS */
+  .nav-icon { display: block !important; }
+  .nav-links { display: flex !important; }
+  .title-pill { display: none !important; }
+  .logo-pill { display: none !important; }
+  .navbar .cta-pill { display: none !important; } 
+  .profile-pill { display: flex !important; }
+
+  /* BLOCK DESKTOP CSS */
+  .sidebar { display: none !important; } 
+  .appearance-section { display: none !important; }
+  
+  /* FIX: Center Content Vertically and Horizontally */
+  #main-viewport { 
+    padding: 15px 10px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important; 
+    align-items: center !important;     
+    min-height: 85vh !important;        
+    width: 100% !important;
+  } 
+
+  /* 3. Body Adjustment */
+  body { padding-bottom: 110px; } 
+
+  /* 4. Reset Desktop Navbar Wrapper */
+  .navbar {
+    position: static; height: 0; width: 0;
+    padding: 0; border: none; pointer-events: none;
+    background: transparent !important;
+  }
+  
+  #content { transform: none !important; overflow: visible !important; }
+  
+  .nav-content {
+    background: transparent !important;
+    transform: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    width: 100%; height: 0; padding: 0; margin: 0;
+    overflow: visible !important;
+    pointer-events: none;
+  }
+  
+  .nav-elements { display: block; width: 100%; overflow: visible !important; }
+
+  /* ---- 5.5. PROFILE PILL (Top Right) - UPDATED TO FAKE GLASS ---- */
+  .profile-pill {
+    position: fixed; top: 15px; right: 15px;
+    z-index: 9998 !important; pointer-events: auto;
+    height: 50px; 
+    width: auto; 
+    /* UPDATED: Fake glass background (No backdrop-filter for CPU speed) */
+    background: rgba(255, 255, 255, 0.98); 
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    border-radius: 50px;
+    display: flex !important; 
+    align-items: center; 
+    justify-content: flex-end; 
+    padding: 5px; 
+    gap: 10px; 
+  }
+  .profile-pill:active { transform: scale(0.95); }
+
+  .profile-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: rgba(0,0,0,0.05); 
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .profile-avatar .nav-icon { width: 24px; height: 24px; color: #555; }
+
+  .profile-text {
+    font-size: 0.95rem; 
+    font-weight: 800;
+    color: var(--mobile-accent); 
+    letter-spacing: 0.5px;
+    margin-left: 12px; 
+    margin-right: 2px; 
+  }
+
+  /* ---- GOOGLE STYLE BIG POP OVERLAY ---- */
+  .google-account-overlay {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+
+  .google-backdrop-blur {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.5); /* Static dimming for low-power CPUs */
+    z-index: -1;
+  }
+
+  .google-pop-container {
+    width: 100%; max-width: 350px; background: #f8fafd; border-radius: 28px;
+    box-shadow: 0 24px 48px rgba(0,0,0,0.2); overflow: hidden;
+    display: flex; flex-direction: column;
+    animation: googlePopIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  @keyframes googlePopIn {
+    from { opacity: 0; transform: scale(0.9) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .google-pop-header { 
+    padding: 16px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; /* Centers the email */
+    position: relative;      /* Base for close button */
+    width: 100%;
+  }
+
+  .close-btn-circle { 
+    position: absolute;      /* Absolute on right */
+    right: 16px; 
+    width: 32px; height: 32px;
+    background: #e8eaed; 
+    border: none; border-radius: 50%; 
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem; color: #5f6368; 
+    cursor: pointer; transition: background 0.2s; 
+  }
+  .close-btn-circle:active { background: #dadce0; }
+
+  .header-email { font-size: 0.85rem; color: #5f6368; font-weight: 500; }
+
+  .google-pop-content {
+    padding: 24px; display: flex; flex-direction: column; align-items: center;
+    background: white; margin: 0 8px; border-radius: 24px;
+  }
+
+  .main-profile-circle {
+    width: 80px; height: 80px; border-radius: 50%; background: var(--mobile-accent);
+    color: white; font-size: 2rem; display: flex; align-items: center; justify-content: center;
+    overflow: hidden; margin-bottom: 12px;
+  }
+  .main-profile-circle img { width: 100%; height: 100%; object-fit: cover; }
+
+  .user-greeting { font-size: 1.2rem; font-weight: 500; color: #202124; margin-bottom: 16px; }
+
+  .manage-acc-btn {
+    padding: 10px 24px; border-radius: 20px; border: 1px solid #dadce0;
+    background: white; color: #3c4043; font-weight: 500; font-size: 0.9rem;
+  }
+
+  .google-pop-footer { padding: 20px; display: flex; justify-content: center; }
+
+  .big-logout-btn {
+    width: 100%; padding: 14px; 
+    border-radius: 16px; 
+    background: #d93025; /* Solid Red Box */
+    border: none; 
+    color: #ffffff; 
+    font-weight: 700; font-size: 0.95rem;
+    box-shadow: 0 4px 12px rgba(217, 48, 37, 0.2);
+    transition: transform 0.1s;
+  }
+  .big-logout-btn:active { transform: scale(0.98); background: #b9281e; }
+
+  /* ---- 7. CONTENT RESIZING ---- */
+  .skills-container, .experience-container, .about-container, 
+  .contact-container, .hero-container {
+    padding-top: 85px !important; 
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+    box-sizing: border-box;
+    width: 100% !important;
+  }
+
+  /* ---- 8. NAV LINKS PILL (Bottom) - FAKE GLASS ---- */
+  .nav-links {
+    position: fixed; 
+    bottom: 24px; 
+    left: 50%; 
+    transform: translateX(-50%);
+    width: 92%; 
+    max-width: 420px; 
+    height: 60px; 
+    z-index: 9999 !important; 
+    pointer-events: auto;
+    background: rgba(255, 255, 255, 0.98); 
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    border-radius: 50px; 
+    margin: 0; 
+    padding: 5px; 
+    display: flex !important; 
+    align-items: center; 
+    justify-content: space-between; 
+    gap: 2px; 
+  }
+  
+  .nav-indicator { display: none !important; }
+
+  .nav-item {
+    background: transparent; box-shadow: none; border: none;
+    padding: 0;
+    flex: 1; 
+    height: 100%; 
+    border-radius: 40px; 
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 1px; 
+    transition: all 0.2s ease;
+  }
+  .nav-item:active { transform: scale(0.95); }
+  
+  .nav-item .nav-icon {
+    width: 1.4rem; 
+    height: 1.4rem; 
+    min-width: 1.4rem; 
+    color: #777; 
+    margin: 0; 
+    display: block; 
+  }
+  
+  .nav-item span { 
+    font-size: 0.70rem; 
+    font-weight: 700; 
+    line-height: 1; 
+    display: block; 
+    white-space: nowrap; 
+    color: #777; 
+    letter-spacing: -0.1px;
+    opacity: 0.9;
+  }
+
+  /* ACTIVE STATE */
+  .nav-item.active {
+    background: var(--mobile-accent) !important; 
+    box-shadow: 0 4px 12px rgba(0, 86, 179, 0.2); 
+  }
+  .nav-item.active .nav-icon, .nav-item.active span { color: #ffffff !important; opacity: 1; }
+}
+
+/* ---- PERFORMANCE FIXES (MOBILE ONLY) ---- */
+@media (max-width: 768px) {
+  body { background-attachment: scroll !important; }
+  
+  /* Disable blurs globally for low power CPUs */
+  * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+  .logo-pill, .title-pill, .nav-links, .navbar .cta-pill, body .glass-card {
+    background: rgba(255, 255, 255, 0.98) !important;
+    border: 1px solid rgba(0, 0, 0, 0.05) !important;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Scrollable Tabs */
+  .editor-tabs {
+    width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+    justify-content: flex-start;
+  }
+
+  .editor-tabs button {
+    flex: 0 0 auto;
+  }
+
+  /* Timetable Horizontal Scroll */
+  .timetable-builder {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 -15px;
+    padding: 0 15px;
+  }
+
+  .admin-timetable {
+    min-width: 800px; /* Force minimum width to maintain columns */
+  }
+
+  .timetable-controls {
+    flex-direction: column;
+    gap: 15px;
+    align-items: stretch;
+  }
+
+  /* Stacked Add Bar */
+  .add-item-bar {
+    flex-direction: column;
+  }
+
+  .btn-add {
+    width: 100%;
+  }
+
+  /* Counseling Grid Stacking */
+  .counseling-manager-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .list-item-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .item-actions {
+    width: 100%;
+    justify-content: flex-end;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-color);
+  }
+}
