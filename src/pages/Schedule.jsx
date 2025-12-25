@@ -5,8 +5,13 @@ import "react-datepicker/dist/react-datepicker.css";
 // Firebase Imports
 import { db, auth } from "../firebase";
 import { ref, onValue } from "firebase/database";
-
-// REMOVED static JSON imports
+import { 
+  RiCalendarScheduleLine, 
+  RiTrophyLine, 
+  RiTimeLine, 
+  RiFilePaperLine,
+  RiInformationLine 
+} from 'react-icons/ri';
 
 const daysOrder = ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -21,18 +26,24 @@ const Schedule = () => {
   const [dayOrder, setDayOrder] = useState("");
   const [todayNote, setTodayNote] = useState("");
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState("class"); 
 
-  // Dynamic Data States
   const [masterData, setMasterData] = useState({
     courses: [],
     counseling: { counselors: [], coordinators: {} },
-    timetable: {}
+    timetable: {},
+    exams: [] 
   });
 
-  // NEW: Dynamic Calendar state to replace static JSONs
   const [allCalendar, setAllCalendar] = useState([]); 
+  const [activeExamPeriod, setActiveExamPeriod] = useState(null); 
+  const [activeExamToday, setActiveExamToday] = useState(null);   
+  const [activeExamTomorrow, setActiveExamTomorrow] = useState(null);
 
-  // --- STEP 1: FETCH DYNAMIC PROFILE, SCHEDULE & CALENDAR ---
+  const getSubjectName = (code) => {
+    return masterData.courses.find(c => c.code === code)?.name || "General Subject";
+  };
+
   useEffect(() => {
     const user = auth.currentUser;
     if (!user) return;
@@ -40,22 +51,15 @@ const Schedule = () => {
     const userRef = ref(db, `users/${user.uid}`);
     onValue(userRef, (userSnap) => {
       const profile = userSnap.val();
-      
       if (profile?.batch && profile?.department && profile?.section) {
-        const userBatch = profile.batch; // e.g., "2023-2027"
-
-        // --- FETCH LIVE CALENDAR DATA HERE ---
-        onValue(ref(db, `calendars/${userBatch}/events`), (calSnap) => {
+        onValue(ref(db, `calendars/${profile.batch}/events`), (calSnap) => {
           if (calSnap.exists()) {
             const data = calSnap.val();
             setAllCalendar(Array.isArray(data) ? data : Object.values(data));
           }
         });
 
-        const schedulePath = `schedules/${profile.batch}/${profile.department}/${profile.section}`;
-        const scheduleRef = ref(db, schedulePath);
-        
-        onValue(scheduleRef, (scheduleSnap) => {
+        onValue(ref(db, `schedules/${profile.batch}/${profile.department}/${profile.section}`), (scheduleSnap) => {
           if (scheduleSnap.exists()) {
             setMasterData(scheduleSnap.val());
           }
@@ -67,73 +71,55 @@ const Schedule = () => {
     });
   }, []);
 
-  // --- STEP 2: LIVE CALENDAR & DAY ORDER LOGIC ---
   useEffect(() => {
-    // Standard format for matching YYYY-MM-DD
     const y = currentDate.getFullYear();
     const m = String(currentDate.getMonth() + 1).padStart(2, '0');
     const d = String(currentDate.getDate()).padStart(2, '0');
     const todayStr = `${y}-${m}-${d}`;
 
-    // Look for events on this date in the live state
+    const tomorrowDate = new Date(currentDate);
+    tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+    const ty = tomorrowDate.getFullYear();
+    const tm = String(tomorrowDate.getMonth() + 1).padStart(2, '0');
+    const td = String(tomorrowDate.getDate()).padStart(2, '0');
+    const tomorrowStr = `${ty}-${tm}-${td}`;
+
+    const currentPeriod = masterData.exams?.find(ex => todayStr >= ex.startDate && todayStr <= ex.endDate);
+    setActiveExamPeriod(currentPeriod || null);
+
+    if (currentPeriod) {
+      const subToday = currentPeriod.subjects?.find(s => s.date === todayStr);
+      setActiveExamToday(subToday ? { ...currentPeriod, todaySub: subToday } : null);
+      const subTom = currentPeriod.subjects?.find(s => s.date === tomorrowStr);
+      setActiveExamTomorrow(subTom ? { ...currentPeriod, tomSub: subTom } : null);
+    } else {
+      setActiveExamToday(null);
+      setActiveExamTomorrow(null);
+    }
+
     const todayEvents = allCalendar.filter(event => event.date === todayStr);
-    
-    // Check if any of today's events indicate a Holiday or a special Order
     const holidayEvent = todayEvents.find(e => e.title.toLowerCase().includes("holiday"));
     const orderEvent = todayEvents.find(e => e.title.toLowerCase().includes("order"));
 
     if (holidayEvent) {
       setTodayNote(`Holiday: ${holidayEvent.title}`);
       setDayOrder("");
-      return;
-    } 
-    
-    if (orderEvent) {
+    } else if (orderEvent) {
       const order = ["Monday", ...daysOrder].find(day => orderEvent.title.includes(day));
-      if (order) {
-        setDayOrder(order);
-        setTodayNote(`Following ${order} Order schedule.`);
-        return;
-      }
-    }
-
-    // Default Fallback Logic
-    const weekday = currentDate.getDay();
-    if (weekday === 0) {
-      setTodayNote("Today is Sunday. No classes.");
-      setDayOrder("");
+      if (order) { setDayOrder(order); setTodayNote(`Following ${order} Order.`); }
     } else {
-      const order = ["Monday", ...daysOrder][weekday - 1];
-      if (order === "Monday") {
-        setTodayNote("Today is Monday. No classes.");
-        setDayOrder("");
-      } else {
-        setDayOrder(order);
-        setTodayNote(`Today is ${order}.`);
+      const weekday = currentDate.getDay();
+      if (weekday === 0) { setTodayNote("Today is Sunday. No classes."); setDayOrder(""); }
+      else {
+        const order = ["Monday", ...daysOrder][weekday - 1];
+        if (order === "Monday") { setTodayNote("Today is Monday. No classes."); setDayOrder(""); }
+        else { setDayOrder(order); setTodayNote(`Today is ${order}.`); }
       }
     }
-  }, [currentDate, allCalendar]); // Watches allCalendar for live sync updates
+  }, [currentDate, allCalendar, masterData.exams]);
 
-  // --- STEP 3: HELPER TO RESOLVE PERIOD DETAILS (Untouched) ---
   const getPeriodDetails = (code) => {
     if (!code) return { name: "", faculty: "", code: "" };
-
-    if (code.includes("/")) {
-      const splitCodes = code.split("/").map(c => c.trim());
-      const courses = splitCodes.map(c => {
-        const pureCode = c.split(" ")[0].trim();
-        return masterData.courses.find(fc => fc.code === pureCode);
-      }).filter(Boolean);
-
-      if (courses.length > 0) {
-        return {
-          code, 
-          name: courses.map(c => c.name).join(" / "),
-          faculty: courses.map(c => c.faculty).join(" / ")
-        };
-      }
-    }
-
     const pureCode = code.split(" ")[0].trim();
     const course = masterData.courses.find((c) => c.code === pureCode);
     return course || { name: code, faculty: "", code };
@@ -146,8 +132,15 @@ const Schedule = () => {
       <div className="schedule-container">
         
         <header className="page-header">
-          <h1 className="page-title">Weekly Timetable</h1>
-          <p className="page-subtitle">Schedule, Course Details & Faculty Info</p>
+          <h1 className="page-title">Academic Portal</h1>
+          <nav className="view-switcher-tabs">
+            <button className={activeTab === 'class' ? 'active' : ''} onClick={() => setActiveTab('class')}>
+              <RiCalendarScheduleLine /> Class
+            </button>
+            <button className={activeTab === 'exams' ? 'active' : ''} onClick={() => setActiveTab('exams')}>
+              <RiTrophyLine /> Exams
+            </button>
+          </nav>
         </header>
 
         <section className="controls-section">
@@ -160,134 +153,163 @@ const Schedule = () => {
           </div>
         </section>
 
-        {/* TODAY'S VIEW */}
-        {dayOrder && masterData.timetable[dayOrder] && (
-          <section className="today-schedule-section">
-            <h2 className="section-title">Today's Schedule ({dayOrder})</h2>
-            <div className="table-overflow">
-              <table className="schedule-table">
-                <thead>
-                  <tr>
-                    <th>Hour</th>
-                    <th>Course</th>
-                    <th>Faculty</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {masterData.timetable[dayOrder].map((code, index) => {
-                    const { name, faculty } = getPeriodDetails(code);
-                    return (
-                      <tr key={index}>
-                        <td className="cell-hour">{index + 1}</td>
-                        <td className="cell-course">
-                          <div className="course-code">{code}</div>
-                          <div className="course-name">{name}</div>
-                        </td>
-                        <td className="cell-faculty">{faculty}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+        {activeTab === 'class' ? (
+          <>
+            {/* LOGIC FIX: Only render the section if:
+                1. There is an exam paper today
+                2. OR there is a valid class timetable for today
+                3. OR there is a major exam period active (to show suspension notice)
+            */}
+            {(activeExamToday || (dayOrder && masterData.timetable[dayOrder]) || (activeExamPeriod && !activeExamPeriod.type.includes('CT'))) && (
+              <section className="today-schedule-section">
+                {activeExamToday && (
+                  <div className={`exam-mini-card ${activeExamToday.type.includes('CT') ? 'cycle' : 'major'}`}>
+                    <div className="exam-tag">TODAY'S EXAM</div>
+                    <div className="exam-content-flex">
+                      <RiTrophyLine className="exam-icon-large" />
+                      <div className="exam-info">
+                        <h3>{activeExamToday.title}</h3>
+                        <p><strong>{activeExamToday.todaySub.code}</strong>: {getSubjectName(activeExamToday.todaySub.code)}</p>
+                        <div className="exam-meta">
+                          <span><RiTimeLine /> {activeExamToday.todaySub.startTime} - {activeExamToday.todaySub.endTime}</span>
+                          <span className="portion-tag"><RiFilePaperLine /> {activeExamToday.todaySub.portion}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {(!activeExamPeriod || activeExamPeriod.type.includes('CT')) ? (
+                  dayOrder && masterData.timetable[dayOrder] && (
+                    <>
+                      <h2 className="section-title">Class Timetable ({dayOrder})</h2>
+                      <div className="table-overflow">
+                        <table className="schedule-table">
+                          <thead><tr><th>Hour</th><th>Course</th><th>Faculty</th></tr></thead>
+                          <tbody>
+                            {masterData.timetable[dayOrder].map((code, index) => {
+                              const { name, faculty } = getPeriodDetails(code);
+                              return (
+                                <tr key={index}>
+                                  <td className="cell-hour">{index + 1}</td>
+                                  <td className="cell-course">
+                                    <div className="course-code">{code}</div>
+                                    <div className="course-name">{name}</div>
+                                  </td>
+                                  <td className="cell-faculty">{faculty}</td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </>
+                  )
+                ) : (
+                  <div className="major-exam-notice">
+                    <RiInformationLine />
+                    <div>
+                      <h4>Classes Suspended</h4>
+                      <p>Regular classes are suspended during the <strong>{activeExamPeriod.title}</strong> period.</p>
+                      {!activeExamToday && <p style={{marginTop: '5px', opacity: 0.8}}>No exam paper is scheduled for today.</p>}
+                    </div>
+                  </div>
+                )}
+              </section>
+            )}
+
+            <section className="weekly-overview-section">
+              {daysOrder.map(day => (
+                <article key={day} className="day-card">
+                  <h3 className="day-title">{day}</h3>
+                  {masterData.timetable[day] && masterData.timetable[day].length > 0 ? (
+                    <div className="table-overflow">
+                      <table className="schedule-table mini">
+                        <thead><tr><th>#</th><th>Course</th><th>Faculty</th></tr></thead>
+                        <tbody>
+                          {masterData.timetable[day].map((code, index) => {
+                            const { name, faculty } = getPeriodDetails(code);
+                            return (
+                              <tr key={index}><td className="cell-hour">{index + 1}</td>
+                                <td className="cell-course"><div className="course-code">{code}</div><div className="course-name">{name}</div></td>
+                                <td className="cell-faculty">{faculty}</td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : <p className="no-data-text">No classes scheduled.</p>}
+                </article>
+              ))}
+            </section>
+          </>
+        ) : (
+          <section className="all-exams-directory animate-fade-in">
+            {masterData.exams?.length > 0 ? (
+              masterData.exams.map((ex, idx) => (
+                <div key={idx} className="full-exam-schedule-card">
+                  <div className="exam-full-header">
+                    <RiTrophyLine className="header-icon" />
+                    <div><h3>{ex.title} <span>({ex.type})</span></h3><p>Academic Assessment Plan</p></div>
+                  </div>
+                  <div className="table-overflow">
+                    <table className="schedule-table exam-table">
+                      <thead><tr><th>Date</th><th>Subject</th><th>Timing</th><th>Portion</th></tr></thead>
+                      <tbody>
+                        {ex.subjects.map((s, i) => (
+                          <tr key={i} className={s.date === currentDate.toISOString().split('T')[0] ? 'highlight-today' : ''}>
+                            <td>{new Date(s.date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit' })}</td>
+                            <td className="text-left"><strong>{s.code}</strong><br/><small>{getSubjectName(s.code)}</small></td>
+                            <td>{s.startTime} - {s.endTime}</td>
+                            <td><span className="portion-badge-pill">{s.portion}</span></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ))
+            ) : <div className="no-data-text">No Exam Timetables published.</div>}
           </section>
         )}
 
-        {/* WEEKLY OVERVIEW CARDS */}
-        <section className="weekly-overview-section">
-          {daysOrder.map(day => (
-            <article key={day} className="day-card">
-              <h3 className="day-title">{day}</h3>
-              {masterData.timetable[day] && masterData.timetable[day].length > 0 ? (
-                <div className="table-overflow">
-                  <table className="schedule-table mini">
-                    <thead>
-                      <tr>
-                        <th>#</th>
-                        <th>Course</th>
-                        <th>Faculty</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {masterData.timetable[day].map((code, index) => {
-                        const { name, faculty } = getPeriodDetails(code);
-                        return (
-                          <tr key={index}>
-                            <td className="cell-hour">{index + 1}</td>
-                            <td className="cell-course">
-                              <div className="course-code">{code}</div>
-                              <div className="course-name">{name}</div>
-                            </td>
-                            <td className="cell-faculty">{faculty}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <p className="no-data-text">No classes scheduled.</p>
-              )}
-            </article>
-          ))}
-        </section>
-
-        {/* ALL COURSES DIRECTORY */}
         <section className="courses-directory-section">
           <div className="info-card full-width">
             <h2 className="section-title">Academic Courses</h2>
             <div className="table-overflow">
               <table className="schedule-table courses-list">
-                <thead>
-                  <tr>
-                    <th>Course ID</th>
-                    <th>Course Name</th>
-                    <th>Handling Faculty</th>
-                    <th>Total Periods</th>
-                  </tr>
-                </thead>
+                <thead><tr><th>Course ID</th><th>Course Name</th><th>Handling Faculty</th><th>Total Periods</th></tr></thead>
                 <tbody>
-                  {masterData.courses.length > 0 ? (
-                    masterData.courses.map((course, idx) => (
-                      <tr key={idx}>
-                        <td className="cell-id"><strong>{course.code}</strong></td>
-                        <td className="cell-name">{course.name}</td>
-                        <td className="cell-faculty">{course.faculty}</td>
-                        <td className="cell-periods">{course.periods}</td>
-                      </tr>
-                    ))
-                  ) : (
-                    <tr><td colSpan="4" className="no-data-text">No course data available.</td></tr>
-                  )}
+                  {masterData.courses.length > 0 ? masterData.courses.map((course, idx) => (
+                    <tr key={idx}>
+                      <td className="cell-id"><strong>{course.code}</strong></td>
+                      <td className="cell-name">{course.name}</td>
+                      <td className="cell-faculty">{course.faculty}</td>
+                      <td className="cell-periods">{course.periods}</td>
+                    </tr>
+                  )) : <tr><td colSpan="4" className="no-data-text">No course data available.</td></tr>}
                 </tbody>
               </table>
             </div>
           </div>
         </section>
 
-        {/* COUNSELING SECTION */}
         <section className="staff-info-section">
           <article className="info-card">
             <h2 className="section-title">Class Counselors</h2>
             <ul className="info-list">
-              {masterData.counseling.counselors.length > 0 ? (
-                masterData.counseling.counselors.map((counselor, idx) => (
-                  <li key={idx}>{counselor}</li>
-                ))
-              ) : <li>No counselors assigned.</li>}
+              {masterData.counseling.counselors.length > 0 ? masterData.counseling.counselors.map((counselor, idx) => (
+                <li key={idx}>{counselor}</li>
+              )) : <li>No counselors assigned.</li>}
             </ul>
           </article>
-
           <article className="info-card">
             <h2 className="section-title">Key Coordinators</h2>
             <ul className="info-list">
-              {Object.entries(masterData.counseling.coordinators).length > 0 ? (
-                Object.entries(masterData.counseling.coordinators).map(([title, name]) => (
-                  <li key={title}>
-                    <span className="info-label">{title}:</span> {name}
-                  </li>
-                ))
-              ) : <li>No coordinators assigned.</li>}
+              {Object.entries(masterData.counseling.coordinators).length > 0 ? Object.entries(masterData.counseling.coordinators).map(([title, name]) => (
+                <li key={title}><span className="info-label">{title}:</span> {name}</li>
+              )) : <li>No coordinators assigned.</li>}
             </ul>
           </article>
         </section>
