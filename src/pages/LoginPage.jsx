@@ -1,12 +1,14 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { auth, googleProvider, db } from "../firebase";
 import { 
   signInWithPopup, 
   signInWithEmailAndPassword, 
-  sendPasswordResetEmail 
+  sendPasswordResetEmail,
+  signOut
 } from "firebase/auth";
-import { ref, update, get } from "firebase/database"; // Added 'get'
+import { ref, update, get, onValue } from "firebase/database"; 
 import { Link, useNavigate } from "react-router-dom";
+import { RiShieldUserLine, RiArrowRightLine, RiCloseLine } from "react-icons/ri";
 
 // IMPORT THE LOGO ASSET
 import Logo from "../assets/neramv.svg";
@@ -16,15 +18,31 @@ const LoginPage = () => {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false); 
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  
+  // Profile Setup States
+  const [showSetupPopup, setShowSetupPopup] = useState(false);
+  const [hierarchy, setHierarchy] = useState({});
+  const [tempUser, setTempUser] = useState(null);
+  const [selection, setSelection] = useState({ batch: "", dept: "", sec: "" });
+
   const navigate = useNavigate();
 
-  // ---- SYNC LOGIC: DATABASE UPDATER ----
-  const syncUserToDatabase = async (user) => {
+  // Load the hierarchy once so the user can select from existing batches/depts
+  useEffect(() => {
+    const hierarchyRef = ref(db, 'academic_hierarchy');
+    const unsub = onValue(hierarchyRef, (snap) => {
+      if (snap.exists()) setHierarchy(snap.val());
+    });
+    return () => unsub();
+  }, []);
+
+  // ---- SYNC & CHECK LOGIC ----
+  const checkUserStatus = async (user) => {
     const userRef = ref(db, `users/${user.uid}`);
-    
-    // 1. Fetch current data from Database to see if an Admin set a custom name
     const snapshot = await get(userRef);
-    
+    const userData = snapshot.val();
+
+    // 1. Initial Sync (Updates basic auth info every login)
     const updatePayload = {
       uid: user.uid,
       email: user.email,
@@ -32,14 +50,21 @@ const LoginPage = () => {
       lastLogin: new Date().toISOString(),
     };
 
-    // 2. CRITICAL: Only use the Google/Auth name if the user is NEW 
-    // or if their displayName in the database is empty.
-    // This prevents the Admin-assigned name from being overwritten.
-    if (!snapshot.exists() || !snapshot.val().displayName) {
+    // Keep custom name if Admin set it, otherwise use Auth name
+    if (!userData?.displayName) {
       updatePayload.displayName = user.displayName || "New User";
     }
-
     await update(userRef, updatePayload);
+
+    // 2. CRITICAL CHECK: If any academic field is missing, FORCE the Pop-up
+    if (!userData?.batch || !userData?.department || !userData?.section) {
+      setTempUser(user);
+      setShowSetupPopup(true); // This triggers the modal
+      setIsLoggingIn(false);
+    } else {
+      // User is fully registered with all details -> Go to Home
+      navigate("/"); 
+    }
   };
 
   // ---- LOGIC HANDLERS ----
@@ -47,8 +72,7 @@ const LoginPage = () => {
     setIsLoggingIn(true);
     try {
       const result = await signInWithPopup(auth, googleProvider);
-      await syncUserToDatabase(result.user);
-      navigate("/");
+      await checkUserStatus(result.user);
     } catch (err) {
       console.error(err);
       setIsLoggingIn(false);
@@ -60,30 +84,57 @@ const LoginPage = () => {
     setIsLoggingIn(true);
     try {
       const result = await signInWithEmailAndPassword(auth, email, password);
-      await syncUserToDatabase(result.user);
-      navigate("/");
+      await checkUserStatus(result.user);
     } catch (err) {
       alert("Invalid Email or Password.");
       setIsLoggingIn(false);
     }
   };
 
-  const handleForgotPassword = () => {
-    if (!email) {
-      alert("Please enter your email address in the box first.");
+  // HANDLER: When user clicks "Continue to Dashboard" in the popup
+  const handleFinishSetup = async () => {
+    if (!selection.batch || !selection.dept || !selection.sec) {
+      alert("Please complete all selections.");
       return;
     }
-    sendPasswordResetEmail(auth, email)
-      .then(() => alert("A password reset link has been sent to your inbox!"))
-      .catch((err) => alert("Error: " + err.message));
+    
+    setIsLoggingIn(true);
+    try {
+      // Update the missing fields in Firebase
+      await update(ref(db, `users/${tempUser.uid}`), {
+        batch: selection.batch,
+        department: selection.dept,
+        section: selection.sec
+      });
+      
+      // Close popup and go home
+      setShowSetupPopup(false);
+      navigate("/");
+    } catch (err) {
+      alert("Setup Error: " + err.message);
+      setIsLoggingIn(false);
+    }
   };
 
-  // ---- RENDER: FLUID LOADING STATE ----
+  const handleForgotPassword = () => {
+    if (!email) return alert("Enter email first.");
+    sendPasswordResetEmail(auth, email)
+      .then(() => alert("Reset link sent! Check your inbox."))
+      .catch((err) => alert(err.message));
+  };
+
   if (isLoggingIn) {
     return (
-      <div className="loader-overlay">
-        <div className="liquid-loader"></div>
-        <div className="loading-text">AUTHENTICATING</div>
+      <div className="ios-loader-container">
+        <div className="ios-loading-wrapper">
+          {/* Native-style macOS 12-bar Spinner */}
+          <div className="mac-loader-spinner">
+            {[...Array(12)].map((_, i) => (
+              <div key={i} className="bar"></div>
+            ))}
+          </div>
+          <p className="mac-loader-text">Verifying Account</p>
+        </div>
       </div>
     );
   }
@@ -91,17 +142,7 @@ const LoginPage = () => {
   return (
     <div className="login-body-wrapper">
       <div className="glass-login-card">
-        
-        <img 
-          src={Logo} 
-          alt="RMD Neram Logo" 
-          style={{ 
-            height: '60px', 
-            width: 'auto', 
-            display: 'block', 
-            margin: '0 auto 10px auto' 
-          }} 
-        />
+        <img src={Logo} alt="Logo" style={{ height: '60px', margin: '0 auto 10px auto', display: 'block' }} />
         <p className="brand-subtitle">Department Portal Access</p>
 
         <button onClick={handleGoogleLogin} className="google-btn">
@@ -113,49 +154,95 @@ const LoginPage = () => {
 
         <form onSubmit={handleEmailLogin} style={{ width: '100%' }}>
           <div className="input-group">
-            <input 
-              type="email" 
-              className="glass-input" 
-              placeholder="Email Address" 
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
+            <input type="email" className="glass-input" placeholder="Email Address" required value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
-          
           <div className="input-group">
-            <input 
-              type={showPassword ? "text" : "password"} 
-              className="glass-input" 
-              placeholder="Password" 
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-            <button 
-              type="button" 
-              className="eye-icon-btn"
-              onClick={() => setShowPassword(!showPassword)}
-            >
-              {showPassword ? (
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
-              ) : (
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11-8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-              )}
+            <input type={showPassword ? "text" : "password"} className="glass-input" placeholder="Password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+            <button type="button" className="eye-icon-btn" onClick={() => setShowPassword(!showPassword)}>
+              {showPassword ? "Hide" : "Show"}
             </button>
           </div>
-
-          <button type="submit" className="login-btn">
-            Sign In
-          </button>
-
+          <button type="submit" className="login-btn">Sign In</button>
           <div className="bottom-links">
-            <Link to="/signup" className="link-text link-blue">New Registration</Link>
+            <Link to="/signup" className="link-text link-blue">Register</Link>
             <span onClick={handleForgotPassword} className="link-text" style={{cursor: 'pointer'}}>Forgot Password?</span>
           </div>
         </form>
-
       </div>
+
+      {/* --- SETUP POP-UP MODAL: ONLY SHOWS IF DETAILS ARE MISSING --- */}
+      {showSetupPopup && (
+        <div className="setup-modal-overlay">
+          <div className="setup-modal-card animate-pop-in">
+            <header className="setup-header">
+                <RiShieldUserLine className="setup-icon" />
+                <h2>Profile Setup</h2>
+                <p>Welcome! Please select your academic details to access your dashboard.</p>
+            </header>
+
+            <div className="setup-body">
+                {/* 1. Batch Selection */}
+                <div className="select-box">
+                    <label>Batch / Year</label>
+                    <select 
+                        value={selection.batch} 
+                        onChange={(e) => setSelection({...selection, batch: e.target.value, dept: "", sec: ""})}
+                    >
+                        <option value="">Select Batch</option>
+                        {Object.keys(hierarchy).sort().reverse().map(b => (
+                            <option key={b} value={b}>{b}</option>
+                        ))}
+                    </select>
+                </div>
+
+                {/* 2. Department Selection (Shows after Batch is chosen) */}
+                {selection.batch && (
+                    <div className="select-box animate-fade-in">
+                        <label>Department</label>
+                        <select 
+                            value={selection.dept} 
+                            onChange={(e) => setSelection({...selection, dept: e.target.value, sec: ""})}
+                        >
+                            <option value="">Select Dept</option>
+                            {Object.keys(hierarchy[selection.batch] || {})
+                                .filter(k => k !== 'initialized')
+                                .map(d => <option key={d} value={d}>{d}</option>)}
+                        </select>
+                    </div>
+                )}
+
+                {/* 3. Section Selection (Shows after Dept is chosen) */}
+                {selection.dept && (
+                    <div className="select-box animate-fade-in">
+                        <label>Section</label>
+                        <select 
+                            value={selection.sec} 
+                            onChange={(e) => setSelection({...selection, sec: e.target.value})}
+                        >
+                            <option value="">Select Section</option>
+                            {hierarchy[selection.batch][selection.dept]?.map(s => (
+                                <option key={s} value={s}>{s}</option>
+                            ))}
+                        </select>
+                    </div>
+                )}
+            </div>
+
+            <div className="setup-footer">
+                <button 
+                    className="finish-btn" 
+                    disabled={!selection.sec} 
+                    onClick={handleFinishSetup}
+                >
+                    Continue to Dashboard <RiArrowRightLine />
+                </button>
+                <button className="cancel-btn-alt" onClick={() => { signOut(auth); setShowSetupPopup(false); }}>
+                    Sign Out (Switch Account)
+                </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

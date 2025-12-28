@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { db } from "../../firebase";
 import { ref, onValue, set } from "firebase/database";
 import { 
   RiTrophyLine, RiArrowRightSLine, RiTeamLine, RiLayoutGridLine, 
-  RiSave3Line, RiAddLine, RiDeleteBin6Line, RiInformationLine, RiBookOpenLine, RiEyeLine, RiEditLine, RiCloseLine 
+  RiSave3Line, RiAddLine, RiDeleteBin6Line, RiBookOpenLine, RiEditLine, RiCloseLine, RiArrowLeftLine 
 } from 'react-icons/ri';
 
 const PORTION_DEFAULTS = {
@@ -17,39 +18,56 @@ const PORTION_DEFAULTS = {
 };
 
 const ExamManager = () => {
-  const [hierarchy, setHierarchy] = useState({});
-  const [viewLevel, setViewLevel] = useState(sessionStorage.getItem('em_viewLevel') || 'batches');
-  const [path, setPath] = useState(() => {
-    try { return JSON.parse(sessionStorage.getItem('em_path')) || { batch: '', dept: '', sec: '' }; }
-    catch (e) { return { batch: '', dept: '', sec: '' }; }
-  });
+  // --- HISTORY LOGIC (Classic Back Support) ---
+  const [searchParams, setSearchParams] = useSearchParams();
+  const viewLevel = searchParams.get('elvl') || 'batches';
+  const path = {
+    batch: searchParams.get('eb') || '',
+    dept: searchParams.get('ed') || '',
+    sec: searchParams.get('es') || ''
+  };
 
+  const updateLevel = (level, newPath = {}) => {
+    const params = {
+      mod: 'exams',
+      elvl: level,
+      eb: newPath.batch || path.batch,
+      ed: newPath.dept || path.dept,
+      es: newPath.sec || path.sec
+    };
+    Object.keys(params).forEach(key => !params[key] && delete params[key]);
+    setSearchParams(params);
+  };
+
+  // Physical Back Button Logic
+  const handleBack = () => {
+    if (viewLevel === 'editor') updateLevel('secs', { sec: '' });
+    else if (viewLevel === 'secs') updateLevel('depts', { dept: '' });
+    else if (viewLevel === 'depts') updateLevel('batches', { batch: '' });
+  };
+
+  const [hierarchy, setHierarchy] = useState({});
   const [masterData, setMasterData] = useState({ courses: [], exams: [] });
   const [newExam, setNewExam] = useState({ type: 'CT1', title: '', startDate: '', endDate: '', subjects: [] });
 
-  // Edit States
   const [editingExamId, setEditingExamId] = useState(null);
   const [editBuffer, setEditBuffer] = useState(null);
 
   useEffect(() => {
-    sessionStorage.setItem('em_viewLevel', viewLevel);
-    sessionStorage.setItem('em_path', JSON.stringify(path));
-  }, [viewLevel, path]);
-
-  useEffect(() => {
     const unsub = onValue(ref(db, 'academic_hierarchy'), (snap) => setHierarchy(snap.val() || {}));
-    if (viewLevel === 'editor' && path.sec) fetchExamData(path.batch, path.dept, path.sec);
     return () => unsub();
   }, []);
 
-  const fetchExamData = (batch, dept, sec) => {
-    if (!batch || !dept || !sec) return;
-    onValue(ref(db, `schedules/${batch}/${dept}/${sec}`), (snap) => {
-      const data = snap.val() || {};
-      setMasterData({ courses: data.courses || [], exams: data.exams || [] });
-    });
-    setViewLevel('editor');
-  };
+  useEffect(() => {
+    if (viewLevel === 'editor' && path.sec) {
+      const examRef = ref(db, `schedules/${path.batch}/${path.dept}/${path.sec}`);
+      const unsub = onValue(examRef, (snap) => {
+        const data = snap.val() || {};
+        setMasterData({ courses: data.courses || [], exams: data.exams || [] });
+      });
+      return () => unsub();
+    }
+  }, [viewLevel, path.batch, path.dept, path.sec]);
 
   const getSubjectName = (code) => {
     return masterData.courses.find(c => c.code === code)?.name || "Unknown Subject";
@@ -62,23 +80,27 @@ const ExamManager = () => {
     } catch (err) { alert(err.message); }
   };
 
-  // --- EDIT LOGIC WITH MIGRATION ---
+  // --- PORTION LOGIC: Update portions when Exam Type changes ---
+  const handleTypeChange = (newType) => {
+    const defaultPortion = PORTION_DEFAULTS[newType] || 'Full Syllabus';
+    const updatedSubjects = newExam.subjects.map(s => ({ ...s, portion: defaultPortion }));
+    setNewExam({ ...newExam, type: newType, subjects: updatedSubjects });
+  };
+
   const startEditing = (ex) => {
-    // Migration: If old data has "time" instead of "startTime/endTime", fix it here
     const migratedSubjects = (ex.subjects || []).map(s => ({
       ...s,
       startTime: s.startTime || (s.time ? s.time.split('-')[0].trim() : '08:30'),
       endTime: s.endTime || (s.time ? s.time.split('-')[1].trim() : '11:30'),
       portion: s.portion || PORTION_DEFAULTS[ex.type] || 'Full Syllabus'
     }));
-
     setEditBuffer({ ...ex, subjects: migratedSubjects });
     setEditingExamId(ex.id);
   };
 
   const saveEdit = () => {
     if (!editBuffer) return;
-    const updatedList = masterData.exams.map(e => e.id === editingExamId ? editBuffer : e);
+    const updatedList = (masterData.exams || []).map(e => e.id === editingExamId ? editBuffer : e);
     syncExamsToDB(updatedList);
     setEditingExamId(null);
     setEditBuffer(null);
@@ -95,9 +117,14 @@ const ExamManager = () => {
     <div className="admin-subpage animate-fade-in">
       <header className="explorer-header">
         <div className="breadcrumb-nav">
-          <span className="crumb-btn" onClick={() => { setViewLevel('batches'); setPath({batch:'', dept:'', sec:''}); }}>Exams</span>
-          {path.batch && <><RiArrowRightSLine /> <span className="crumb-btn" onClick={() => setViewLevel('depts')}>{path.batch}</span></>}
-          {path.dept && <><RiArrowRightSLine /> <span className="crumb-btn" onClick={() => setViewLevel('secs')}>{path.dept}</span></>}
+          {viewLevel !== 'batches' && (
+            <button className="back-btn-minimal" onClick={handleBack} style={{marginRight: '12px'}}>
+              <RiArrowLeftLine /> Back
+            </button>
+          )}
+          <span className="crumb-btn" onClick={() => updateLevel('batches', {batch:'', dept:'', sec:''})}>Exams</span>
+          {path.batch && <><RiArrowRightSLine /> <span className="crumb-btn" onClick={() => updateLevel('depts', {dept:'', sec:''})}>{path.batch}</span></>}
+          {path.dept && <><RiArrowRightSLine /> <span className="crumb-btn" onClick={() => updateLevel('secs', {sec:''})}>{path.dept}</span></>}
           {path.sec && <><RiArrowRightSLine /> <span className="crumb-static">Sec {path.sec}</span></>}
         </div>
       </header>
@@ -105,17 +132,17 @@ const ExamManager = () => {
       {viewLevel !== 'editor' ? (
         <div className="explorer-content">
           {viewLevel === 'batches' && Object.keys(hierarchy || {}).sort().reverse().map(b => (
-            <div key={b} className="explorer-card" onClick={() => { setPath({ ...path, batch: b }); setViewLevel('depts'); }}>
+            <div key={b} className="explorer-card" onClick={() => updateLevel('depts', {batch: b})}>
               <RiTeamLine className="card-icon" /> <div className="card-info"><h3>Batch {b}</h3><p>Manage Exams</p></div>
             </div>
           ))}
           {viewLevel === 'depts' && path.batch && Object.keys(hierarchy[path.batch] || {}).filter(k => k !== 'initialized').map(d => (
-            <div key={d} className="explorer-card" onClick={() => { setPath({ ...path, dept: d }); setViewLevel('secs'); }}>
+            <div key={d} className="explorer-card" onClick={() => updateLevel('secs', {dept: d})}>
               <RiLayoutGridLine className="card-icon" /> <div className="card-info"><h3>{d}</h3><p>Select Section</p></div>
             </div>
           ))}
-          {viewLevel === 'secs' && path.batch && path.dept && hierarchy[path.batch]?.[path.dept]?.map(s => (
-            <div key={s} className="explorer-card" onClick={() => { const p = { ...path, sec: s }; setPath(p); fetchExamData(p.batch, p.dept, s); }}>
+          {viewLevel === 'secs' && path.batch && path.dept && (hierarchy[path.batch]?.[path.dept] || []).map(s => (
+            <div key={s} className="explorer-card" onClick={() => updateLevel('editor', {sec: s})}>
               <div className="card-initial">{s}</div> <div className="card-info"><h3>Section {s}</h3><p>Manage Exams</p></div>
             </div>
           ))}
@@ -130,7 +157,7 @@ const ExamManager = () => {
               <div className="exam-config-grid">
                 <div className="field">
                     <label>Exam Type</label>
-                    <select value={newExam.type} onChange={e => setNewExam({...newExam, type: e.target.value})}>
+                    <select value={newExam.type} onChange={e => handleTypeChange(e.target.value)}>
                         {Object.keys(PORTION_DEFAULTS).map(k => <option key={k} value={k}>{k}</option>)}
                     </select>
                 </div>
@@ -150,21 +177,36 @@ const ExamManager = () => {
                         {masterData.courses.map(c => <option key={c.code} value={c.code}>{c.code} - {c.name}</option>)}
                       </select>
                     </div>
+                    {/* FIXED: Added Portion Logic to Creator Section */}
+                    <div className="input-group-vertical" style={{flex: 1.5}}>
+                      <label>Portion</label>
+                      <input 
+                        list="portion-presets" 
+                        value={sub.portion} 
+                        onChange={e => { let s = [...newExam.subjects]; s[idx].portion = e.target.value; setNewExam({...newExam, subjects: s}); }} 
+                        placeholder="Portion..."
+                      />
+                    </div>
                     <div className="input-group-vertical"><label>Start</label><input type="time" value={sub.startTime} onChange={e => { let s = [...newExam.subjects]; s[idx].startTime = e.target.value; setNewExam({...newExam, subjects: s}); }} /></div>
                     <div className="input-group-vertical"><label>End</label><input type="time" value={sub.endTime} onChange={e => { let s = [...newExam.subjects]; s[idx].endTime = e.target.value; setNewExam({...newExam, subjects: s}); }} /></div>
                     <button className="btn-del-mini" style={{marginTop:'20px'}} onClick={() => setNewExam({...newExam, subjects: newExam.subjects.filter((_, i) => i !== idx)})}><RiDeleteBin6Line /></button>
                   </div>
                 ))}
+
+                <datalist id="portion-presets">
+                  {Object.values(PORTION_DEFAULTS).map(p => <option key={p} value={p} />)}
+                </datalist>
+
                 <button className="btn-add-line" onClick={() => setNewExam({...newExam, subjects: [...newExam.subjects, {date: '', code: '', startTime: '08:30', endTime: '11:30', portion: PORTION_DEFAULTS[newExam.type]}]})}><RiAddLine /> Add Subject Day</button>
                 <button className="btn-save-master" onClick={handlePublish} style={{width:'100%', marginTop:'15px'}}>Publish New Exam</button>
               </div>
             </div>
           )}
 
-          {/* 2. PUBLISHED & EDITABLE SECTION */}
+          {/* 2. PUBLISHED SECTION */}
           <div className="published-exams-section">
              <h3 className="section-divider-title">Active Timetables</h3>
-             {masterData.exams?.map(ex => {
+             {(masterData.exams || []).map(ex => {
                const isEditing = editingExamId === ex.id;
                const currentData = isEditing ? editBuffer : ex;
 
@@ -225,9 +267,12 @@ const ExamManager = () => {
                                   </div>
                                 </td>
                                 <td>
-                                  <select className="table-input" value={s.portion} onChange={e => { let subs = [...editBuffer.subjects]; subs[i].portion = e.target.value; setEditBuffer({...editBuffer, subjects: subs}); }}>
-                                    {Object.values(PORTION_DEFAULTS).map(p => <option key={p} value={p}>{p}</option>)}
-                                  </select>
+                                  <input 
+                                    list="portion-presets" 
+                                    className="table-input" 
+                                    value={s.portion} 
+                                    onChange={e => { let subs = [...editBuffer.subjects]; subs[i].portion = e.target.value; setEditBuffer({...editBuffer, subjects: subs}); }} 
+                                  />
                                 </td>
                                 <td><button className="btn-del-mini" onClick={() => { let subs = editBuffer.subjects.filter((_, idx) => idx !== i); setEditBuffer({...editBuffer, subjects: subs}); }}><RiDeleteBin6Line /></button></td>
                               </>

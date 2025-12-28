@@ -1,306 +1,413 @@
-/* ---- RMD NERAM PORTAL: FULL GLASS DROPDOWN THEME ---- */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-
+/* ==========================================================================
+   1. PREMIUM SEQUOIA TOKENS (NPM FONT OPTIMIZED)
+   ========================================================================== */
 :root {
-  --nav-height: 80px; 
+  /* Using Inter Variable from your NPM package */
+  font-family: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  --mac-blue: #007AFF; 
+  --mac-text: #1D1D1F;
+  --mac-text-secondary: #3C3C43;
+  --mac-selection-bg: rgba(0, 0, 0, 0.08); 
+  --mac-selection-hover: rgba(0, 0, 0, 0.04);
+  --mac-sidebar-bg: rgba(242, 247, 255, 0.5); 
+  --mac-popup-bg: rgba(255, 255, 255, 0.96); 
+  --mac-divider: rgba(0, 0, 0, 0.06);
   
-  /* COLORS (Royal Blue Theme) */
-  --accent-color: #0056b3; 
-  --text-main: #1e293b; 
-  --text-muted: #555555;
-  
-  /* GLASS VARIABLES */
-  --pill-bg: rgba(255, 255, 255, 0.55); 
-  --pill-blur: blur(35px) saturate(150%);
-  --pill-border: 1px solid rgba(255, 255, 255, 0.6);
-  --pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.3), 0 4px 25px rgba(0, 0, 0, 0.05);
-  
-  /* Container Height */
-  --pill-height: 50px; 
+  --sidebar-width: 260px;
+  --nav-radius: 10px;
+  --nav-item-gap: 8px;
+  --content-bg: #FFFFFF;
 }
 
-/* ---- GLOBAL RESET ---- */
-* { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
-html { overflow-y: scroll; }
+/* ==========================================================================
+   2. GLOBAL SYSTEM & VIEWPORT (ELASTIC BOUNCE ENABLED)
+   ========================================================================== */
+* { 
+  margin: 0; padding: 0; box-sizing: border-box; 
+  -webkit-font-smoothing: antialiased; 
+  -moz-osx-font-smoothing: grayscale;
+}
 
-body {
-  font-family: 'Inter', sans-serif;
-  color: var(--text-main);
-  min-height: 100vh;
-  background-color: #ffffff;
-  
-  /* BACKGROUND: Blue Glows */
-  background-image: 
-    radial-gradient(circle at 50% -10%, rgba(0, 86, 179, 0.25) 0%, rgba(255, 255, 255, 0) 65%),
-    radial-gradient(circle at 100% 40%, rgba(14, 165, 233, 0.20) 0%, rgba(255, 255, 255, 0) 50%),
-    radial-gradient(circle at 0% 80%, rgba(59, 130, 246, 0.25) 0%, rgba(255, 255, 255, 0) 50%);
+html, body {
+  height: 100%; width: 100%; 
+  overflow: auto; 
+  background-color: #F5F5F7;
+  background: radial-gradient(at 0% 50%, rgba(0, 122, 255, 0.15) 0%, transparent 60%), #F5F5F7;
   background-attachment: fixed;
-  background-repeat: no-repeat;
-  
-  letter-spacing: -0.01em; 
 }
 
-#app-shell {
-  display: flex;
-  flex-direction: column; 
-  min-height: 100vh; 
-  width: 100%;
+#app-shell.desktop-mode-active { 
+  display: flex; height: 100vh; width: 100vw; overflow: hidden; 
 }
 
 #main-viewport {
-  flex: 1;
-  padding: 20px 40px; 
-  overflow: visible;
+  flex: 1; height: 100%; 
+  overflow-y: overlay; 
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch; 
+  overscroll-behavior-y: auto; 
+  overscroll-behavior-x: none; 
+  background: var(--content-bg); 
+  padding: 48px 64px;
+  scroll-behavior: smooth;
+  box-shadow: inset 1px 0 0 rgba(0,0,0,0.02);
+  will-change: transform;
+  transform: translateZ(0);
 }
 
-/* ---- FLOATING PILL CONTAINER ---- */
+/* ==========================================================================
+   3. MACOS DYNAMIC AUTO-HIDE SCROLLBAR
+   ========================================================================== */
+#main-viewport::-webkit-scrollbar { width: 10px; }
+#main-viewport::-webkit-scrollbar-thumb {
+  background-color: transparent; border-radius: 10px;
+  border: 3px solid transparent; background-clip: content-box;
+  transition: background-color 0.3s ease;
+}
+#main-viewport:hover::-webkit-scrollbar-thumb { background-color: rgba(0, 0, 0, 0.12); }
+#main-viewport::-webkit-scrollbar-thumb:hover { background-color: rgba(0, 0, 0, 0.25) !important; }
+
+/* ==========================================================================
+   4. SIDEBAR & NAVIGATION (SVG ICONS + ACTIVE DARKENING)
+   ========================================================================== */
 .sidebar {
-  width: 100%;
-  height: auto; 
-  min-height: var(--nav-height);
-  position: sticky; 
-  top: 15px; 
-  z-index: 1000;
-  background: transparent;
-  pointer-events: none; 
-
-  display: flex;
-  flex-direction: row; 
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 0 40px; 
+  flex: 0 0 var(--sidebar-width); height: 100%;
+  background: var(--mac-sidebar-bg);
+  backdrop-filter: blur(50px) saturate(280%) brightness(1.02);
+  -webkit-backdrop-filter: blur(50px) saturate(280%) brightness(1.02);
+  border-right: 1px solid var(--mac-divider);
+  display: flex; flex-direction: column;
+  z-index: 1000; overflow: visible;
 }
 
-/* ---- PILL 1: BRANDING (Left) ---- */
-.sidebar-branding {
-  pointer-events: auto;
-  background: var(--pill-bg);
-  backdrop-filter: var(--pill-blur);
-  -webkit-backdrop-filter: var(--pill-blur);
-  border: var(--pill-border);
-  box-shadow: var(--pill-shadow);
-  
-  padding: 0 22px; 
-  border-radius: 100px;
-  
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: var(--pill-height); 
-}
+.sidebar-branding { padding: 54px 28px 28px 28px; }
+.sidebar-logo-img { height: 24px; filter: grayscale(1) brightness(0.15); opacity: 0.8; }
 
-.identity-text h2 {
-  font-size: 0.95rem; 
-  font-weight: 800;
-  color: var(--accent-color);
-  margin: 0;
-  line-height: 1;
-  letter-spacing: -0.02em; 
-}
-.identity-text p { display: none; } 
+.sidebar-nav { padding: 12px 16px; display: flex; flex-direction: column; gap: var(--nav-item-gap); flex: 1; }
 
-/* ---- PILL 2: NAVIGATION (Center) ---- */
-.sidebar-nav {
-  pointer-events: auto;
-  background: var(--pill-bg);
-  backdrop-filter: var(--pill-blur);
-  -webkit-backdrop-filter: var(--pill-blur);
-  border: var(--pill-border);
-  box-shadow: var(--pill-shadow);
-
-  padding: 0 6px; 
-  border-radius: 100px;
-  
-  display: flex;
-  flex-direction: row;
-  gap: 4px;
-  margin: 0 !important;
-  height: var(--pill-height);
-  align-items: center;
-}
-
-/* ---- NAVIGATION LINKS ---- */
 .nav-link {
-  text-decoration: none;
-  color: var(--text-muted);
-  font-size: 13px; 
-  font-weight: 500; 
-  
-  padding: 0 16px; 
-  height: 36px;    
-  
-  border-radius: 50px;
-  
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  white-space: nowrap;
-  
-  transition: all 0.2s ease;
-  border: 1px solid transparent; 
+  text-decoration: none; color: var(--mac-text-secondary);
+  font-size: 13.5px; font-weight: 500; padding: 10px 14px; border-radius: var(--nav-radius);
+  display: flex; align-items: center; gap: 12px;
+  transition: all 0.2s cubic-bezier(0.2, 0, 0, 1); user-select: none;
 }
 
-.nav-link i { display: none !important; }
-
-/* HOVER */
-.nav-link:hover {
-  color: #000;
-  background-color: rgba(255, 255, 255, 0.4);
+.nav-link::before { 
+  content: ''; width: 18px; height: 18px; 
+  background-size: contain; background-repeat: no-repeat; 
+  opacity: 0.6; transition: opacity 0.2s ease, filter 0.2s ease;
 }
 
-/* ACTIVE STATE */
-.nav-link.active {
-  color: #000; 
-  background-color: #ffffff; 
-  
-  text-shadow: 0 0 0.4px rgba(0,0,0,0.9);
-  font-weight: 500; 
-  
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1); 
-  border: 1px solid rgba(255, 255, 255, 1);
-}
+/* Icon Assets - Restored Full SVG Set */
+.nav-link:nth-child(1)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%233C3C43' stroke-width='2'%3E%3Cpath d='M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' /%3E%3C/svg%3E"); }
+.nav-link:nth-child(2)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%233C3C43' stroke-width='2'%3E%3Cpath d='M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z' /%3E%3C/svg%3E"); }
+.nav-link:nth-child(3)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%233C3C43' stroke-width='2'%3E%3Cpath d='M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' /%3E%3C/svg%3E"); }
+.nav-link:nth-child(4)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%233C3C43' stroke-width='2'%3E%3Cpath d='M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z' /%3E%3C/svg%3E"); }
+.nav-link:nth-child(5)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%233C3C43' stroke-width='2'%3E%3Cpath d='M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' /%3E%3C/svg%3E"); }
 
-.nav-link.active::after { display: none; }
-.appearance-section { display: none !important; }
-.sidebar-nav {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-}
+.nav-link:hover { background: var(--mac-selection-hover); }
 
+/* --- ACTIVE STATE DARKENING --- */
+.nav-link.active { background: var(--mac-selection-bg); color: var(--mac-text); font-weight: 600; }
+.nav-link.active::before { opacity: 1; filter: brightness(0); }
 
-/* ---- PILL 3: PROFILE (Right) ---- */
-.user-auth-zone {
-  position: relative; 
-  pointer-events: auto;
-  display: flex;
-  align-items: center;
-  height: var(--pill-height);
+/* ==========================================================================
+   5. PREVIEW MODE BADGE (PULSE & ANIMATION)
+   ========================================================================== */
+.preview-mode-badge {
+  display: flex; align-items: center; gap: 8px; margin: 8px 16px; padding: 8px 12px;
+  background: rgba(255, 159, 10, 0.12); border: 1px solid rgba(255, 159, 10, 0.2);
+  border-radius: 10px; color: #FF9F0A; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.5px; user-select: none;
+  animation: macBadgeSlideIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+.preview-mode-badge::before {
+  content: ''; width: 6px; height: 6px; background: #FF9F0A; border-radius: 50%;
+  box-shadow: 0 0 8px rgba(255, 159, 10, 0.6); animation: macBadgePulse 2s infinite;
+}
+@keyframes macBadgePulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.85); } }
+@keyframes macBadgeSlideIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
 
-.profile-trigger {
-  background: var(--pill-bg);
-  backdrop-filter: var(--pill-blur);
-  -webkit-backdrop-filter: var(--pill-blur);
-  border: var(--pill-border);
-  box-shadow: var(--pill-shadow);
-  
-  padding: 4px 20px 4px 5px; 
-  
-  border-radius: 100px;
-  
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  cursor: pointer;
-  transition: transform 0.2s ease;
-  height: var(--pill-height);
-  min-width: auto;
-}
+/* ==========================================================================
+   6. PROFILE TRIGGER & POPUP (STYLES RESTORED)
+   ========================================================================== */
+.user-auth-zone { padding: 16px 16px 32px 16px; border-top: 1px solid rgba(0, 0, 0, 0.05); position: relative; user-select: none; }
+.profile-trigger { padding: 10px 14px; border-radius: 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all 0.2s; }
+.profile-trigger:hover { background: var(--mac-selection-hover); }
 
-.profile-trigger:hover {
-  transform: translateY(-1px);
-  background-color: rgba(255, 255, 255, 0.65);
-}
-
-.user-avatar-circle {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  overflow: hidden;
-  background: #fff;
-  flex-shrink: 0; 
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-}
+.user-avatar-circle { width: 38px; height: 38px; border-radius: 50%; background: #E5E5E5; flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
 .user-avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
 
-.trigger-text {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  line-height: 1.1; 
-}
+.trigger-text { display: flex; flex-direction: column; text-align: left; line-height: 1.1; }
+.trigger-text .first-name { font-size: 13.5px; font-weight: 600; color: var(--mac-text); }
+.role-subtext { font-size: 11px; font-weight: 500; color: var(--mac-text-secondary); opacity: 0.6; margin-top: 2px; }
 
-.first-name {
-  font-size: 13px; 
-  font-weight: 700;
-  color: var(--text-main);
-  margin-bottom: 1px;
-}
-
-.role-subtext {
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--accent-color);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-}
-
-/* ---- DROPDOWN MENU (MATCHING GLASS TONE) ---- */
+/* Popup Main Solid */
 .logout-popup-solid {
-  position: absolute;
-  top: calc(100% + 15px); 
-  right: 0; 
-  width: 250px; 
-  
-  /* Use variables to match the Pill Tone exactly */
-  background: var(--pill-bg);
-  backdrop-filter: var(--pill-blur);
-  -webkit-backdrop-filter: var(--pill-blur);
-  border: var(--pill-border);
-  
-  /* Combine Glass Inset shadow (Pill style) with Drop Shadow (Lift) */
-  box-shadow: 
-    inset 0 1px 0 rgba(255, 255, 255, 0.9), 
-    inset 0 -1px 0 rgba(255, 255, 255, 0.3), 
-    0 20px 50px rgba(0, 0, 0, 0.15);
-  
-  border-radius: 20px;
-  padding: 18px;
-  z-index: 2000;
-  display: flex;
-  flex-direction: column;
-  animation: fadeIn 0.2s ease-out;
+  position: absolute; bottom: 110px; left: 12px; right: 12px;
+  background: var(--mac-popup-bg); backdrop-filter: blur(60px) saturate(210%);
+  border-radius: 20px; padding: 14px; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0,0,0,0.06);
+  z-index: 2000; border: 1px solid rgba(255, 255, 255, 0.45);
+  animation: macProfilePopUp 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+@keyframes macProfilePopUp { from { opacity: 0; transform: scale(0.96) translateY(15px); } to { opacity: 1; transform: scale(1) translateY(0); } }
 
-.dropdown-info h3 { font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin-bottom: 2px;}
-.dropdown-role { font-size: 0.8rem; font-weight: 600; color: var(--accent-color); margin-bottom: 10px; }
-.p-email-small { font-size: 0.75rem; color: var(--text-muted); }
-.dropdown-divider { border-top: 1px solid rgba(0,0,0,0.06); margin: 12px 0; }
+.dropdown-info { padding: 8px 12px 14px 12px; text-align: center; }
+.dropdown-info h3 { font-size: 13.5px; font-weight: 700; color: var(--mac-text); }
+.p-email-small { font-size: 11px; color: var(--mac-text-secondary); opacity: 0.6; }
+.dropdown-divider { height: 1px; background: rgba(0, 0, 0, 0.08); margin: 8px 0; }
+
+.popup-item {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none; color: var(--mac-text);
+  padding: 10px 12px; border-radius: 10px;
+  font-weight: 500; font-size: 13px;
+  transition: background 0.15s; cursor: pointer;
+}
+.popup-item:hover { background: var(--mac-selection-hover); }
+.popup-item::before { content: ''; width: 16px; height: 16px; background-size: contain; background-repeat: no-repeat; opacity: 0.7; }
+
+/* Popup Icons Restored */
+.popup-item[href*="settings"]::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%233C3C43' stroke-width='2'%3E%3Cpath d='M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z' /%3E%3Cpath d='M15 12a3 3 0 11-6 0 3 3 0 016 0z' /%3E%3C/svg%3E"); }
+.popup-item[href*="admin"]::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23007AFF' stroke-width='2'%3E%3Cpath d='M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z' /%3E%3C/svg%3E"); }
+.switcher-trigger::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%233C3C43' stroke-width='2'%3E%3Cpath d='M15 12a3 3 0 11-6 0 3 3 0 016 0z' /%3E%3Cpath d='M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z' /%3E%3C/svg%3E"); }
 
 .popup-logout-btn {
+  width: 100%; border: none; background: transparent;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 10px;
+  color: #FF3B30; font-weight: 600; font-size: 13px;
+  cursor: pointer; transition: background 0.2s;
+}
+.popup-logout-btn:hover { background: rgba(255, 59, 48, 0.08); }
+.popup-logout-btn::before {
+  content: ''; width: 16px; height: 16px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23FF3B30' stroke-width='2'%3E%3Cpath d='M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1' /%3E%3C/svg%3E");
+  background-size: contain; background-repeat: no-repeat;
+}
+
+/* ==========================================================================
+   7. PREVIEW SYSTEM (FULL PANEL & PICKER RESTORED)
+   ========================================================================== */
+.switcher-popup-panel {
+  position: absolute; left: calc(var(--sidebar-width) + 14px); bottom: 110px; width: 290px;
+  background: var(--mac-popup-bg); backdrop-filter: blur(64px) saturate(220%);
+  border-radius: 22px; padding: 24px; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(0,0,0,0.08);
+  z-index: 2001; border: 1px solid rgba(255, 255, 255, 0.5);
+  animation: macSwitcherSlide 0.35s cubic-bezier(0.2, 0.8, 0.2, 1.1); user-select: none;
+}
+@keyframes macSwitcherSlide { from { opacity: 0; transform: scale(0.94) translateX(-20px); } to { opacity: 1; transform: scale(1) translateX(0); } }
+
+.switcher-popup-header { text-align: center; margin-bottom: 20px; }
+.switcher-popup-header h4 { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--mac-blue); letter-spacing: 1px; margin: 0; }
+
+.switcher-body { display: flex; flex-direction: column; gap: 18px; margin-bottom: 24px; }
+.switch-group-mac { display: flex; flex-direction: column; gap: 8px; position: relative; }
+.switch-group-mac label { font-size: 11.5px; font-weight: 600; color: var(--mac-text-secondary); padding-left: 4px; text-align: left; }
+
+.mac-custom-picker { 
+  width: 100%; height: 40px; background: rgba(0, 0, 0, 0.05); border: 1px solid rgba(0, 0, 0, 0.04); 
+  border-radius: 12px; display: flex; align-items: center; padding: 0 14px; 
+  font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; 
+}
+.mac-custom-picker::after {
+  content: ''; width: 12px; height: 12px; margin-left: auto;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%233C3C43' stroke-width='3'%3E%3Cpath d='M8 10l4 4 4-4' /%3E%3C/svg%3E");
+  background-size: contain; background-repeat: no-repeat; opacity: 0.6;
+}
+
+.mac-picker-dropdown { 
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0; 
+  background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(20px); 
+  border-radius: 12px; padding: 6px; box-shadow: 0 12px 30px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.06); 
+  z-index: 2010; max-height: 200px; overflow-y: auto; 
+}
+.mac-picker-option { padding: 10px 12px; border-radius: 8px; font-size: 13.5px; font-weight: 500; color: var(--mac-text); cursor: pointer; }
+.mac-picker-option:hover { background: var(--mac-blue); color: #FFFFFF; }
+.mac-picker-option.selected { background: var(--mac-selection-bg); color: var(--mac-blue); font-weight: 700; }
+
+.switcher-footer-btns { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid rgba(0, 0, 0, 0.08); padding-top: 20px; }
+
+.btn-mac-apply { background: var(--mac-blue); color: #FFFFFF; border: none; height: 42px; border-radius: 12px; font-size: 14.5px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3); display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.btn-mac-apply:hover { opacity: 0.9; transform: translateY(-1px); }
+
+.btn-mac-reset { height: 40px; border-radius: 12px; background: rgba(255, 59, 48, 0.1); color: #FF3B30; border: none; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.btn-mac-reset:hover { background: rgba(255, 59, 48, 0.18); }
+
+/* ==========================================================================
+   8. MOBILE RESPONSIVENESS
+   ========================================================================== */
+@media (max-width: 768px) {
+  #main-viewport { padding: 24px 20px; overflow-y: auto; }
+}
+
+/* ==========================================================================
+   9. MAC-SYSTEM SYNC & LOADING INDICATOR (SIDEBAR)
+   ========================================================================== */
+.mac-sync-status-block {
+  margin: 12px 16px 20px 16px;
+  padding: 14px;
+  background: rgba(0, 0, 0, 0.03);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  user-select: none;
+}
+
+.sync-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sync-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mac-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  opacity: 0.7;
+}
+
+/* The Pulsing Cloud Icon Animation */
+.sync-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mac-blue);
+  font-size: 16px;
+}
+
+.sync-icon-wrap.pulsing {
+  animation: macSyncPulse 2s infinite ease-in-out;
+}
+
+@keyframes macSyncPulse {
+  0% { transform: scale(1); opacity: 1; filter: drop-shadow(0 0 0px rgba(0,122,255,0)); }
+  50% { transform: scale(1.15); opacity: 0.7; filter: drop-shadow(0 0 8px rgba(0,122,255,0.4)); }
+  100% { transform: scale(1); opacity: 1; filter: drop-shadow(0 0 0px rgba(0,122,255,0)); }
+}
+
+/* macOS Style Progress Bar */
+.mac-progress-track {
   width: 100%;
-  padding: 10px;
-  background: rgba(254, 242, 242, 0.8);
-  color: #ef4444;
-  border: 1px solid rgba(255,255,255,0.5);
+  height: 4px;
+  background: rgba(0, 0, 0, 0.08);
   border-radius: 10px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.2s;
+  overflow: hidden;
+  position: relative;
+}
+
+.mac-progress-bar {
+  height: 100%;
+  background: var(--mac-blue);
+  border-radius: 10px;
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+/* The Shimmer Effect on the bar */
+.mac-progress-bar::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  animation: macBarShimmer 1.8s infinite linear;
+}
+
+@keyframes macBarShimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+.sync-footer-text {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--mac-text-secondary);
+  opacity: 0.5;
+  text-align: center;
+}
+
+/* ==========================================================================
+   10. PREMIUM MAC SYSTEM INITIAL LOADER (VERIFYING ACCESS/ACCOUNT)
+   ========================================================================== */
+.ios-loader-container {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  /* Glass effect for login overlay, solid for app boot */
+  background: rgba(245, 245, 247, 0.98); 
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.4s ease;
+}
+
+.ios-loading-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  animation: macFadeIn 0.5s ease;
+}
+
+.mac-loader-text {
+  font-family: "Inter Variable", sans-serif;
   font-size: 13px;
-}
-.popup-logout-btn:hover { transform: scale(1.02); background: #fee2e2; }
-
-/* ---- CONTENT STYLES ---- */
-.glass-card {
-  background: linear-gradient(125deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.55) 100%) !important;
-  backdrop-filter: blur(40px) saturate(120%) !important;
-  -webkit-backdrop-filter: blur(40px) saturate(120%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.8) !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.4) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.4) !important;
-  border-radius: 20px !important;
-  padding: 30px !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 20px 50px rgba(0, 0, 0, 0.05) !important;
-  color: var(--text-main) !important;
+  font-weight: 600;
+  color: var(--mac-text-secondary);
+  letter-spacing: 0.5px;
+  opacity: 0.7;
+  text-transform: uppercase;
+  /* Breathing effect so users know the app hasn't crashed */
+  animation: macTextBreathe 2s infinite ease-in-out;
 }
 
-.section-title { color: var(--text-main) !important; }
-.status-main-text { color: var(--text-main) !important; }
+/* The 12-Bar macOS Spinner (Flower) */
+.mac-loader-spinner {
+  position: relative;
+  width: 36px;
+  height: 36px;
+}
 
-/* ---- LOADER ---- */
-@keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
-.ios-loader-container { height: 100vh; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.ios-spinner { width: 36px; height: 36px; border: 3px solid #e2e8f0; border-top-color: var(--accent-color); border-radius: 50%; animation: spin 1s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
+.mac-loader-spinner .bar {
+  width: 3px;
+  height: 9px;
+  background: #3C3C43;
+  position: absolute;
+  left: 46%;
+  top: 25%;
+  border-radius: 2px;
+  transform-origin: 50% 160%;
+  animation: macSpinnerFade 1s linear infinite;
+}
+
+/* Rotation: 360 / 12 = 30 degree increments */
+.mac-loader-spinner .bar:nth-child(1)  { transform: rotate(0deg); animation-delay: -1s; }
+.mac-loader-spinner .bar:nth-child(2)  { transform: rotate(30deg); animation-delay: -0.916s; }
+.mac-loader-spinner .bar:nth-child(3)  { transform: rotate(60deg); animation-delay: -0.833s; }
+.mac-loader-spinner .bar:nth-child(4)  { transform: rotate(90deg); animation-delay: -0.75s; }
+.mac-loader-spinner .bar:nth-child(5)  { transform: rotate(120deg); animation-delay: -0.666s; }
+.mac-loader-spinner .bar:nth-child(6)  { transform: rotate(150deg); animation-delay: -0.583s; }
+.mac-loader-spinner .bar:nth-child(7)  { transform: rotate(180deg); animation-delay: -0.5s; }
+.mac-loader-spinner .bar:nth-child(8)  { transform: rotate(210deg); animation-delay: -0.416s; }
+.mac-loader-spinner .bar:nth-child(9)  { transform: rotate(240deg); animation-delay: -0.333s; }
+.mac-loader-spinner .bar:nth-child(10) { transform: rotate(270deg); animation-delay: -0.25s; }
+.mac-loader-spinner .bar:nth-child(11) { transform: rotate(300deg); animation-delay: -0.166s; }
+.mac-loader-spinner .bar:nth-child(12) { transform: rotate(330deg); animation-delay: -0.083s; }
+
+/* Animations */
+@keyframes macSpinnerFade { 0% { opacity: 1; } 100% { opacity: 0.1; } }
+
+@keyframes macTextBreathe { 0%, 100% { opacity: 0.4; } 50% { opacity: 0.9; } }
+
+@keyframes macFadeIn { 
+  from { opacity: 0; transform: scale(0.96); } 
+  to { opacity: 1; transform: scale(1); } 
+}

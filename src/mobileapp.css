@@ -1079,3 +1079,44 @@ body .admin-status-badge {
     -webkit-overflow-scrolling: touch;
   }
 }
+
+/* Position the Eye Icon at the top left */
+.mobile-admin-view-trigger.mobile-only-switcher {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 1001;
+}
+
+/* THE FIX: Hide this version of the button on Desktop (screens wider than 768px) */
+@media (min-width: 769px) {
+  .mobile-only-switcher {
+    display: none !important;
+  }
+}
+
+/* Style for the icon button specifically in mobile navbar */
+.mobile-only-switcher .preview-toggle {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* Position the popup correctly when opened on mobile */
+.mobile-only-switcher .switcher-popup {
+  position: fixed;
+  top: 65px;
+  left: 12px;
+  right: 12px;
+  width: auto;
+  max-width: 320px;
+  z-index: 2000;
+}
