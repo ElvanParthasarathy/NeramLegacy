@@ -30,26 +30,57 @@ const SignupPage = () => {
     />
   ));
 
+  // --- HELPER: SPLIT NAME INTELLIGENTLY ---
+  const splitName = (fullName) => {
+    const cleanName = fullName.trim();
+    const lastSpaceIndex = cleanName.lastIndexOf(" ");
+    
+    if (lastSpaceIndex === -1) {
+      return { first: cleanName, last: "" };
+    }
+    
+    return {
+      first: cleanName.substring(0, lastSpaceIndex),
+      last: cleanName.substring(lastSpaceIndex + 1)
+    };
+  };
+
   const handleSignup = async (e) => {
     e.preventDefault();
     setIsSigningUp(true);
     
     try {
+      // 1. Create Auth User
       const userCredential = await createUserWithEmailAndPassword(auth, formData.email, formData.password);
       const user = userCredential.user;
 
+      // 2. Update Auth Profile
       await updateProfile(user, { displayName: formData.name });
 
+      // 3. Calculate Name Parts
+      const { first, last } = splitName(formData.name);
+
+      // 4. Save to Database (Including new split fields and initialized placeholders)
       await set(ref(db, `users/${user.uid}`), {
         uid: user.uid,
         displayName: formData.name,
+        firstName: first, // Saved Cleanly
+        lastName: last,   // Saved Cleanly
         email: formData.email,
         mobile: formData.phone,
         birthday: formData.dob ? formData.dob.toISOString().split('T')[0] : "", 
         photoURL: "",
         role: "student",
         joinedAt: serverTimestamp(),
-        lastLogin: new Date().toISOString()
+        lastLogin: new Date().toISOString(),
+        // Initialize empty fields so Settings page works immediately
+        batch: "",
+        department: "",
+        section: "",
+        registerNo: "",
+        gender: "",
+        linkedin: "",
+        github: ""
       });
 
       alert("Registration Successful!");

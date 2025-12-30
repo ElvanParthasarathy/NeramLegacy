@@ -97,8 +97,13 @@ function AppContent({ user, isAdminUser, isMobile, loading, showForcedSetup, glo
         <div id="app-shell" className={isMobile ? "mobile-mode-active" : "desktop-mode-active"}>
           <MobileNavbar isAdmin={isAdminUser} />
           
-          {/* INTEGRATED: Passing isSyncing to Navbar */}
-          <Navbar user={user} isAdmin={isAdminUser} isSyncing={globalData.isSyncing} />
+          {/* UPDATED: Added userProfile prop so Navbar can see firstName */}
+          <Navbar 
+            user={user} 
+            userProfile={dbUserProfile} 
+            isAdmin={isAdminUser} 
+            isSyncing={globalData.isSyncing} 
+          />
 
           <main id="main-viewport">
             <div className="main-content-area">
@@ -289,7 +294,17 @@ function App() {
 
     const unsubUpdates = onValue(ref(db, `updates/${batch}/${department}/${section}`), (snap) => {
       const data = snap.val() || {};
-      setGlobalData(prev => ({ ...prev, sectionUpdates: { live: data.live_daily || {}, general: data.general_text || "" } }));
+      setGlobalData(prev => ({ 
+        ...prev, 
+        sectionUpdates: { 
+          live: data.live_daily || {}, 
+          // UPDATED: Fetches author along with text
+          general: { 
+            text: data.general_text || "", 
+            author: data.general_author || "" 
+          } 
+        } 
+      }));
     });
 
     runGlobalCalendarSync(batch);

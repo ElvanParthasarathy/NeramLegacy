@@ -9,7 +9,8 @@ import ThemeToggle from "./ThemeToggle";
 
 import { RiUser3Fill } from 'react-icons/ri';
 
-const Navbar = ({ user, isAdmin }) => {
+// UPDATED: Added 'userProfile' to props
+const Navbar = ({ user, userProfile, isAdmin }) => {
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false); 
   const [dbUser, setDbUser] = useState(null); 
@@ -19,7 +20,7 @@ const Navbar = ({ user, isAdmin }) => {
   const navigate = useNavigate();
   const containerRef = useRef(null);
 
-  // 1. Fetch Real User Profile
+  // 1. Fetch Real User Profile (Kept for internal logic)
   useEffect(() => {
     if (!user) { setDbUser(null); return; }
     const userRef = ref(db, `users/${user.uid}`);
@@ -76,7 +77,9 @@ const Navbar = ({ user, isAdmin }) => {
     setIsSwitcherOpen(!isSwitcherOpen);
   };
 
-  const displayName = dbUser?.displayName || user?.displayName || "User";
+  // --- SMART NAME LOGIC ---
+  // Prioritizes the explicit firstName from the prop, then local fetch, then fallback splitting
+  const firstName = userProfile?.firstName || dbUser?.firstName || (user?.displayName || "").split(' ')[0] || "User";
 
   return (
     <div className="sidebar">
@@ -106,8 +109,8 @@ const Navbar = ({ user, isAdmin }) => {
               key={path}
               to={path}
               /* LOGIC: If not Home, use 'replace'. 
-                This prevents building a history stack between main pages.
-                Clicking 'Back' from Schedule will now go straight to Home.
+                 This prevents building a history stack between main pages.
+                 Clicking 'Back' from Schedule will now go straight to Home.
               */
               replace={path !== "/"} 
               className={`nav-link ${location.pathname === path ? "active" : ""}`}
@@ -139,7 +142,8 @@ const Navbar = ({ user, isAdmin }) => {
                   {user.photoURL ? <img src={user.photoURL} alt="User" /> : <RiUser3Fill />}
                 </div>
                 <div className="trigger-text">
-                  <span className="first-name">{displayName.split(' ')[0]}</span>
+                  {/* UPDATED: Uses the smart 'firstName' variable */}
+                  <span className="first-name">{firstName}</span>
                   <p className="role-subtext">{isAdmin ? "Admin" : "Student"}</p>
                 </div>
               </div>
@@ -147,7 +151,8 @@ const Navbar = ({ user, isAdmin }) => {
               {isPopupOpen && (
                 <div className="logout-popup-solid">
                   <div className="dropdown-info">
-                    <h3>Hi, {displayName.split(' ')[0]}</h3>
+                    {/* UPDATED: Uses the smart 'firstName' variable */}
+                    <h3>Hi, {firstName}</h3>
                     <span className="p-email-small">{user.email}</span>
                   </div>
 
@@ -163,12 +168,12 @@ const Navbar = ({ user, isAdmin }) => {
                         className={`popup-item switcher-trigger ${isSwitcherOpen ? 'active-item' : ''}`} 
                         onClick={togglePreviewSystem}
                       >
-                         <span>Preview System</span>
+                          <span>Preview System</span>
                       </div>
                     )}
 
                     {/* SETTINGS & ADMIN: No 'replace' attribute here.
-                       This allows them to have their own history stack as requested.
+                        This allows them to have their own history stack as requested.
                     */}
                     <Link to="/settings" className="popup-item" onClick={() => {setIsPopupOpen(false); setIsSwitcherOpen(false);}}>
                       <span>Settings</span>

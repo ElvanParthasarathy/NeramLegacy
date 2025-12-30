@@ -9,7 +9,8 @@ import {
   RiFilePaperLine, 
   RiInformationLine,
   RiEditLine,
-  RiCalendarEventLine
+  RiCalendarEventLine,
+  RiUserVoiceLine
 } from 'react-icons/ri';
 
 const daysOrder = ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -28,7 +29,7 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
   
   // SCHEDULE STATE
   const [dayOrder, setDayOrder] = useState("");
-  const [scheduleStatus, setScheduleStatus] = useState(""); // NEW: Tracks "why" (Holiday, Order, etc.)
+  const [scheduleStatus, setScheduleStatus] = useState(""); 
 
   const [todayEvents, setTodayEvents] = useState([]);
   const [activeExamPeriod, setActiveExamPeriod] = useState(null);
@@ -49,8 +50,16 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
   };
 
   const todayStr = formatDate(currentDate);
-  // Renamed to avoid confusion with schedule logic. This is the manual admin note.
-  const liveUpdateNote = sectionUpdates.live[todayStr]?.note || "No special updates for today.";
+
+  // --- Retrieve Note & Author ---
+  const liveUpdateData = sectionUpdates.live[todayStr] || {};
+  const liveUpdateNote = liveUpdateData.note || "No special updates for today.";
+  const liveUpdateAuthor = liveUpdateData.author || "";
+
+  // --- Retrieve General & Author ---
+  const generalData = sectionUpdates.general || {};
+  const generalText = generalData.text || "";
+  const generalAuthor = generalData.author || "";
 
   const getSubjectName = (code) => masterData.courses?.find(c => c.code === code)?.name || "General Subject";
 
@@ -73,7 +82,7 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
       setActiveExamToday(null);
     }
 
-    // 3. Resolve Day Order & Status (UPDATED LOGIC)
+    // 3. Resolve Day Order & Status
     const weekdayName = currentDate.toLocaleDateString('en-US', { weekday: 'long' });
     const holidayEvent = events.find(e => e.title.toLowerCase().includes("holiday"));
     const manualOrderEvent = events.find(e => e.title.toLowerCase().includes("order"));
@@ -82,21 +91,18 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
     let resolvedStatus = "";
 
     if (holidayEvent) {
-      resolvedOrder = ""; // No order on holidays
+      resolvedOrder = ""; 
       resolvedStatus = `Holiday: ${holidayEvent.title}`;
     } else if (manualOrderEvent) {
-      // Extract day from "Monday Order" etc.
       const foundDay = ["Monday", ...daysOrder].find(day => manualOrderEvent.title.includes(day));
       if (foundDay) {
         resolvedOrder = foundDay;
         resolvedStatus = `Following ${foundDay} Order`;
       } else {
-        // Fallback if title has "order" but no valid day name
         resolvedOrder = weekdayName === "Sunday" ? "" : weekdayName;
         resolvedStatus = `Regular ${resolvedOrder}`;
       }
     } else {
-      // Regular Day Logic
       if (weekdayName === "Sunday") {
         resolvedOrder = "";
         resolvedStatus = "Sunday (Holiday)";
@@ -117,7 +123,10 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
     const { batch, department, section } = activeProfile;
     setIsSaving(true);
     try {
-      await update(ref(db, `updates/${batch}/${department}/${section}/live_daily/${todayStr}`), { note: tempNote });
+      await update(ref(db, `updates/${batch}/${department}/${section}/live_daily/${todayStr}`), { 
+        note: tempNote,
+        author: userProfile?.displayName || "Admin" 
+      });
       setIsEditingNote(false);
     } catch (error) { console.error(error); } 
     finally { setIsSaving(false); }
@@ -128,7 +137,10 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
     const { batch, department, section } = activeProfile;
     setIsSaving(true);
     try {
-      await update(ref(db, `updates/${batch}/${department}/${section}`), { general_text: tempGeneral });
+      await update(ref(db, `updates/${batch}/${department}/${section}`), { 
+        general_text: tempGeneral,
+        general_author: userProfile?.displayName || "Admin"
+      });
       setIsEditingGeneral(false);
     } catch (error) { console.error(error); } 
     finally { setIsSaving(false); }
@@ -191,17 +203,15 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
           </div>
         </section>
 
-        {/* Dynamic Schedule Section - MATCHED TO SCHEDULE PORTAL */}
+        {/* Dynamic Schedule Section */}
         <section className="timetable-section">
           <div className="section-header-row" style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'10px'}}>
              <h2 className="section-title" style={{marginBottom:0}}>Schedule</h2>
-             {/* Show the Status here explicitly */}
              <span className="status-badge-small">{scheduleStatus}</span>
           </div>
 
           {isSyncing ? <div className="loading-shimmer">Synchronizing...</div> : (
             <>
-              {/* Exam Card Matched to Schedule portal layout */}
               {activeExamToday && (
                 <div className={`exam-mini-card ${activeExamToday.type.includes('CT') ? 'cycle' : 'major'}`}>
                   <div className="exam-tag">TODAY'S EXAM</div>
@@ -242,7 +252,6 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
                     </table>
                   </div>
                 ) : (
-                  // UPDATED: Now uses scheduleStatus instead of hardcoded Sunday
                   <div className="no-classes-msg">
                     No classes scheduled.<br/>
                     <span style={{fontSize:'0.9em', opacity:0.8}}>({scheduleStatus})</span>
@@ -282,9 +291,17 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
               </div>
             </div>
           ) : (
-            <div className="message-container">
-              <p className="message-body">{liveUpdateNote}</p>
-            </div>
+            <>
+              <div className="message-container">
+                <p className="message-body">{liveUpdateNote}</p>
+              </div>
+              {/* AUTHOR BADGE: MOVED OUTSIDE */}
+              {liveUpdateAuthor && (
+                <div className="last-edited-badge right-aligned">
+                  <RiUserVoiceLine /> Posted by {liveUpdateAuthor}
+                </div>
+              )}
+            </>
           )}
         </section>
 
@@ -293,7 +310,7 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
           <div className="section-header">
             <h2 className="section-title">General Notice</h2>
             {isAdmin && !isEditingGeneral && (
-              <button onClick={() => { setTempGeneral(sectionUpdates.general); setIsEditingGeneral(true); }} className="edit-trigger">
+              <button onClick={() => { setTempGeneral(generalText); setIsEditingGeneral(true); }} className="edit-trigger">
                 <RiEditLine /> Edit
               </button>
             )}
@@ -309,9 +326,17 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
               </div>
             </div>
           ) : (
-            <div className="message-container">
-              <p className="message-body">{sectionUpdates.general || "No general notices."}</p>
-            </div>
+            <>
+              <div className="message-container">
+                <p className="message-body">{generalText || "No general notices."}</p>
+              </div>
+              {/* AUTHOR BADGE: MOVED OUTSIDE */}
+              {generalAuthor && (
+                <div className="last-edited-badge right-aligned">
+                  <RiUserVoiceLine /> Posted by {generalAuthor}
+                </div>
+              )}
+            </>
           )}
         </section>
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import ReactDOM from 'react-dom'; // <--- IMPORT THIS
+import ReactDOM from 'react-dom'; 
 import { db } from "../../firebase";
 import { ref, onValue, update, remove } from "firebase/database";
 import { 
@@ -92,11 +92,28 @@ const UserManagement = () => {
     setViewLevel('batches');
   };
 
-  // --- LOGIC: Handle User Selection ---
+  // --- LOGIC: Handle User Selection (UPDATED SMART NAME) ---
   const openUserModal = (u, uid) => {
-    const nameParts = (u.displayName || "").split(" ");
-    const firstName = nameParts[0] || "";
-    const lastName = nameParts.slice(1).join(" ") || "";
+    let firstName = "";
+    let lastName = "";
+
+    // 1. Check for existing separate fields
+    if (u.firstName || u.lastName) {
+        firstName = u.firstName || "";
+        lastName = u.lastName || "";
+    } else {
+        // 2. Fallback: Use "Last Space" logic
+        const full = u.displayName || "";
+        const lastSpaceIndex = full.lastIndexOf(" ");
+        
+        if (lastSpaceIndex === -1) {
+            firstName = full;
+            lastName = "";
+        } else {
+            firstName = full.substring(0, lastSpaceIndex);
+            lastName = full.substring(lastSpaceIndex + 1);
+        }
+    }
 
     let countryCode = "+91";
     let phoneNumber = "";
@@ -129,17 +146,21 @@ const UserManagement = () => {
     });
   };
 
-  // --- SAVE LOGIC ---
+  // --- SAVE LOGIC (UPDATED TO SAVE SEPARATE NAMES) ---
   const handleFinalSave = async () => {
     if (!selectedUser) return;
     try {
       const fullDisplayName = `${selectedUser.firstName} ${selectedUser.lastName}`.trim();
       const fullMobile = `${selectedUser.countryCode} ${selectedUser.phoneNumber}`.trim();
+      
+      // Extract fields to save, ensuring we don't duplicate local temp vars
       const { uid, firstName, lastName, countryCode, phoneNumber, ...dataToSave } = selectedUser;
       
       const finalPayload = {
         ...dataToSave,
         displayName: fullDisplayName,
+        firstName: selectedUser.firstName, // Save Explicitly
+        lastName: selectedUser.lastName,   // Save Explicitly
         mobile: fullMobile
       };
 
@@ -160,7 +181,7 @@ const UserManagement = () => {
 
   if (loading) return <div className="admin-loader">Syncing User Database...</div>;
 
-  // --- MODAL JSX CONTENT (Extracted for Portal) ---
+  // --- MODAL JSX CONTENT ---
   const modalContent = selectedUser ? (
     <div className="modal-overlay animate-fade-in" style={{position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, zIndex: 9999}}>
       <div className="user-control-modal full-control animate-pop-in">
@@ -186,7 +207,7 @@ const UserManagement = () => {
           <div className="control-divider">Personal Information</div>
           <div className="input-row">
             <div className="field">
-              <label><RiUserLine /> First Name</label>
+              <label><RiUserLine /> First Name (e.g. John David)</label>
               <input type="text" value={selectedUser.firstName} onChange={e => handleLocalChange('firstName', e.target.value)} className="modal-input" />
             </div>
             <div className="field">

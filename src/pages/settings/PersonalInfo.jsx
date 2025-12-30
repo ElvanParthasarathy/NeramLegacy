@@ -14,10 +14,14 @@ const PersonalInfo = () => {
   const user = auth.currentUser;
   const [editing, setEditing] = useState({});
   const [hierarchy, setHierarchy] = useState({});
+  
+  // State for Name Separation
   const [nameData, setNameData] = useState({ first: '', last: '' });
   
   const [formData, setFormData] = useState({
     displayName: user?.displayName || '',
+    firstName: '', // Explicit field
+    lastName: '',  // Explicit field
     gender: '',
     mobile: '',
     birthday: '',
@@ -35,10 +39,12 @@ const PersonalInfo = () => {
   useEffect(() => {
     if (!user) return;
 
+    // Load Academic Hierarchy
     onValue(ref(db, 'academic_hierarchy'), (snap) => {
       if (snap.exists()) setHierarchy(snap.val());
     });
 
+    // Load User Profile Data
     const userRef = ref(db, `users/${user.uid}`);
     onValue(userRef, (snapshot) => {
       if (snapshot.exists()) {
@@ -49,10 +55,29 @@ const PersonalInfo = () => {
     });
   }, [user]);
 
+  // --- SMART TOGGLE EDIT ---
   const toggleEdit = (field) => {
     if (field === 'name') {
-      const parts = formData.displayName.split(" ");
-      setNameData({ first: parts[0] || "", last: parts.slice(1).join(" ") || "" });
+      // 1. Check if we already have separated fields in DB
+      if (formData.firstName || formData.lastName) {
+        setNameData({ 
+          first: formData.firstName || "", 
+          last: formData.lastName || "" 
+        });
+      } else {
+        // 2. Fallback: Use "Last Space" logic if fields are missing
+        const full = formData.displayName || "";
+        const lastSpaceIndex = full.lastIndexOf(" ");
+        
+        if (lastSpaceIndex === -1) {
+          setNameData({ first: full, last: "" });
+        } else {
+          setNameData({ 
+            first: full.substring(0, lastSpaceIndex), 
+            last: full.substring(lastSpaceIndex + 1) 
+          });
+        }
+      }
     }
     setEditing(prev => ({ ...prev, [field]: true }));
   };
@@ -71,26 +96,39 @@ const PersonalInfo = () => {
     setEditing(prev => ({ ...prev, [field]: false }));
   };
 
+  // --- SMART SAVE HANDLER ---
   const handleSave = async (field) => {
     try {
       let updateObj = {};
+
       if (field === 'name') {
+        // Combine for Display Name
         const full = `${nameData.first} ${nameData.last}`.trim();
+        
+        // Update Auth Profile
         await updateProfile(user, { displayName: full });
-        updateObj = { displayName: full };
-      } else if (field === 'academic') {
+        
+        // Save Separately to DB
+        updateObj = { 
+            displayName: full,
+            firstName: nameData.first,
+            lastName: nameData.last
+        };
+      } 
+      else if (field === 'academic') {
         updateObj = { 
           batch: formData.batch, 
           department: formData.department, 
           section: formData.section 
         };
-      } else {
+      } 
+      else {
         updateObj = { [field]: formData[field] };
       }
 
       await update(ref(db, `users/${user.uid}`), updateObj);
       setEditing(prev => ({ ...prev, [field]: false }));
-      alert("Updated successfully!");
+      // alert("Updated successfully!"); // Optional: Removed alert for smoother UX
     } catch (err) {
       alert(err.message);
     }
@@ -113,7 +151,7 @@ const PersonalInfo = () => {
         </button>
       </div>
 
-      {/* NAME EDIT SECTION */}
+      {/* NAME EDIT SECTION (Updated for Split Inputs) */}
       <div className="settings-row">
         <label><RiUserLine /> NAME</label>
         {!editing.name ? (
@@ -123,8 +161,24 @@ const PersonalInfo = () => {
           </div>
         ) : (
           <div className="edit-mode-group">
-            <input type="text" value={nameData.first} onChange={e => setNameData({...nameData, first: e.target.value})} placeholder="First" />
-            <input type="text" value={nameData.last} onChange={e => setNameData({...nameData, last: e.target.value})} placeholder="Last" />
+            <div style={{ display: 'flex', gap: '10px', width: '100%', marginBottom: '10px' }}>
+                <input 
+                    type="text" 
+                    value={nameData.first} 
+                    onChange={e => setNameData({...nameData, first: e.target.value})} 
+                    placeholder="First Name (e.g. John David)" 
+                    className="settings-input"
+                    style={{ flex: 1 }}
+                />
+                <input 
+                    type="text" 
+                    value={nameData.last} 
+                    onChange={e => setNameData({...nameData, last: e.target.value})} 
+                    placeholder="Last Name" 
+                    className="settings-input"
+                    style={{ flex: 1 }}
+                />
+            </div>
             <div className="action-btns">
               <button className="save-btn" onClick={() => handleSave('name')}>Save</button>
               <button className="cancel-btn" onClick={() => cancelEdit('name')}>Cancel</button>
