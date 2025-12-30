@@ -25,7 +25,11 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
   const { masterData, allCalendar, sectionUpdates, isSyncing } = globalData;
 
   const [currentDate, setCurrentDate] = useState(new Date());
+  
+  // SCHEDULE STATE
   const [dayOrder, setDayOrder] = useState("");
+  const [scheduleStatus, setScheduleStatus] = useState(""); // NEW: Tracks "why" (Holiday, Order, etc.)
+
   const [todayEvents, setTodayEvents] = useState([]);
   const [activeExamPeriod, setActiveExamPeriod] = useState(null);
   const [activeExamToday, setActiveExamToday] = useState(null);
@@ -45,7 +49,8 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
   };
 
   const todayStr = formatDate(currentDate);
-  const todayNote = sectionUpdates.live[todayStr]?.note || "No special updates for today.";
+  // Renamed to avoid confusion with schedule logic. This is the manual admin note.
+  const liveUpdateNote = sectionUpdates.live[todayStr]?.note || "No special updates for today.";
 
   const getSubjectName = (code) => masterData.courses?.find(c => c.code === code)?.name || "General Subject";
 
@@ -68,21 +73,42 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
       setActiveExamToday(null);
     }
 
-    // 3. Resolve Day Order
-    let resolvedOrder = "";
+    // 3. Resolve Day Order & Status (UPDATED LOGIC)
     const weekdayName = currentDate.toLocaleDateString('en-US', { weekday: 'long' });
-    
-    const isHoliday = events.some(e => e.title.toLowerCase().includes("holiday"));
+    const holidayEvent = events.find(e => e.title.toLowerCase().includes("holiday"));
     const manualOrderEvent = events.find(e => e.title.toLowerCase().includes("order"));
+    
+    let resolvedOrder = "";
+    let resolvedStatus = "";
 
-    if (isHoliday) {
-      resolvedOrder = "";
+    if (holidayEvent) {
+      resolvedOrder = ""; // No order on holidays
+      resolvedStatus = `Holiday: ${holidayEvent.title}`;
     } else if (manualOrderEvent) {
-      resolvedOrder = ["Monday", ...daysOrder].find(day => manualOrderEvent.title.includes(day)) || "";
+      // Extract day from "Monday Order" etc.
+      const foundDay = ["Monday", ...daysOrder].find(day => manualOrderEvent.title.includes(day));
+      if (foundDay) {
+        resolvedOrder = foundDay;
+        resolvedStatus = `Following ${foundDay} Order`;
+      } else {
+        // Fallback if title has "order" but no valid day name
+        resolvedOrder = weekdayName === "Sunday" ? "" : weekdayName;
+        resolvedStatus = `Regular ${resolvedOrder}`;
+      }
     } else {
-      resolvedOrder = (weekdayName === "Sunday") ? "" : weekdayName;
+      // Regular Day Logic
+      if (weekdayName === "Sunday") {
+        resolvedOrder = "";
+        resolvedStatus = "Sunday (Holiday)";
+      } else {
+        resolvedOrder = weekdayName;
+        resolvedStatus = `Regular ${weekdayName}`;
+      }
     }
+
     setDayOrder(resolvedOrder);
+    setScheduleStatus(resolvedStatus);
+
   }, [currentDate, allCalendar, masterData, todayStr]);
 
   // --- DATABASE UPDATE ACTIONS ---
@@ -167,7 +193,12 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
 
         {/* Dynamic Schedule Section - MATCHED TO SCHEDULE PORTAL */}
         <section className="timetable-section">
-          <h2 className="section-title">Schedule for Section {activeProfile?.section}</h2>
+          <div className="section-header-row" style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'10px'}}>
+             <h2 className="section-title" style={{marginBottom:0}}>Schedule</h2>
+             {/* Show the Status here explicitly */}
+             <span className="status-badge-small">{scheduleStatus}</span>
+          </div>
+
           {isSyncing ? <div className="loading-shimmer">Synchronizing...</div> : (
             <>
               {/* Exam Card Matched to Schedule portal layout */}
@@ -210,7 +241,13 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
                       </tbody>
                     </table>
                   </div>
-                ) : <div className="no-classes-msg">No classes scheduled for today ({dayOrder || 'Sunday'}).</div>
+                ) : (
+                  // UPDATED: Now uses scheduleStatus instead of hardcoded Sunday
+                  <div className="no-classes-msg">
+                    No classes scheduled.<br/>
+                    <span style={{fontSize:'0.9em', opacity:0.8}}>({scheduleStatus})</span>
+                  </div>
+                )
               ) : (
                 <div className="major-exam-notice">
                   <RiInformationLine />
@@ -229,7 +266,7 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
           <div className="section-header">
             <h2 className="section-title">Live Updates ({activeProfile?.section})</h2>
             {isAdmin && !isEditingNote && (
-              <button onClick={() => { setTempNote(todayNote); setIsEditingNote(true); }} className="edit-trigger">
+              <button onClick={() => { setTempNote(liveUpdateNote); setIsEditingNote(true); }} className="edit-trigger">
                 <RiEditLine /> Edit
               </button>
             )}
@@ -239,21 +276,14 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
               <textarea className="edit-textarea" value={tempNote} onChange={(e) => setTempNote(e.target.value)} placeholder="Type update for today..." />
               <div className="form-buttons">
                 <button onClick={handleSaveNote} disabled={isSaving} className="save-btn">
-                  {isSaving ? (
-                    <>
-                      <span className="btn-spinner"></span>
-                      Saving...
-                    </>
-                  ) : (
-                    "Save Update"
-                  )}
+                  {isSaving ? "Saving..." : "Save Update"}
                 </button>
                 <button onClick={() => setIsEditingNote(false)} disabled={isSaving} className="cancel-btn">Cancel</button>
               </div>
             </div>
           ) : (
             <div className="message-container">
-              <p className="message-body">{todayNote}</p>
+              <p className="message-body">{liveUpdateNote}</p>
             </div>
           )}
         </section>
@@ -273,14 +303,7 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
               <textarea className="edit-textarea" value={tempGeneral} onChange={(e) => setTempGeneral(e.target.value)} placeholder="Type general notice..." />
               <div className="form-buttons">
                 <button onClick={handleSaveGeneral} disabled={isSaving} className="save-btn">
-                  {isSaving ? (
-                    <>
-                      <span className="btn-spinner"></span>
-                      Saving...
-                    </>
-                  ) : (
-                    "Save Notice"
-                  )}
+                  {isSaving ? "Saving..." : "Save Notice"}
                 </button>
                 <button onClick={() => setIsEditingGeneral(false)} disabled={isSaving} className="cancel-btn">Cancel</button>
               </div>

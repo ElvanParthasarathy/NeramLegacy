@@ -1,64 +1,58 @@
 import React from 'react';
-import { useSearchParams } from 'react-router-dom'; // Added for history management
+import { useSearchParams } from 'react-router-dom';
 import PersonalInfo from './settings/PersonalInfo';
 import Security from './settings/Security';
 import UserDirectory from './settings/UserDirectory'; 
-import ThemeToggle from '../components/ThemeToggle'; // <--- 1. Import the Dark Mode Toggle
+import ThemeToggle from '../components/ThemeToggle'; 
+// MAC-STYLE LINE ICONS
 import { RiUserLine, RiShieldKeyholeLine, RiGroupLine } from 'react-icons/ri';
 
 const Settings = () => {
-  // --- HISTORY LOGIC: Sync tab state with URL (?tab=...) ---
   const [searchParams, setSearchParams] = useSearchParams();
-  
-  // Default to 'personal' if no tab is specified in the URL
   const activeTab = searchParams.get('tab') || 'personal';
 
   const handleTabChange = (newTab) => {
-    // This updates the URL and creates a history entry
     setSearchParams({ tab: newTab });
   };
 
   return (
-    <div className="settings-page-wrapper">
-      {/* 2. Add the component here. 
-          It has 'position: fixed' so it will float in the top-right corner. */}
+    <div className="settings-view-dead-end">
       <ThemeToggle />
 
-      <div className="settings-header-main">
-        <h1>Account Settings</h1>
-        <p>Manage your profile, security, and view the community.</p>
-      </div>
-
-      <div className="settings-container-layout">
-        <aside className="settings-nav-sidebar">
+      {/* HEADER: LOCKED TO TOP-LEFT EDGE */}
+      <header className="settings-top-nav-bar">
+        <h1 className="settings-label-main">Settings</h1>
+        
+        <nav className="shifter-group-left">
           <button 
-            className={`nav-pill ${activeTab === 'personal' ? 'active' : ''}`} 
+            className={`shifter-item ${activeTab === 'personal' ? 'active' : ''}`} 
             onClick={() => handleTabChange('personal')}
           >
-            <RiUserLine /> Personal Info
+            <RiUserLine /> <span>Profile</span>
           </button>
           
           <button 
-            className={`nav-pill ${activeTab === 'security' ? 'active' : ''}`} 
+            className={`shifter-item ${activeTab === 'security' ? 'active' : ''}`} 
             onClick={() => handleTabChange('security')}
           >
-            <RiShieldKeyholeLine /> Security
+            <RiShieldKeyholeLine /> <span>Security</span>
           </button>
 
           <button 
-            className={`nav-pill ${activeTab === 'directory' ? 'active' : ''}`} 
+            className={`shifter-item ${activeTab === 'directory' ? 'active' : ''}`} 
             onClick={() => handleTabChange('directory')}
           >
-            <RiGroupLine /> User Directory
+            <RiGroupLine /> <span>Users</span>
           </button>
-        </aside>
+        </nav>
+      </header>
 
-        <main className="settings-content-area">
-          {activeTab === 'personal' && <PersonalInfo />}
-          {activeTab === 'security' && <Security />}
-          {activeTab === 'directory' && <UserDirectory />}
-        </main>
-      </div>
+      {/* MAIN CONTENT */}
+      <main className="settings-content-flow">
+        {activeTab === 'personal' && <PersonalInfo />}
+        {activeTab === 'security' && <Security />}
+        {activeTab === 'directory' && <UserDirectory />}
+      </main>
     </div>
   );
 };

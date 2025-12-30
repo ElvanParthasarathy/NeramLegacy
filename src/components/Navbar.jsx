@@ -5,6 +5,7 @@ import { signInWithPopup, signOut } from "firebase/auth";
 import { ref, onValue } from "firebase/database"; 
 import Logo from "../assets/neramv.svg"; 
 import AdminViewSwitcher from "./AdminViewSwitcher";
+import ThemeToggle from "./ThemeToggle"; 
 
 import { RiUser3Fill } from 'react-icons/ri';
 
@@ -153,6 +154,10 @@ const Navbar = ({ user, isAdmin }) => {
                   <div className="dropdown-divider"></div>
 
                   <div className="popup-actions">
+                    {/* Theme Toggle Integration */}
+                    <ThemeToggle asMenuItem={true} />
+                    <div className="dropdown-divider"></div>
+
                     {isAdmin && dbUser && (
                       <div 
                         className={`popup-item switcher-trigger ${isSwitcherOpen ? 'active-item' : ''}`} 

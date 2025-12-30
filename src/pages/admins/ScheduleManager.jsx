@@ -60,6 +60,10 @@ const ScheduleManager = () => {
   const [editingCourseIdx, setEditingCourseIdx] = useState(null);
   const [tempCourse, setTempCourse] = useState({});
 
+  // --- NEW: Counselor Editing State ---
+  const [counselorEditingIdx, setCounselorEditingIdx] = useState(null);
+  const [tempCounselor, setTempCounselor] = useState("");
+
   // Load Hierarchy once
   useEffect(() => {
     const unsub = onValue(ref(db, 'academic_hierarchy'), (snap) => setHierarchy(snap.val() || {}));
@@ -147,6 +151,18 @@ const ScheduleManager = () => {
   const removeCounselor = (index) => {
     const filtered = masterData.counseling.counselors.filter((_, i) => i !== index);
     syncToDB({ ...masterData, counseling: { ...masterData.counseling, counselors: filtered } });
+  };
+
+  // --- NEW: Counselor Update Logic ---
+  const handleUpdateCounselor = () => {
+    if (!tempCounselor) return;
+    const updated = [...masterData.counseling.counselors];
+    updated[counselorEditingIdx] = tempCounselor;
+    syncToDB({ 
+      ...masterData, 
+      counseling: { ...masterData.counseling, counselors: updated } 
+    });
+    setCounselorEditingIdx(null);
   };
 
   return (
@@ -259,9 +275,11 @@ const ScheduleManager = () => {
                     {(masterData.courses || []).map((c, i) => (
                         <div key={i} className="list-item-card">
                             {editingCourseIdx === i ? (
-                              <div className="inline-edit-row">
-                                <input value={tempCourse.code} onChange={e => setTempCourse({...tempCourse, code: e.target.value})} />
-                                <input value={tempCourse.name} onChange={e => setTempCourse({...tempCourse, name: e.target.value})} />
+                              <div className="inline-edit-row full-fields">
+                                <input className="edit-code" placeholder="Code" value={tempCourse.code} onChange={e => setTempCourse({...tempCourse, code: e.target.value})} />
+                                <input className="edit-name" placeholder="Name" value={tempCourse.name} onChange={e => setTempCourse({...tempCourse, name: e.target.value})} />
+                                <input className="edit-faculty" placeholder="Faculty" value={tempCourse.faculty} onChange={e => setTempCourse({...tempCourse, faculty: e.target.value})} />
+                                <input className="edit-periods" type="number" placeholder="Prds" value={tempCourse.periods} onChange={e => setTempCourse({...tempCourse, periods: e.target.value})} />
                                 <div className="edit-btn-group">
                                   <button onClick={handleUpdateCourse} className="btn-save-mini"><RiCheckLine /></button>
                                   <button onClick={() => setEditingCourseIdx(null)} className="btn-cancel-mini"><RiCloseLine /></button>
@@ -269,7 +287,10 @@ const ScheduleManager = () => {
                               </div>
                             ) : (
                               <>
-                                <div className="item-main"><strong>{c.code}</strong> - {c.name}</div>
+                                <div className="item-main">
+                                  <strong>{c.code}</strong> - {c.name}
+                                  <span className="item-meta-info">({c.faculty || 'No Faculty'} • {c.periods || 0} Periods)</span>
+                                </div>
                                 <div className="item-actions">
                                   <RiEditLine className="icon-edit" onClick={() => { setEditingCourseIdx(i); setTempCourse(c); }} />
                                   <RiDeleteBin6Line className="icon-del" onClick={() => syncToDB({...masterData, courses: masterData.courses.filter((_, idx) => idx !== i)})} />
@@ -304,9 +325,24 @@ const ScheduleManager = () => {
                   </div>
                   <div className="counselor-pills">
                     {(masterData.counseling?.counselors || []).map((name, i) => (
-                      <div key={i} className="counselor-pill">
-                        <span>{name}</span>
-                        <RiCloseLine onClick={() => removeCounselor(i)} className="pill-action-icon del" />
+                      <div key={i} className={`counselor-pill ${counselorEditingIdx === i ? 'editing' : ''}`}>
+                        {counselorEditingIdx === i ? (
+                          <>
+                            <input 
+                              autoFocus
+                              className="inline-pill-input"
+                              value={tempCounselor} 
+                              onChange={(e) => setTempCounselor(e.target.value)} 
+                            />
+                            <RiCheckLine className="pill-action-icon save" onClick={handleUpdateCounselor} />
+                            <RiCloseLine className="pill-action-icon" onClick={() => setCounselorEditingIdx(null)} />
+                          </>
+                        ) : (
+                          <>
+                            <span onClick={() => { setCounselorEditingIdx(i); setTempCounselor(name); }}>{name}</span>
+                            <RiCloseLine onClick={() => removeCounselor(i)} className="pill-action-icon del" />
+                          </>
+                        )}
                       </div>
                     ))}
                   </div>

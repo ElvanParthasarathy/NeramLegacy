@@ -12,23 +12,19 @@ import {
   sendPasswordResetEmail 
 } from "firebase/auth";
 import { 
-  RiLockPasswordLine, 
   RiGoogleFill, 
   RiDeleteBin6Line, 
-  RiMailSendLine, 
-  RiShieldCheckLine,
   RiInformationLine,
-  RiEyeLine,      // Added for Show Password
-  RiEyeOffLine    // Added for Hide Password
+  RiEyeLine, 
+  RiEyeOffLine 
 } from 'react-icons/ri';
 
 const Security = () => {
   const user = auth.currentUser;
   
-  // States
   const [passwords, setPasswords] = useState({ current: '', next: '' });
-  const [showCurrent, setShowCurrent] = useState(false); // Toggle for Current Pwd
-  const [showNext, setShowNext] = useState(false);       // Toggle for New Pwd
+  const [showCurrent, setShowCurrent] = useState(false);
+  const [showNext, setShowNext] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   
@@ -71,24 +67,13 @@ const Security = () => {
   };
 
   return (
-    <div className="settings-section-content animate-fade-in">
-      <header className="section-header">
-        <h2><RiShieldCheckLine /> Account Security</h2>
-        <p>Manage your authentication and privacy settings.</p>
-      </header>
-      
-      {/* PASSWORD MANAGEMENT */}
-      <div className="settings-card">
-        <div className="card-title-group">
-          <h3>Change Password</h3>
-          <button className="text-link-btn" onClick={handleForgotPassword}>
-            <RiMailSendLine /> Forgot Password?
-          </button>
-        </div>
+    <div className="settings-section-content">
+      {/* 1. PASSWORD MANAGEMENT */}
+      <section className="security-module">
+        <h3>Change Password</h3>
         
         <div className="password-stack">
-          {/* Current Password Field */}
-          <div className="input-field password-wrapper">
+          <div className="input-field">
             <label>Current Password</label>
             <div className="input-with-icon">
               <input 
@@ -103,8 +88,7 @@ const Security = () => {
             </div>
           </div>
 
-          {/* New Password Field */}
-          <div className="input-field password-wrapper">
+          <div className="input-field">
             <label>New Password</label>
             <div className="input-with-icon">
               <input 
@@ -119,25 +103,34 @@ const Security = () => {
             </div>
           </div>
 
-          <button className="btn-primary" onClick={handlePasswordUpdate} disabled={isProcessing}>
-            {isProcessing ? "Updating..." : "Update Password"}
-          </button>
+          {/* Action Row: Update Button next to Forgot Password */}
+          <div className="password-actions-row">
+            <button className="btn-primary" onClick={handlePasswordUpdate} disabled={isProcessing}>
+              {isProcessing ? "Updating..." : "Update Password"}
+            </button>
+            
+            <button className="text-link-btn" onClick={handleForgotPassword}>
+              Forgot Password?
+            </button>
+          </div>
         </div>
         
         <div className="info-box">
           <RiInformationLine />
           <p>Passwords must be at least 6 characters with a mix of letters and numbers.</p>
         </div>
-      </div>
+      </section>
 
-      {/* SOCIAL LOGINS */}
-      <div className="settings-card">
+      {/* 2. SOCIAL LOGINS */}
+      <section className="security-module">
         <h3>Social Authentication</h3>
-        <div className="settings-row split-row">
+        <div className="social-auth-row">
           <div className="status-label">
             <RiGoogleFill className={isGoogleLinked ? "icon-active" : "icon-inactive"} />
             <span>Google Status: <strong>{isGoogleLinked ? "Linked" : "Not Linked"}</strong></span>
           </div>
+          
+          {/* Horizontal Action Button */}
           <button 
             className={isGoogleLinked ? "btn-outline-danger" : "btn-outline-primary"} 
             onClick={async () => {
@@ -151,13 +144,14 @@ const Security = () => {
             {isGoogleLinked ? "Unlink Account" : "Link Google"}
           </button>
         </div>
-      </div>
+      </section>
 
-      {/* DANGER ZONE */}
-      <div className="settings-card danger-zone">
-        <h3>Danger Zone</h3>
+            {/* 3. DANGER ZONE */}
+      <section className="danger-zone">
+        <h3>Delete Account</h3>
         {!showDelete ? (
-          <div className="settings-row">
+          /* Added horizontal alignment class */
+          <div className="danger-action-row"> 
             <span>Permanently delete account?</span>
             <button className="btn-danger" onClick={() => setShowDelete(true)}>
               <RiDeleteBin6Line /> Delete Account
@@ -165,12 +159,11 @@ const Security = () => {
           </div>
         ) : (
           <div className="delete-confirm-box">
-            <p className="warning-text">Enter <strong>current password</strong> to confirm deletion:</p>
+            <p className="warning-text">Enter current password to confirm deletion:</p>
             <div className="input-with-icon">
               <input 
                 type={showCurrent ? "text" : "password"} 
                 placeholder="Confirm Password"
-                className="confirm-input"
                 value={passwords.current}
                 onChange={e => setPasswords({...passwords, current: e.target.value})} 
               />
@@ -186,7 +179,7 @@ const Security = () => {
             </div>
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 };

@@ -2,17 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { db } from "../../firebase";
 import { ref, onValue, update } from "firebase/database";
 import { adminEmails } from "../../data/admins"; 
-import { 
-  RiShieldUserLine, 
-  RiUserAddLine, 
-  RiUserUnfollowLine, 
-  RiSearchLine, 
-  RiLockPasswordLine,
-  RiUserStarLine,
-  RiDownloadCloud2Line,
-  RiUserSearchLine,
-  RiEyeLine
-} from 'react-icons/ri';
+// Import the lock icon
+import { RiLockLine } from 'react-icons/ri';
 
 const AdminRoleManager = ({ userProfile }) => {
   const [users, setUsers] = useState({});
@@ -32,7 +23,7 @@ const AdminRoleManager = ({ userProfile }) => {
       }
     };
 
-    syncView(); // Initial check
+    syncView(); 
     window.addEventListener('adminViewChanged', syncView);
     return () => window.removeEventListener('adminViewChanged', syncView);
   }, [userProfile]);
@@ -49,7 +40,6 @@ const AdminRoleManager = ({ userProfile }) => {
 
   const isSpecialAdmin = (email) => adminEmails.includes(email);
 
-  // Check if we are currently looking at a preview that is NOT our real class
   const isPreviewModeActive = currentView && userProfile && (
     currentView.batch !== userProfile.batch ||
     currentView.department !== userProfile.department ||
@@ -71,47 +61,44 @@ const AdminRoleManager = ({ userProfile }) => {
   if (loading) return <div className="admin-loader">Syncing Permissions...</div>;
 
   return (
-    <div className="admin-subpage animate-fade-in">
-      <div className="section-header-main">
-        <h1><RiShieldUserLine /> Admin Management</h1>
-        <p>Manage System Admins and promote new users from the database.</p>
+    <div className="admin-container">
+      <div className="header-section">
+        {/* <h1 className="admin-main-title">Admin Management</h1> */} 
+        {/* <p className="admin-subtitle">Manage System Admins and promote new users from the database.</p> */} 
         
-        {/* PREVIEW MODE INDICATOR TAG */}
         {isPreviewModeActive && (
-          <div className="preview-mode-banner-tag">
-            <RiEyeLine /> Viewing as: {currentView.batch} | {currentView.department} | {currentView.section}
+          <div className="status-banner">
+            Viewing as: {currentView.batch} | {currentView.department} | {currentView.section}
           </div>
         )}
       </div>
 
       {/* --- SECTION 1: ADD NEW ADMIN --- */}
-      <div className="admin-section promotion-area">
-        <h2 className="section-title"><RiUserAddLine /> Add New Admin</h2>
+      <div className="promotion-section">
+        <h2 className="section-heading">Add New Admin</h2>
         
         {!isDirectoryLoaded ? (
-          <div className="load-directory-box">
-            <button className="btn-mac-apply" onClick={() => setIsDirectoryLoaded(true)} style={{ width: 'auto', padding: '10px 24px' }}>
-              <RiDownloadCloud2Line /> Fetch User Database
+          <div className="action-box">
+            <button className="btn-load-database" onClick={() => setIsDirectoryLoaded(true)}>
+              Fetch User Database
             </button>
-            <p className="hint-text">Load the full directory to promote students.</p>
+            <p className="helper-text">Load the full directory to promote students.</p>
           </div>
         ) : (
-          <div className="admin-card search-card animate-pop-in">
-            <div className="search-box-mac">
-              <RiSearchLine />
-              <input 
-                type="text" 
-                placeholder="Search by Name or Email..." 
-                autoFocus
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value.toLowerCase())}
-              />
-            </div>
+          <div className="search-container">
+            <input 
+              className="admin-search-input"
+              type="text" 
+              placeholder="Search by Name or Email..." 
+              autoFocus
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value.toLowerCase())}
+            />
           </div>
         )}
 
         {isDirectoryLoaded && searchTerm && (
-          <div className="search-results-overlay-mac">
+          <div className="results-list">
             {Object.entries(users)
               .filter(([_, u]) => 
                 u.role !== 'admin' && 
@@ -119,26 +106,20 @@ const AdminRoleManager = ({ userProfile }) => {
                 (u.displayName?.toLowerCase().includes(searchTerm) || u.email?.toLowerCase().includes(searchTerm))
               )
               .map(([uid, u]) => {
-                // Determine if this user belongs to the current "View" or the "Real" profile
-                const isFromMyRealClass = u.batch === userProfile?.batch && u.section === userProfile?.section;
                 const isFromCurrentPreview = u.batch === currentView?.batch && u.section === currentView?.section;
 
                 return (
-                  <div key={uid} className="role-item-card promotion-result animate-pop-in">
-                    <div className="item-info">
-                      <div className="user-avatar-circle-mini">
-                        <img src={u.photoURL || `https://ui-avatars.com/api/?name=${u.displayName}&background=random`} alt="" />
-                      </div>
-                      <div className="details">
-                        <h4>
-                          {u.displayName}
-                          {isFromCurrentPreview && <span className="view-tag-tiny">In View</span>}
-                        </h4>
-                        <p>{u.email} • {u.batch}</p>
+                  <div key={uid} className="user-row">
+                    <div className="user-details">
+                      <img src={u.photoURL || ""} alt="" className="user-avatar-mini" />
+                      <div className="user-info-text">
+                        <strong className="user-name-bold">{u.displayName}</strong>
+                        {isFromCurrentPreview && <span className="view-tag">In View</span>}
+                        <div className="user-meta-sub">{u.email} • {u.batch}</div>
                       </div>
                     </div>
-                    <button className="btn-mac-apply" style={{ width: 'auto', fontSize: '12px', height: '32px' }} onClick={() => updateRole(uid, 'admin')}>
-                      <RiUserStarLine /> Grant Admin
+                    <button className="btn-grant-admin" onClick={() => updateRole(uid, 'admin')}>
+                      Grant Admin
                     </button>
                   </div>
                 );
@@ -147,36 +128,35 @@ const AdminRoleManager = ({ userProfile }) => {
         )}
       </div>
 
-      <div className="dropdown-divider" style={{ margin: '30px 0' }}></div>
+      <div className="section-divider" />
 
       {/* --- SECTION 2: ACTIVE ADMINS LIST --- */}
-      <div className="admin-section">
-        <h2 className="section-title"><RiUserSearchLine /> Active Administrators</h2>
-        <div className="admin-role-list-mac">
+      <div className="admin-list-section">
+        <h2 className="section-heading">Active Administrators</h2>
+        <div className="admin-grid">
           {Object.entries(users)
             .filter(([_, u]) => u.role === 'admin' || isSpecialAdmin(u.email))
             .sort((a, b) => (a[1].displayName || "").localeCompare(b[1].displayName || ""))
             .map(([uid, u]) => (
-              <div key={uid} className={`role-item-card-mac ${isSpecialAdmin(u.email) ? 'special-admin-mac' : ''}`}>
-                <div className="item-info">
-                  <div className="user-avatar-circle">
-                    <img src={u.photoURL || `https://ui-avatars.com/api/?name=${u.displayName}&background=random`} alt="" />
-                  </div>
-                  <div className="details">
-                    <h4>
+              <div key={uid} className="admin-card">
+                <div className="admin-info-wrap">
+                  <img src={u.photoURL || ""} alt="" className="admin-avatar-main" />
+                  <div className="admin-text-content">
+                    <h4 className="admin-name-row">
                       {u.displayName} 
-                      {isSpecialAdmin(u.email) && <span className="system-tag-mac"><RiLockPasswordLine /> SYSTEM</span>}
+                      {/* SYSTEM LOCK ICON - Replaces text badge */}
+                      {isSpecialAdmin(u.email) && (
+                        <RiLockLine className="admin-system-lock-icon" title="Core System Administrator" />
+                      )}
                     </h4>
-                    <p>{u.email}</p>
+                    <p className="admin-email-text">{u.email}</p>
                   </div>
                 </div>
                 
-                <div className="actions">
-                  {isSpecialAdmin(u.email) ? (
-                    <span className="protected-label-mac">Core System Admin</span>
-                  ) : (
-                    <button className="btn-mac-reset" style={{ width: 'auto', height: '34px', padding: '0 15px' }} onClick={() => updateRole(uid, 'student')}>
-                      <RiUserUnfollowLine /> Remove
+                <div className="admin-actions-area">
+                  {!isSpecialAdmin(u.email) && (
+                    <button className="btn-remove-admin" onClick={() => updateRole(uid, 'student')}>
+                      Remove
                     </button>
                   )}
                 </div>

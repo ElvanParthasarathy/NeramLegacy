@@ -152,7 +152,8 @@ const CalendarManager = () => {
   }, {});
 
   return (
-    <div className="admin-subpage">
+    /* --- UPDATED: SCOPED CONTAINER CLASS ADDED HERE --- */
+    <div className="calendar-manager-container admin-subpage">
       <header className="explorer-header">
         <div className="breadcrumb-nav">
           {viewLevel === 'editor' ? (

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { db } from "../../firebase";
 import { ref, onValue } from "firebase/database";
-import { RiGroupLine, RiSearchLine, RiUserLine } from 'react-icons/ri';
+import { RiSearchLine, RiUserLine } from 'react-icons/ri';
 
 const UserDirectory = () => {
   const [users, setUsers] = useState([]);
@@ -13,7 +13,6 @@ const UserDirectory = () => {
     onValue(usersRef, (snapshot) => {
       if (snapshot.exists()) {
         const data = snapshot.val();
-        // Convert object to array and sort alphabetically by displayName
         const userList = Object.values(data).sort((a, b) => {
           const nameA = (a.displayName || "ZZZ").toLowerCase();
           const nameB = (b.displayName || "ZZZ").toLowerCase();
@@ -26,24 +25,19 @@ const UserDirectory = () => {
   }, []);
 
   const filteredUsers = users.filter(u => 
-    u.displayName?.toLowerCase().includes(searchTerm.toLowerCase())
+    u.displayName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    u.registerNo?.toLowerCase().includes(searchTerm.toLowerCase()) // Match the database key
   );
 
   if (loading) return <div className="settings-loader">Loading Directory...</div>;
 
   return (
-    <div className="settings-section-content animate-fade-in">
-      <header className="section-header-inline">
-        <h2><RiGroupLine /> User Directory</h2>
-        <p>Meet the members of the RMD Neram community.</p>
-      </header>
-
-      {/* Simple Search */}
+    <div className="settings-section-content">
       <div className="directory-search">
         <RiSearchLine />
         <input 
           type="text" 
-          placeholder="Search by name..." 
+          placeholder="Search by name or register number..." 
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
@@ -61,6 +55,8 @@ const UserDirectory = () => {
             </div>
             <div className="user-info-simple">
               <span className="user-name-label">{u.displayName || "Unnamed User"}</span>
+              {/* Corrected key from u.regNo to u.registerNo */}
+              <span className="user-reg-label">{u.registerNo || "No Reg No"}</span>
               <span className="user-batch-label">{u.batch || "Student"}</span>
             </div>
           </div>

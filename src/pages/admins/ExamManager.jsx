@@ -11,7 +11,7 @@ const PORTION_DEFAULTS = {
   'CT1': 'Unit 1',
   'IA1': 'Unit 1 & 2',
   'CT2': 'Unit 3',
-  'IA2': 'Unit 2 & 3',
+  'IA2': 'Unit 3 & 4',
   'Model': 'Full Syllabus',
   'Practical': 'All Experiments',
   'Semester': 'Full Syllabus'
@@ -114,7 +114,8 @@ const ExamManager = () => {
   };
 
   return (
-    <div className="admin-subpage animate-fade-in">
+    /* ADDED: SCOPED CONTAINER FOR STYLE ISOLATION */
+    <div className="exam-manager-container admin-subpage animate-fade-in">
       <header className="explorer-header">
         <div className="breadcrumb-nav">
           {viewLevel !== 'batches' && (
@@ -130,7 +131,8 @@ const ExamManager = () => {
       </header>
 
       {viewLevel !== 'editor' ? (
-        <div className="explorer-content">
+        /* ADDED: GRID CONTAINER FOR HORIZONTAL CARD LAYOUT */
+        <div className="explorer-content explorer-grid">
           {viewLevel === 'batches' && Object.keys(hierarchy || {}).sort().reverse().map(b => (
             <div key={b} className="explorer-card" onClick={() => updateLevel('depts', {batch: b})}>
               <RiTeamLine className="card-icon" /> <div className="card-info"><h3>Batch {b}</h3><p>Manage Exams</p></div>
@@ -151,7 +153,7 @@ const ExamManager = () => {
         <div className="exam-editor-workspace">
           
           {/* 1. CREATOR SECTION */}
-          {!editingExamId && (
+          
             <div className="settings-card exam-creator-card">
               <h2 className="editor-title"><RiTrophyLine /> Create New Timetable</h2>
               <div className="exam-config-grid">
@@ -177,7 +179,6 @@ const ExamManager = () => {
                         {masterData.courses.map(c => <option key={c.code} value={c.code}>{c.code} - {c.name}</option>)}
                       </select>
                     </div>
-                    {/* FIXED: Added Portion Logic to Creator Section */}
                     <div className="input-group-vertical" style={{flex: 1.5}}>
                       <label>Portion</label>
                       <input 
@@ -201,7 +202,7 @@ const ExamManager = () => {
                 <button className="btn-save-master" onClick={handlePublish} style={{width:'100%', marginTop:'15px'}}>Publish New Exam</button>
               </div>
             </div>
-          )}
+          
 
           {/* 2. PUBLISHED SECTION */}
           <div className="published-exams-section">
@@ -234,13 +235,13 @@ const ExamManager = () => {
                       <div className="header-actions">
                         {isEditing ? (
                           <>
-                            <button className="btn-save-mini" onClick={saveEdit}><RiSave3Line /> Save</button>
-                            <button className="btn-cancel-mini" onClick={() => { setEditingExamId(null); setEditBuffer(null); }}><RiCloseLine /> Cancel</button>
+                            <button className="btn-save-mini" onClick={saveEdit}>Save</button>
+                            <button className="btn-cancel-mini" onClick={() => { setEditingExamId(null); setEditBuffer(null); }}>Cancel</button>
                           </>
                         ) : (
                           <>
                             <button className="btn-edit-mini" onClick={() => startEditing(ex)}><RiEditLine /> Edit</button>
-                            <button className="btn-del-mini" onClick={() => { if(window.confirm("Delete entire timetable?")) syncExamsToDB(masterData.exams.filter(e => e.id !== ex.id)); }}><RiDeleteBin6Line /></button>
+                            <button className="btn-del-mini" onClick={() => { if(window.confirm("Delete entire timetable?")) syncExamsToDB(masterData.exams.filter(e => e.id !== ex.id)); }}><RiDeleteBin6Line /> Delete</button>
                           </>
                         )}
                       </div>
@@ -289,7 +290,7 @@ const ExamManager = () => {
                       </tbody>
                     </table>
                     {isEditing && <button className="btn-add-line" onClick={() => setEditBuffer({...editBuffer, subjects: [...editBuffer.subjects, {date:'', code:'', startTime:'08:30', endTime:'11:30', portion: PORTION_DEFAULTS[editBuffer.type]}]})}><RiAddLine /> Add Subject Day</button>}
-                 </div>
+                  </div>
                );
              })}
           </div>

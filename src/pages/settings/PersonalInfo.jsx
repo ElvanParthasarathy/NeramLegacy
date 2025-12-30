@@ -7,7 +7,7 @@ import 'react-phone-input-2/lib/style.css';
 import { 
   RiUserLine, RiPhoneLine, RiCake2Line, RiGenderlessLine, 
   RiEditLine, RiLinkedinBoxFill, RiGithubFill, RiHashtag, 
-  RiBuilding4Line, RiSave3Line, RiCloseLine, RiRefreshLine 
+  RiBuilding4Line, RiRefreshLine 
 } from 'react-icons/ri';
 
 const PersonalInfo = () => {
@@ -35,12 +35,10 @@ const PersonalInfo = () => {
   useEffect(() => {
     if (!user) return;
 
-    // 1. Fetch Hierarchy for dropdowns
     onValue(ref(db, 'academic_hierarchy'), (snap) => {
       if (snap.exists()) setHierarchy(snap.val());
     });
 
-    // 2. Fetch User Profile
     const userRef = ref(db, `users/${user.uid}`);
     onValue(userRef, (snapshot) => {
       if (snapshot.exists()) {
@@ -99,191 +97,200 @@ const PersonalInfo = () => {
   };
 
   return (
-    <div className="settings-section-content animate-fade-in">
-      <h2>Personal Info</h2>
-      <div className="settings-card">
-        
-        {/* PHOTO SYNC */}
-        <div className="profile-photo-row">
-          <img src={formData.photoURL || "/default-avatar.png"} alt="Profile" className="settings-avatar" />
-          <button className="sync-btn" onClick={async () => {
-            const googleData = user.providerData.find(p => p.providerId === 'google.com');
-            if (googleData?.photoURL) {
-              await update(ref(db, `users/${user.uid}`), { photoURL: googleData.photoURL });
-              alert("Photo Synced!");
-            }
-          }}><RiRefreshLine /> Sync Google Photo</button>
-        </div>
+    <div className="settings-section-content">
+      
+      {/* PHOTO SYNC SECTION */}
+      <div className="profile-photo-row">
+        <img src={formData.photoURL || "/default-avatar.png"} alt="Profile" className="settings-avatar" />
+        <button className="sync-btn" onClick={async () => {
+          const googleData = user.providerData.find(p => p.providerId === 'google.com');
+          if (googleData?.photoURL) {
+            await update(ref(db, `users/${user.uid}`), { photoURL: googleData.photoURL });
+            alert("Photo Synced!");
+          }
+        }}>
+          <RiRefreshLine /> Sync Google Photo
+        </button>
+      </div>
 
-        {/* NAME EDIT */}
-        <div className="settings-row">
-          <label><RiUserLine /> NAME</label>
-          {!editing.name ? (
-            <div className="input-group">
-              <span className="display-text">{formData.displayName || "Not Set"}</span>
-              <button className="edit-icon-btn" onClick={() => toggleEdit('name')}><RiEditLine /></button>
+      {/* NAME EDIT SECTION */}
+      <div className="settings-row">
+        <label><RiUserLine /> NAME</label>
+        {!editing.name ? (
+          <div className="input-group">
+            <span className="display-text">{formData.displayName || "Not Set"}</span>
+            <button className="edit-icon-btn" onClick={() => toggleEdit('name')}><RiEditLine /></button>
+          </div>
+        ) : (
+          <div className="edit-mode-group">
+            <input type="text" value={nameData.first} onChange={e => setNameData({...nameData, first: e.target.value})} placeholder="First" />
+            <input type="text" value={nameData.last} onChange={e => setNameData({...nameData, last: e.target.value})} placeholder="Last" />
+            <div className="action-btns">
+              <button className="save-btn" onClick={() => handleSave('name')}>Save</button>
+              <button className="cancel-btn" onClick={() => cancelEdit('name')}>Cancel</button>
             </div>
-          ) : (
-            <div className="edit-mode-group">
-              <input type="text" value={nameData.first} onChange={e => setNameData({...nameData, first: e.target.value})} placeholder="First" />
-              <input type="text" value={nameData.last} onChange={e => setNameData({...nameData, last: e.target.value})} placeholder="Last" />
-              <div className="action-btns">
-                <button className="save-btn" onClick={() => handleSave('name')}><RiSave3Line /></button>
-                <button className="cancel-btn" onClick={() => cancelEdit('name')}><RiCloseLine /></button>
-              </div>
-            </div>
-          )}
-        </div>
+          </div>
+        )}
+      </div>
 
-        {/* MOBILE NUMBER (RESTORED) */}
-        <div className="settings-row">
-          <label><RiPhoneLine /> MOBILE</label>
-          {!editing.mobile ? (
-            <div className="input-group">
-              <span className="display-text">{formData.mobile ? `+${formData.mobile}` : "Add Mobile"}</span>
-              <button className="edit-icon-btn" onClick={() => toggleEdit('mobile')}><RiEditLine /></button>
+      {/* MOBILE NUMBER SECTION */}
+      <div className="settings-row">
+        <label><RiPhoneLine /> MOBILE</label>
+        {!editing.mobile ? (
+          <div className="input-group">
+            <span className="display-text">{formData.mobile ? `+${formData.mobile}` : "Add Mobile"}</span>
+            <button className="edit-icon-btn" onClick={() => toggleEdit('mobile')}><RiEditLine /></button>
+          </div>
+        ) : (
+          <div className="edit-mode-group">
+            <PhoneInput
+              country={'in'}
+              value={formData.mobile}
+              onChange={phone => setFormData({...formData, mobile: phone})}
+              containerClass="phone-input-container"
+              inputClass="phone-input-field"
+            />
+            <div className="action-btns">
+              <button className="save-btn" onClick={() => handleSave('mobile')}>Save</button>
+              <button className="cancel-btn" onClick={() => cancelEdit('mobile')}>Cancel</button>
             </div>
-          ) : (
-            <div className="edit-mode-group">
-              <PhoneInput
-                country={'in'}
-                value={formData.mobile}
-                onChange={phone => setFormData({...formData, mobile: phone})}
-                containerClass="phone-input-container"
-                inputClass="phone-input-field"
-              />
-              <div className="action-btns">
-                <button className="save-btn" onClick={() => handleSave('mobile')}><RiSave3Line /></button>
-                <button className="cancel-btn" onClick={() => cancelEdit('mobile')}><RiCloseLine /></button>
-              </div>
-            </div>
-          )}
-        </div>
+          </div>
+        )}
+      </div>
 
-        {/* ACADEMIC HIERARCHY */}
-        <div className="settings-row">
-          <label><RiBuilding4Line /> ACADEMIC DETAILS</label>
-          {!editing.academic ? (
-            <div className="input-group">
-              <span className="display-text">
-                {formData.batch ? `${formData.batch} | ${formData.department} | Sec ${formData.section}` : "Not Assigned"}
-              </span>
-              <button className="edit-icon-btn" onClick={() => toggleEdit('academic')}><RiEditLine /></button>
+      {/* ACADEMIC HIERARCHY SECTION */}
+      <div className="settings-row">
+        <label><RiBuilding4Line /> ACADEMIC DETAILS</label>
+        {!editing.academic ? (
+          <div className="input-group">
+            <span className="display-text">
+              {formData.batch ? `${formData.batch} | ${formData.department} | Sec ${formData.section}` : "Not Assigned"}
+            </span>
+            <button className="edit-icon-btn" onClick={() => toggleEdit('academic')}><RiEditLine /></button>
+          </div>
+        ) : (
+          <div className="edit-mode-group hierarchy-stack">
+            <select value={formData.batch} onChange={e => setFormData({...formData, batch: e.target.value, department: '', section: ''})}>
+              <option value="">Select Batch</option>
+              {Object.keys(hierarchy).map(b => <option key={b} value={b}>{b}</option>)}
+            </select>
+            <select disabled={!formData.batch} value={formData.department} onChange={e => setFormData({...formData, department: e.target.value, section: ''})}>
+              <option value="">Select Dept</option>
+              {formData.batch && hierarchy[formData.batch] && 
+                Object.keys(hierarchy[formData.batch]).filter(d => d !== 'initialized').map(d => <option key={d} value={d}>{d}</option>)}
+            </select>
+            <select disabled={!formData.department} value={formData.section} onChange={e => setFormData({...formData, section: e.target.value})}>
+              <option value="">Select Section</option>
+              {formData.batch && formData.department && hierarchy[formData.batch][formData.department]?.map(s => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+            <div className="action-btns">
+              <button className="save-btn" onClick={() => handleSave('academic')}>Save</button>
+              <button className="cancel-btn" onClick={() => cancelEdit('academic')}>Cancel</button>
             </div>
-          ) : (
-            <div className="edit-mode-group hierarchy-stack">
-              <select value={formData.batch} onChange={e => setFormData({...formData, batch: e.target.value, department: '', section: ''})}>
-                <option value="">Select Batch</option>
-                {Object.keys(hierarchy).map(b => <option key={b} value={b}>{b}</option>)}
-              </select>
-              <select disabled={!formData.batch} value={formData.department} onChange={e => setFormData({...formData, department: e.target.value, section: ''})}>
-                <option value="">Select Dept</option>
-                {formData.batch && hierarchy[formData.batch] && 
-                  Object.keys(hierarchy[formData.batch]).filter(d => d !== 'initialized').map(d => <option key={d} value={d}>{d}</option>)}
-              </select>
-              <select disabled={!formData.department} value={formData.section} onChange={e => setFormData({...formData, section: e.target.value})}>
-                <option value="">Select Section</option>
-                {formData.batch && formData.department && hierarchy[formData.batch][formData.department]?.map(s => (
-                  <option key={s} value={s}>{s}</option>
-                ))}
-              </select>
-              <div className="action-btns">
-                <button className="save-btn" onClick={() => handleSave('academic')}><RiSave3Line /></button>
-                <button className="cancel-btn" onClick={() => cancelEdit('academic')}><RiCloseLine /></button>
-              </div>
-            </div>
-          )}
-        </div>
+          </div>
+        )}
+      </div>
 
-        {/* REGISTER NO */}
-        <div className="settings-row">
-          <label><RiHashtag /> REGISTER NO</label>
-          {!editing.registerNo ? (
-            <div className="input-group">
-              <span className="display-text">{formData.registerNo || "Add Register No"}</span>
-              <button className="edit-icon-btn" onClick={() => toggleEdit('registerNo')}><RiEditLine /></button>
+      {/* REGISTER NO SECTION */}
+      <div className="settings-row">
+        <label><RiHashtag /> REGISTER NO</label>
+        {!editing.registerNo ? (
+          <div className="input-group">
+            <span className="display-text">{formData.registerNo || "Add Register No"}</span>
+            <button className="edit-icon-btn" onClick={() => toggleEdit('registerNo')}><RiEditLine /></button>
+          </div>
+        ) : (
+          <div className="edit-mode-group">
+            <input type="text" value={formData.registerNo} onChange={e => setFormData({...formData, registerNo: e.target.value})} />
+            <div className="action-btns">
+              <button className="save-btn" onClick={() => handleSave('registerNo')}>Save</button>
+              <button className="cancel-btn" onClick={() => cancelEdit('registerNo')}>Cancel</button>
             </div>
-          ) : (
-            <div className="edit-mode-group">
-              <input type="text" value={formData.registerNo} onChange={e => setFormData({...formData, registerNo: e.target.value})} />
-              <button className="save-btn" onClick={() => handleSave('registerNo')}><RiSave3Line /></button>
-              <button className="cancel-btn" onClick={() => cancelEdit('registerNo')}><RiCloseLine /></button>
-            </div>
-          )}
-        </div>
+          </div>
+        )}
+      </div>
 
-        {/* DATE OF BIRTH */}
-        <div className="settings-row">
-          <label><RiCake2Line /> DATE OF BIRTH</label>
-          {!editing.birthday ? (
-            <div className="input-group">
-              <span className="display-text">{formData.birthday || "Add Date of Birth"}</span>
-              <button className="edit-icon-btn" onClick={() => toggleEdit('birthday')}><RiEditLine /></button>
+      {/* DATE OF BIRTH SECTION */}
+      <div className="settings-row">
+        <label><RiCake2Line /> DATE OF BIRTH</label>
+        {!editing.birthday ? (
+          <div className="input-group">
+            <span className="display-text">{formData.birthday || "Add Date of Birth"}</span>
+            <button className="edit-icon-btn" onClick={() => toggleEdit('birthday')}><RiEditLine /></button>
+          </div>
+        ) : (
+          <div className="edit-mode-group">
+            <input type="date" value={formData.birthday} onChange={e => setFormData({...formData, birthday: e.target.value})} />
+            <div className="action-btns">
+              <button className="save-btn" onClick={() => handleSave('birthday')}>Save</button>
+              <button className="cancel-btn" onClick={() => cancelEdit('birthday')}>Cancel</button>
             </div>
-          ) : (
-            <div className="edit-mode-group">
-              <input type="date" value={formData.birthday} onChange={e => setFormData({...formData, birthday: e.target.value})} />
-              <button className="save-btn" onClick={() => handleSave('birthday')}><RiSave3Line /></button>
-              <button className="cancel-btn" onClick={() => cancelEdit('birthday')}><RiCloseLine /></button>
-            </div>
-          )}
-        </div>
+          </div>
+        )}
+      </div>
 
-        {/* GENDER */}
-        <div className="settings-row">
-          <label><RiGenderlessLine /> GENDER</label>
-          {!editing.gender ? (
-            <div className="input-group">
-              <span className="display-text">{formData.gender || "Add Gender"}</span>
-              <button className="edit-icon-btn" onClick={() => toggleEdit('gender')}><RiEditLine /></button>
+      {/* GENDER SECTION */}
+      <div className="settings-row">
+        <label><RiGenderlessLine /> GENDER</label>
+        {!editing.gender ? (
+          <div className="input-group">
+            <span className="display-text">{formData.gender || "Add Gender"}</span>
+            <button className="edit-icon-btn" onClick={() => toggleEdit('gender')}><RiEditLine /></button>
+          </div>
+        ) : (
+          <div className="edit-mode-group">
+            <select value={formData.gender} onChange={e => setFormData({...formData, gender: e.target.value})}>
+              <option value="">Select Gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+            <div className="action-btns">
+              <button className="save-btn" onClick={() => handleSave('gender')}>Save</button>
+              <button className="cancel-btn" onClick={() => cancelEdit('gender')}>Cancel</button>
             </div>
-          ) : (
-            <div className="edit-mode-group">
-              <select value={formData.gender} onChange={e => setFormData({...formData, gender: e.target.value})}>
-                <option value="">Select Gender</option>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Other">Other</option>
-              </select>
-              <button className="save-btn" onClick={() => handleSave('gender')}><RiSave3Line /></button>
-              <button className="cancel-btn" onClick={() => cancelEdit('gender')}><RiCloseLine /></button>
-            </div>
-          )}
-        </div>
+          </div>
+        )}
+      </div>
 
-        {/* SOCIAL LINKS */}
-        <div className="settings-row">
-          <label><RiLinkedinBoxFill /> LINKEDIN</label>
-          {!editing.linkedin ? (
-            <div className="input-group">
-              <span className="display-text">{formData.linkedin || "Add LinkedIn Profile"}</span>
-              <button className="edit-icon-btn" onClick={() => toggleEdit('linkedin')}><RiEditLine /></button>
+      {/* LINKEDIN SECTION */}
+      <div className="settings-row">
+        <label><RiLinkedinBoxFill /> LINKEDIN</label>
+        {!editing.linkedin ? (
+          <div className="input-group">
+            <span className="display-text">{formData.linkedin || "Add LinkedIn Profile"}</span>
+            <button className="edit-icon-btn" onClick={() => toggleEdit('linkedin')}><RiEditLine /></button>
+          </div>
+        ) : (
+          <div className="edit-mode-group">
+            <input type="url" value={formData.linkedin} onChange={e => setFormData({...formData, linkedin: e.target.value})} placeholder="https://linkedin.com/in/..." />
+            <div className="action-btns">
+              <button className="save-btn" onClick={() => handleSave('linkedin')}>Save</button>
+              <button className="cancel-btn" onClick={() => cancelEdit('linkedin')}>Cancel</button>
             </div>
-          ) : (
-            <div className="edit-mode-group">
-              <input type="url" value={formData.linkedin} onChange={e => setFormData({...formData, linkedin: e.target.value})} placeholder="https://linkedin.com/in/..." />
-              <button className="save-btn" onClick={() => handleSave('linkedin')}><RiSave3Line /></button>
-              <button className="cancel-btn" onClick={() => cancelEdit('linkedin')}><RiCloseLine /></button>
-            </div>
-          )}
-        </div>
+          </div>
+        )}
+      </div>
 
-        <div className="settings-row">
-          <label><RiGithubFill /> GITHUB</label>
-          {!editing.github ? (
-            <div className="input-group">
-              <span className="display-text">{formData.github || "Add Github Profile"}</span>
-              <button className="edit-icon-btn" onClick={() => toggleEdit('github')}><RiEditLine /></button>
+      {/* GITHUB SECTION */}
+      <div className="settings-row">
+        <label><RiGithubFill /> GITHUB</label>
+        {!editing.github ? (
+          <div className="input-group">
+            <span className="display-text">{formData.github || "Add Github Profile"}</span>
+            <button className="edit-icon-btn" onClick={() => toggleEdit('github')}><RiEditLine /></button>
+          </div>
+        ) : (
+          <div className="edit-mode-group">
+            <input type="url" value={formData.github} onChange={e => setFormData({...formData, github: e.target.value})} placeholder="https://github.com/..." />
+            <div className="action-btns">
+              <button className="save-btn" onClick={() => handleSave('github')}>Save</button>
+              <button className="cancel-btn" onClick={() => cancelEdit('github')}>Cancel</button>
             </div>
-          ) : (
-            <div className="edit-mode-group">
-              <input type="url" value={formData.github} onChange={e => setFormData({...formData, github: e.target.value})} placeholder="https://github.com/..." />
-              <button className="save-btn" onClick={() => handleSave('github')}><RiSave3Line /></button>
-              <button className="cancel-btn" onClick={() => cancelEdit('github')}><RiCloseLine /></button>
-            </div>
-          )}
-        </div>
-
+          </div>
+        )}
       </div>
     </div>
   );

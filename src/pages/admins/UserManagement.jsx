@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import ReactDOM from 'react-dom'; // <--- IMPORT THIS
 import { db } from "../../firebase";
 import { ref, onValue, update, remove } from "firebase/database";
 import { 
@@ -18,25 +19,59 @@ const UserManagement = () => {
   const [loading, setLoading] = useState(true);
 
   // Hierarchy Navigation States
-  const [viewLevel, setViewLevel] = useState('batches'); // 'batches' | 'depts' | 'secs' | 'students'
+  const [viewLevel, setViewLevel] = useState('batches'); 
   const [currentPath, setCurrentPath] = useState({ batch: '', dept: '', sec: '' });
 
   // UI States
   const [selectedUser, setSelectedUser] = useState(null); 
   const [searchTerm, setSearchTerm] = useState("");
 
+  // Ref to store scroll position
+  const scrollPos = useRef(0);
+
+  // 1. Fetch Data
   useEffect(() => {
-    // 1. Fetch Hierarchy
-    onValue(ref(db, 'academic_hierarchy'), (snapshot) => {
+    const hierarchyRef = ref(db, 'academic_hierarchy');
+    const usersRef = ref(db, 'users');
+
+    const unsubHierarchy = onValue(hierarchyRef, (snapshot) => {
       setHierarchy(snapshot.exists() ? snapshot.val() : {});
     });
 
-    // 2. Fetch Users
-    onValue(ref(db, 'users'), (snapshot) => {
+    const unsubUsers = onValue(usersRef, (snapshot) => {
       setUsers(snapshot.exists() ? snapshot.val() : {});
       setLoading(false);
     });
+
+    return () => {
+      unsubHierarchy();
+      unsubUsers();
+    };
   }, []);
+
+  // 2. SCROLL LOCK LOGIC
+  useEffect(() => {
+    const mainViewport = document.getElementById('main-viewport');
+
+    if (selectedUser) {
+      if (mainViewport) {
+        // Capture position and Lock
+        scrollPos.current = mainViewport.scrollTop;
+        mainViewport.style.overflow = 'hidden';
+        mainViewport.scrollTop = scrollPos.current; // Force stay
+      }
+    } else {
+      if (mainViewport) {
+        // Unlock and Restore
+        mainViewport.style.overflow = ''; 
+        mainViewport.scrollTop = scrollPos.current;
+      }
+    }
+
+    return () => {
+      if (mainViewport) mainViewport.style.overflow = '';
+    };
+  }, [selectedUser]);
 
   // --- NAVIGATION LOGIC ---
   const handleDrillDown = (level, value) => {
@@ -57,7 +92,7 @@ const UserManagement = () => {
     setViewLevel('batches');
   };
 
-  // --- LOGIC: Handle User Selection & Data Parsing (From your code) ---
+  // --- LOGIC: Handle User Selection ---
   const openUserModal = (u, uid) => {
     const nameParts = (u.displayName || "").split(" ");
     const firstName = nameParts[0] || "";
@@ -88,14 +123,13 @@ const UserManagement = () => {
   const handleLocalChange = (field, value) => {
     setSelectedUser(prev => {
       const updated = { ...prev, [field]: value };
-      // Hierarchy dependency logic
       if (field === 'batch') { updated.department = ""; updated.section = ""; }
       if (field === 'department') { updated.section = ""; }
       return updated;
     });
   };
 
-  // --- SAVE LOGIC (From your code) ---
+  // --- SAVE LOGIC ---
   const handleFinalSave = async () => {
     if (!selectedUser) return;
     try {
@@ -126,9 +160,122 @@ const UserManagement = () => {
 
   if (loading) return <div className="admin-loader">Syncing User Database...</div>;
 
+  // --- MODAL JSX CONTENT (Extracted for Portal) ---
+  const modalContent = selectedUser ? (
+    <div className="modal-overlay animate-fade-in" style={{position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, zIndex: 9999}}>
+      <div className="user-control-modal full-control animate-pop-in">
+        <div className="modal-header">
+          <div className="modal-title">
+            <RiUserSettingsLine />
+            <h3>Edit Profile: {selectedUser.firstName}</h3>
+          </div>
+          <RiCloseLine className="modal-close-btn" onClick={() => setSelectedUser(null)} />
+        </div>
+
+        <div className="modal-scroll-body">
+          <div className="modal-section photo-sync-area">
+            <img src={selectedUser.photoURL || "/default-avatar.png"} className="modal-avatar-preview" alt="" />
+            <div className="sync-controls">
+              <label>Profile Picture</label>
+              <button className="admin-btn-outline" onClick={() => alert("Re-sync success")}>
+                <RiRefreshLine /> Refresh Google Sync
+              </button>
+            </div>
+          </div>
+
+          <div className="control-divider">Personal Information</div>
+          <div className="input-row">
+            <div className="field">
+              <label><RiUserLine /> First Name</label>
+              <input type="text" value={selectedUser.firstName} onChange={e => handleLocalChange('firstName', e.target.value)} className="modal-input" />
+            </div>
+            <div className="field">
+              <label>Last Name</label>
+              <input type="text" value={selectedUser.lastName} onChange={e => handleLocalChange('lastName', e.target.value)} className="modal-input" />
+            </div>
+          </div>
+
+          <div className="input-row">
+            <div className="field" style={{ flex: '0 0 80px' }}>
+              <label>Code</label>
+              <input type="text" value={selectedUser.countryCode} onChange={e => handleLocalChange('countryCode', e.target.value)} className="modal-input" />
+            </div>
+            <div className="field">
+              <label><RiPhoneLine /> Mobile Number</label>
+              <input type="tel" value={selectedUser.phoneNumber} onChange={e => handleLocalChange('phoneNumber', e.target.value)} className="modal-input" />
+            </div>
+          </div>
+
+          <div className="input-row">
+            <div className="field">
+              <label><RiCake2Line /> Date of Birth</label>
+              <input type="date" value={selectedUser.dob} onChange={e => handleLocalChange('dob', e.target.value)} className="modal-input" />
+            </div>
+            <div className="field">
+              <label><RiUserSharedLine /> Gender</label>
+              <select value={selectedUser.gender} onChange={e => handleLocalChange('gender', e.target.value)} className="modal-select">
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="control-divider">Academic Assignment</div>
+          <div className="field">
+            <label><RiHashtag /> Register Number</label>
+            <input type="text" value={selectedUser.registerNo || ""} onChange={e => handleLocalChange('registerNo', e.target.value)} className="modal-input" />
+          </div>
+
+          <div className="select-triple-grid">
+            <div className="field">
+              <label>Batch</label>
+              <select value={selectedUser.batch || ""} onChange={e => handleLocalChange('batch', e.target.value)} className="modal-select">
+                <option value="">Select Batch</option>
+                {Object.keys(hierarchy).map(b => <option key={b} value={b}>{b}</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label>Dept</label>
+              <select disabled={!selectedUser.batch} value={selectedUser.department || ""} onChange={e => handleLocalChange('department', e.target.value)} className="modal-select">
+                <option value="">Select Dept</option>
+                {selectedUser.batch && hierarchy[selectedUser.batch] && 
+                  Object.keys(hierarchy[selectedUser.batch]).filter(d => d !== 'initialized').map(d => <option key={d} value={d}>{d}</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label>Sec</label>
+              <select disabled={!selectedUser.department} value={selectedUser.section || ""} onChange={e => handleLocalChange('section', e.target.value)} className="modal-select">
+                <option value="">Sec</option>
+                {selectedUser.batch && selectedUser.department && hierarchy[selectedUser.batch][selectedUser.department]?.map(s => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div className="modal-footer">
+          <button className="btn-danger-outline" onClick={() => {
+            if(window.confirm("Delete record?")) {
+              remove(ref(db, `users/${selectedUser.uid}`));
+              setSelectedUser(null);
+            }
+          }}>
+            <RiDeleteBin6Line /> Delete Record
+          </button>
+          <div className="footer-actions">
+            <button className="btn-cancel" onClick={() => setSelectedUser(null)}>Cancel</button>
+            <button className="btn-save-master" onClick={handleFinalSave}>
+              <RiSave3Line /> Save Changes
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  ) : null;
+
   return (
     <div className="admin-subpage">
-      {/* 1. EXPLORER HEADER & BREADCRUMBS */}
       <header className="explorer-header">
         <div className="breadcrumb-nav">
           <span className="crumb-btn" onClick={resetToRoot}>Directory</span>
@@ -143,7 +290,6 @@ const UserManagement = () => {
         )}
       </header>
 
-      {/* 2. SEARCH BAR (Only visible at student list level) */}
       {viewLevel === 'students' && (
         <div className="admin-card search-card">
           <input 
@@ -155,10 +301,7 @@ const UserManagement = () => {
         </div>
       )}
 
-      {/* 3. NAVIGATION VIEWPORT */}
       <div className="explorer-view animate-fade-in">
-        
-        {/* --- LEVEL 1: BATCHES --- */}
         {viewLevel === 'batches' && (
           <div className="explorer-grid">
             {Object.keys(hierarchy).sort().reverse().map(batch => (
@@ -173,7 +316,6 @@ const UserManagement = () => {
           </div>
         )}
 
-        {/* --- LEVEL 2: DEPARTMENTS --- */}
         {viewLevel === 'depts' && (
           <div className="explorer-grid">
             {Object.keys(hierarchy[currentPath.batch] || {})
@@ -186,11 +328,10 @@ const UserManagement = () => {
                     <p>Select Section</p>
                   </div>
                 </div>
-            ))}
+              ))}
           </div>
         )}
 
-        {/* --- LEVEL 3: SECTIONS --- */}
         {viewLevel === 'secs' && (
           <div className="explorer-grid">
             {hierarchy[currentPath.batch][currentPath.dept]?.map(sec => (
@@ -205,15 +346,11 @@ const UserManagement = () => {
           </div>
         )}
 
-        {/* --- LEVEL 4: STUDENT LIST (ALPHABETICAL) --- */}
         {viewLevel === 'students' && (
           <div className="user-directory-grid">
             {Object.entries(users)
-              // 1. Path Filter
               .filter(([_, u]) => u.batch === currentPath.batch && u.department === currentPath.dept && u.section === currentPath.sec)
-              // 2. Search Filter
               .filter(([_, u]) => u.displayName?.toLowerCase().includes(searchTerm) || u.registerNo?.includes(searchTerm))
-              // 3. Alphabetical Sort
               .sort((a, b) => (a[1].displayName || "").localeCompare(b[1].displayName || ""))
               .map(([uid, u]) => (
                 <div key={uid} className="user-management-card" onClick={() => openUserModal(u, uid)}>
@@ -234,119 +371,8 @@ const UserManagement = () => {
         )}
       </div>
 
-      {/* --- POP-IN MODAL OVERLAY --- */}
-      {selectedUser && (
-        <div className="modal-overlay animate-fade-in">
-          <div className="user-control-modal full-control animate-pop-in">
-            <div className="modal-header">
-              <div className="modal-title">
-                <RiUserSettingsLine />
-                <h3>Edit Profile: {selectedUser.firstName}</h3>
-              </div>
-              <RiCloseLine className="modal-close-btn" onClick={() => setSelectedUser(null)} />
-            </div>
-
-            <div className="modal-scroll-body">
-              <div className="modal-section photo-sync-area">
-                <img src={selectedUser.photoURL || "/default-avatar.png"} className="modal-avatar-preview" alt="" />
-                <div className="sync-controls">
-                  <label>Profile Picture</label>
-                  <button className="admin-btn-outline" onClick={() => alert("Re-sync success")}>
-                    <RiRefreshLine /> Refresh Google Sync
-                  </button>
-                </div>
-              </div>
-
-              <div className="control-divider">Personal Information</div>
-              <div className="input-row">
-                <div className="field">
-                  <label><RiUserLine /> First Name</label>
-                  <input type="text" value={selectedUser.firstName} onChange={e => handleLocalChange('firstName', e.target.value)} className="modal-input" />
-                </div>
-                <div className="field">
-                  <label>Last Name</label>
-                  <input type="text" value={selectedUser.lastName} onChange={e => handleLocalChange('lastName', e.target.value)} className="modal-input" />
-                </div>
-              </div>
-
-              <div className="input-row">
-                <div className="field" style={{ flex: '0 0 80px' }}>
-                  <label>Code</label>
-                  <input type="text" value={selectedUser.countryCode} onChange={e => handleLocalChange('countryCode', e.target.value)} className="modal-input" />
-                </div>
-                <div className="field">
-                  <label><RiPhoneLine /> Mobile Number</label>
-                  <input type="tel" value={selectedUser.phoneNumber} onChange={e => handleLocalChange('phoneNumber', e.target.value)} className="modal-input" />
-                </div>
-              </div>
-
-              <div className="input-row">
-                <div className="field">
-                  <label><RiCake2Line /> Date of Birth</label>
-                  <input type="date" value={selectedUser.dob} onChange={e => handleLocalChange('dob', e.target.value)} className="modal-input" />
-                </div>
-                <div className="field">
-                  <label><RiUserSharedLine /> Gender</label>
-                  <select value={selectedUser.gender} onChange={e => handleLocalChange('gender', e.target.value)} className="modal-select">
-                    <option value="">Select Gender</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="control-divider">Academic Assignment</div>
-              <div className="field">
-                <label><RiHashtag /> Register Number</label>
-                <input type="text" value={selectedUser.registerNo || ""} onChange={e => handleLocalChange('registerNo', e.target.value)} className="modal-input" />
-              </div>
-
-              <div className="select-triple-grid">
-                <div className="field">
-                  <label>Batch</label>
-                  <select value={selectedUser.batch || ""} onChange={e => handleLocalChange('batch', e.target.value)} className="modal-select">
-                    <option value="">Select Batch</option>
-                    {Object.keys(hierarchy).map(b => <option key={b} value={b}>{b}</option>)}
-                  </select>
-                </div>
-                <div className="field">
-                  <label>Dept</label>
-                  <select disabled={!selectedUser.batch} value={selectedUser.department || ""} onChange={e => handleLocalChange('department', e.target.value)} className="modal-select">
-                    <option value="">Select Dept</option>
-                    {selectedUser.batch && hierarchy[selectedUser.batch] && 
-                      Object.keys(hierarchy[selectedUser.batch]).filter(d => d !== 'initialized').map(d => <option key={d} value={d}>{d}</option>)}
-                  </select>
-                </div>
-                <div className="field">
-                  <label>Sec</label>
-                  <select disabled={!selectedUser.department} value={selectedUser.section || ""} onChange={e => handleLocalChange('section', e.target.value)} className="modal-select">
-                    <option value="">Sec</option>
-                    {selectedUser.batch && selectedUser.department && hierarchy[selectedUser.batch][selectedUser.department]?.map(s => <option key={s} value={s}>{s}</option>)}
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <div className="modal-footer">
-              <button className="btn-danger-outline" onClick={() => {
-                if(window.confirm("Delete record?")) {
-                  remove(ref(db, `users/${selectedUser.uid}`));
-                  setSelectedUser(null);
-                }
-              }}>
-                <RiDeleteBin6Line /> Delete Record
-              </button>
-              <div className="footer-actions">
-                <button className="btn-cancel" onClick={() => setSelectedUser(null)}>Cancel</button>
-                <button className="btn-save-master" onClick={handleFinalSave}>
-                  <RiSave3Line /> Save Changes
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* RENDER THE MODAL OUTSIDE THE SCROLL FLOW USING PORTAL */}
+      {selectedUser && ReactDOM.createPortal(modalContent, document.body)}
     </div>
   );
 };

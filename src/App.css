@@ -927,6 +927,104 @@
 }
 
 /* ==========================================================================
+   MISSING ADDITIONS: STATUS INDICATORS & ANIMATIONS
+   ========================================================================== */
+
+/* --- 1. SCHEDULE PAGE: STATUS DOTS (Pulsing Indicators) --- */
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #C7C7CC; /* Inactive Gray */
+  box-shadow: 0 0 0 0 rgba(199, 199, 204, 0.7);
+  transition: all 0.3s ease;
+}
+
+.status-dot.active {
+  background: #34C759; /* Sequoia Green */
+  box-shadow: 0 0 0 0 rgba(52, 199, 89, 0.7);
+  animation: pulse-green 2s infinite cubic-bezier(0.66, 0, 0, 1);
+}
+
+.status-dot.holiday {
+  background: #FF3B30; /* Sequoia Red */
+  box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.7);
+  animation: pulse-red 2s infinite cubic-bezier(0.66, 0, 0, 1);
+}
+
+@keyframes pulse-green {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(52, 199, 89, 0.7); }
+  70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(52, 199, 89, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(52, 199, 89, 0); }
+}
+
+@keyframes pulse-red {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.7); }
+  70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(255, 59, 48, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 59, 48, 0); }
+}
+
+/* --- 2. HOME PAGE: STATUS BADGE (Right-aligned in Header) --- */
+.status-badge-small {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  background: rgba(0, 122, 255, 0.08);
+  color: var(--mac-blue);
+  border-radius: 50px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  border: 1px solid rgba(0, 122, 255, 0.1);
+}
+
+/* --- 3. LAYOUT HELPERS --- */
+/* Fixes the flex alignment in Home Page section headers */
+.section-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  width: 100%;
+}
+
+/* Fixes DatePicker layout in Schedule Page Premium Bar */
+.date-picker-wrapper {
+  position: relative;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+/* Ensures the date input container fills the pill */
+.date-picker-wrapper .react-datepicker-wrapper,
+.date-picker-wrapper .react-datepicker__input-container {
+  display: block;
+  width: auto;
+}
+
+/* --- 4. ANIMATION UTILITIES (Used in navigation tags) --- */
+.animate-slide-down {
+  animation: slideDownFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-in {
+  animation: simpleFadeIn 0.5s ease forwards;
+}
+
+@keyframes slideDownFade {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes simpleFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* ==========================================================================
    NERAM PORTAL: UNIFIED SEQUOIA EXAM CARDS (HOME & SCHEDULE)
    ========================================================================== */
 
@@ -2314,4 +2412,3669 @@
   .btn-submit {
     width: 100%; /* Stretches only on mobile */
   }
+}
+
+
+/* ==========================================================================
+   NERAM PORTAL: ABSOLUTE LEFT DEAD-END SETTINGS (CLEAN VERSION)
+   ========================================================================== */
+
+.settings-view-dead-end {
+  /* Forces the container to span the entire area starting from the sidebar */
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+/* --- 1. EDGE-LOCKED HEADER --- */
+.settings-top-nav-bar {
+  width: 100%;
+  /* 0 padding on the left locks text to the absolute 'dead end' */
+  padding: 20px 0px 25px 0px; 
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; 
+  gap: 15px;
+  border-bottom: 1px solid var(--mac-divider);
+  box-sizing: border-box;
+}
+
+.settings-label-main {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--mac-text);
+  letter-spacing: -0.8px;
+  margin: 0;
+}
+
+/* --- 2. THE SHIFTERS (Segmented Style Fix) --- */
+.shifter-group-left {
+  display: flex;
+  gap: 6px; 
+  background: rgba(0, 0, 0, 0.04); 
+  padding: 4px;
+  border-radius: 10px;
+  width: fit-content;
+}
+
+.shifter-item {
+  padding: 8px 18px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--mac-text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Removed local transition/transform to defer to global styles */
+}
+
+/* UNSELECTED HOVER */
+.shifter-item:hover:not(.active) {
+  background: rgba(0, 0, 0, 0.05); 
+  color: var(--mac-text);
+}
+
+/* SELECTED STATE */
+.shifter-item.active {
+  background: #FFFFFF !important; 
+  color: var(--mac-blue) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); 
+  font-weight: 700;
+}
+
+/* --- 3. FULL BREADTH CONTENT (NO PADDING) --- */
+.settings-content-flow {
+  width: 100% !important;
+  padding: 30px 0px; 
+  box-sizing: border-box;
+  /* Removed macFadeIn entry transition */
+}
+
+/* Force all sub-components to use the dead-end breadth */
+.settings-content-flow > div {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  width: 100% !important; 
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+/* Optimized User Directory Grid for the extra space */
+.user-directory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+  width: 100%;
+}
+/* ==========================================================================
+   NERAM PORTAL: MAC-STYLE SETTINGS SHIFTERS (WITH ICONS)
+   ========================================================================== */
+
+/* --- THE SHIFTERS (Segmented Style with Icons) --- */
+.shifter-group-left {
+  display: flex;
+  gap: 4px; 
+  background: rgba(0, 0, 0, 0.04); 
+  padding: 4px;
+  border-radius: 10px;
+  width: fit-content;
+}
+
+.shifter-item {
+  padding: 8px 16px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--mac-text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center; /* Center icon & text vertically */
+  justify-content: center;
+  gap: 8px; /* Precise gap between icon and label */
+}
+
+/* Icon Sizing for macOS Look */
+.shifter-item svg {
+  font-size: 17px;
+  opacity: 0.8;
+  color: currentColor; /* Matches text color automatically */
+}
+
+/* UNSELECTED HOVER */
+.shifter-item:hover:not(.active) {
+  background: rgba(0, 0, 0, 0.05); 
+  color: var(--mac-text);
+}
+
+/* SELECTED STATE: White Glass Pill */
+.shifter-item.active {
+  background: #FFFFFF !important; 
+  color: var(--mac-blue) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); 
+  font-weight: 700;
+}
+
+.shifter-item.active svg {
+  opacity: 1; /* Icon becomes bolder when active */
+}
+/* ==========================================================================
+   NERAM PORTAL: ADMIN COMMAND CENTER (DEAD-END FULL WIDTH)
+   ========================================================================== */
+
+.admin-view-dead-end {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+/* --- 1. EDGE-LOCKED HEADER --- */
+.admin-top-nav-bar {
+  width: 100%;
+  padding: 20px 0px 25px 0px; 
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; 
+  gap: 20px;
+  border-bottom: 1px solid var(--mac-divider);
+  box-sizing: border-box;
+}
+
+.admin-label-main {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--mac-text);
+  letter-spacing: -0.8px;
+  margin: 0;
+}
+
+/* --- 2. THE DUAL SHIFTER GROUPS --- */
+.admin-nav-sections {
+  display: flex;
+  gap: 30px; /* Space between Academic and Planning groups */
+  flex-wrap: wrap;
+}
+
+.shifter-category {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.category-tag {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--mac-text-secondary);
+  letter-spacing: 0.5px;
+  opacity: 0.5;
+}
+
+.shifter-group-left {
+  display: flex;
+  gap: 4px;
+  background: rgba(0, 0, 0, 0.04); 
+  padding: 4px;
+  border-radius: 10px;
+}
+
+.shifter-item {
+  padding: 6px 14px;
+  border: none;
+  background: transparent;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mac-text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shifter-item svg {
+  font-size: 16px;
+}
+
+/* ACTIVE STATE */
+.shifter-item.active {
+  background: #FFFFFF !important; 
+  color: var(--mac-blue) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); 
+  font-weight: 700;
+}
+
+.shifter-item:hover:not(.active) {
+  background: rgba(0, 0, 0, 0.03);
+  color: var(--mac-text);
+}
+
+/* --- 3. FULL BREADTH CONTENT FLOW --- */
+.admin-content-flow {
+  width: 100% !important;
+  padding: 30px 0px; 
+  box-sizing: border-box;
+}
+
+/* Force sub-components to use dead-end breadth */
+.admin-content-flow > div {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  width: 100% !important; 
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+@media (max-width: 900px) {
+  .admin-nav-sections {
+    flex-direction: column;
+    gap: 15px;
+  }
+}
+
+/* ==========================================================================
+   NERAM PORTAL: COMPACT USER DIRECTORY (CLEAN INTERACTION)
+   ========================================================================== */
+
+.settings-section-content {
+  width: 100%;
+  /* Page entry transitions removed to defer to global styles */
+}
+
+/* --- 1. SEARCH BAR START --- */
+.directory-search {
+  position: relative;
+  width: 100%;
+  max-width: 420px; 
+  margin-bottom: 25px; 
+}
+
+.directory-search svg {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--mac-text-secondary);
+  font-size: 16px;
+  pointer-events: none;
+}
+
+.directory-search input {
+  width: 100%;
+  height: 42px;
+  background: rgba(0, 0, 0, 0.04); 
+  border: 1px solid rgba(0, 0, 0, 0.02);
+  border-radius: 50px;
+  padding: 0 20px 0 48px;
+  font-size: 14.5px;
+  color: var(--mac-text);
+  outline: none;
+  /* Hover and focus physics preserved */
+  transition: all 0.2s ease;
+}
+
+.directory-search input:focus {
+  background: #ffffff;
+  border-color: var(--mac-blue);
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+}
+
+/* --- 2. USER GRID (FULL BREADTH) --- */
+.public-user-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+/* --- 3. INDIVIDUAL USER CARDS --- */
+.public-user-pill {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.5); 
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  border-radius: 14px;
+  /* Hover transition preserved for silky lift */
+  transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.public-user-pill:hover {
+  background: #ffffff;
+  border-color: rgba(0, 122, 255, 0.15);
+  transform: translateY(-2px); /* Premium hover lift maintained */
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+}
+
+.user-avatar-small {
+  width: 44px;
+  height: 44px;
+  background: rgba(0, 122, 255, 0.08);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.user-avatar-small img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.user-avatar-small svg {
+  font-size: 20px;
+  color: var(--mac-blue);
+}
+
+.user-info-simple {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.user-name-label {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--mac-text);
+}
+
+.user-batch-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mac-text-secondary);
+  opacity: 0.7;
+}
+
+/* --- 4. EMPTY STATE --- */
+.empty-state {
+  padding: 40px 0;
+  font-size: 14px;
+  color: var(--mac-text-secondary);
+  font-style: italic;
+  opacity: 0.6;
+}
+/* --- REFINED USER INFO STACK --- */
+
+.user-info-simple {
+  display: flex;
+  flex-direction: column;
+  gap: 2px; /* Slight increase for better vertical rhythm */
+  overflow: hidden;
+}
+
+.user-name-label {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--mac-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.2px;
+}
+
+/* BALANCED Register Number */
+.user-reg-label {
+  font-size: 12.5px;
+  font-weight: 500; /* Medium weight instead of Bold */
+  color: var(--mac-text-secondary); /* Balanced gray instead of Blue */
+  opacity: 0.85;
+}
+
+.user-batch-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mac-text-secondary);
+  opacity: 0.5; /* More subtle to keep focus on Name/Reg */
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+/* --- UPDATED GRID SPACING --- */
+.public-user-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); /* Increased for wider labels */
+  gap: 16px;
+  width: 100%;
+}
+
+/* ==========================================================================
+   NERAM PORTAL: SECURITY MODULE (PHYSICAL FEEDBACK & DEAD-END)
+   ========================================================================== */
+
+/* --- 1. THE DEAD-END CONTAINER --- */
+.settings-section-content {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.settings-section-content .settings-card {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin-bottom: 40px;
+}
+
+.security-module {
+  margin-bottom: 45px;
+  padding-bottom: 30px;
+  border-bottom: 1px solid var(--mac-divider); /* Natural section divider */
+}
+
+.security-module h3, .settings-card h3 {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--mac-text);
+  margin: 0 0 20px 0;
+  letter-spacing: -0.5px;
+}
+
+/* FIX: Pushes "Social Authentication" down */
+.info-box + h3,
+.password-stack + h3,
+.security-module h3:nth-of-type(2) {
+  margin-top: 40px !important;
+}
+
+/* --- 2. INPUT STACK (12px SQUIRCLE) --- */
+.password-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 440px; 
+}
+
+.input-field label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--mac-text-secondary);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  opacity: 0.8;
+}
+
+.input-with-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-with-icon input {
+  width: 100%;
+  height: 44px;
+  background: rgba(0, 0, 0, 0.04); 
+  border: 1px solid rgba(0, 0, 0, 0.02);
+  border-radius: 12px;
+  padding: 0 44px 0 16px;
+  font-size: 15px;
+  color: var(--mac-text);
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.input-with-icon input:focus {
+  background: #ffffff;
+  border-color: var(--mac-blue);
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+}
+
+.eye-toggle {
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: none;
+  color: var(--mac-text-secondary);
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  padding: 6px;
+  border-radius: 8px;
+}
+
+/* --- 3. PILL BUTTONS WITH PHYSICAL FEEDBACK --- */
+.btn-primary, .btn-outline-primary, .btn-outline-danger, .btn-danger, .btn-final-delete, .btn-cancel {
+  border-radius: 50px !important; /* Perfect Pill */
+  padding: 10px 24px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* CLICK ANIMATION: In and Out */
+.btn-primary:active, 
+.btn-outline-primary:active, 
+.btn-outline-danger:active, 
+.btn-danger:active, 
+.btn-final-delete:active, 
+.btn-cancel:active {
+  transform: scale(0.96); /* Physical press effect */
+}
+
+/* PRIMARY BUTTON */
+.btn-primary {
+  background: var(--mac-blue);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: #0056b3;
+  box-shadow: 0 4px 12px rgba(0, 122, 255, 0.2);
+}
+
+/* OUTLINE BUTTONS (UNLINK/LINK) */
+.btn-outline-primary {
+  background: rgba(0, 122, 255, 0.05);
+  border: 1.5px solid rgba(0, 122, 255, 0.2) !important;
+  color: var(--mac-blue);
+}
+
+.btn-outline-primary:hover {
+  background: rgba(0, 122, 255, 0.12); /* Subtle hover fade */
+  border-color: rgba(0, 122, 255, 0.4) !important;
+}
+
+.btn-outline-danger {
+  background: rgba(255, 59, 48, 0.05);
+  border: 1.5px solid rgba(255, 59, 48, 0.2) !important;
+  color: #ff3b30;
+}
+
+.btn-outline-danger:hover {
+  background: rgba(255, 59, 48, 0.12); /* Subtle hover fade */
+  border-color: rgba(255, 59, 48, 0.4) !important;
+}
+
+/* DANGER BUTTONS */
+.btn-danger, .btn-final-delete {
+  background: #ff3b30;
+  color: #ffffff;
+}
+
+.btn-danger:hover {
+  background: #e03127;
+}
+
+.btn-cancel {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--mac-text);
+}
+
+.btn-cancel:hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+/* --- 4. ACTION ROW & DANGER ZONE --- */
+.password-actions-row, .action-btns {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 10px;
+}
+
+.text-link-btn {
+  background: none;
+  border: none;
+  color: var(--mac-blue);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+  opacity: 0.8;
+  transition: all 0.2s ease;
+}
+
+.text-link-btn:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.danger-zone {
+  margin-top: 20px;
+  padding: 24px;
+  background: rgba(255, 59, 48, 0.04);
+  border: 1px solid rgba(255, 59, 48, 0.08);
+  border-radius: 16px;
+  max-width: 600px;
+}
+
+/* --- 5. INFO BOX --- */
+.info-box {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  background: rgba(0, 122, 255, 0.05);
+  border-radius: 12px;
+  margin-top: 25px;
+  max-width: 440px;
+
+  /* NEW: Forces "Social Authentication" (or anything else) away */
+  margin-bottom: 40px !important;
+}
+
+.info-box svg { color: var(--mac-blue); font-size: 20px; flex-shrink: 0; }
+.info-box p { font-size: 13px; color: var(--mac-text-secondary); margin: 0; line-height: 1.4; }
+
+/* --- SOCIAL AUTH HORIZONTAL ALIGNMENT --- */
+
+.social-auth-row {
+  display: flex;
+  align-items: center; /* Vertically centers the text and the button */
+  gap: 25px; /* Creates natural horizontal spacing */
+  padding: 5px 0;
+}
+
+.status-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  color: var(--mac-text);
+}
+
+.icon-active { color: #34c759; font-size: 24px; }
+.icon-inactive { color: var(--mac-text-secondary); opacity: 0.4; font-size: 24px; }
+
+/* --- PILL BUTTONS WITH PHYSICAL FEEDBACK --- */
+
+.btn-outline-primary, .btn-outline-danger {
+  border-radius: 50px !important; /* Forces Pill Shape */
+  padding: 8px 22px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+/* Click physical feedback (In and Out) */
+.btn-outline-primary:active, 
+.btn-outline-danger:active {
+  transform: scale(0.96); /* Subtle physical press effect */
+}
+
+/* Subtle Hover Fade for Unlink (Red) */
+.btn-outline-danger {
+  background: rgba(255, 59, 48, 0.05);
+  border: 1.5px solid rgba(255, 59, 48, 0.2) !important;
+  color: #ff3b30;
+}
+
+.btn-outline-danger:hover {
+  background: rgba(255, 59, 48, 0.12); /* Subtle hover background fade */
+  border-color: rgba(255, 59, 48, 0.4) !important;
+}
+
+/* Subtle Hover Fade for Link (Blue) */
+.btn-outline-primary {
+  background: rgba(0, 122, 255, 0.05);
+  border: 1.5px solid rgba(0, 122, 255, 0.2) !important;
+  color: var(--mac-blue);
+}
+
+.btn-outline-primary:hover {
+  background: rgba(0, 122, 255, 0.12);
+  border-color: rgba(0, 122, 255, 0.4) !important;
+}
+
+/* --- DANGER ZONE ALIGNMENT & STYLING --- */
+
+.danger-zone {
+  margin-top: 50px;
+  padding: 24px;
+  /* Subtle red tint background mirroring image_870009.png */
+  background: rgba(255, 59, 48, 0.04); 
+  border-radius: 16px;
+  border: 1px solid rgba(255, 59, 48, 0.1);
+  max-width: 600px;
+}
+
+.danger-zone h3 {
+  color: #ff3b30;
+  font-size: 18px;
+  font-weight: 800;
+  margin: 0 0 12px 0;
+  letter-spacing: -0.5px;
+}
+
+.warning-text {
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.603);
+  margin-bottom: 15px;
+  font-weight: 500;
+}
+
+/* --- HORIZONTAL BUTTON ALIGNMENT --- */
+
+.danger-action-row, 
+.action-btns {
+  display: flex;
+  align-items: center; /* Centers text and buttons vertically */
+  gap: 16px; /* Horizontal space between buttons */
+  margin-top: 15px;
+}
+
+.delete-confirm-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px; /* Vertical gap between text, input, and buttons */
+}
+
+/* --- PILL BUTTONS & CLICK FEEDBACK --- */
+
+.btn-danger, 
+.btn-final-delete, 
+.btn-cancel {
+  border-radius: 50px !important; /* Perfect Pill Shape */
+  padding: 10px 24px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+  white-space: nowrap;
+}
+
+/* Physical Press Feedback (In and Out) */
+.btn-danger:active, 
+.btn-final-delete:active, 
+.btn-cancel:active {
+  transform: scale(0.96); /* Subtle physical click feel */
+}
+
+.btn-danger, 
+.btn-final-delete {
+  background: #ff3b30;
+  color: #ffffff;
+}
+
+.btn-danger:hover, 
+.btn-final-delete:hover {
+  background: #e03127; /* Subtle hover darken */
+  box-shadow: 0 4px 12px rgba(255, 59, 48, 0.15);
+}
+
+.btn-cancel {
+  background: rgba(0, 0, 0, 0.06); /* Subtle neutral gray */
+  color: var(--mac-text);
+}
+
+.btn-cancel:hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+/* --- CONFIRM PASSWORD INPUT --- */
+
+.delete-confirm-box .input-with-icon {
+  max-width: 440px; /* Aligns with Change Password inputs */
+}
+
+/* ==========================================================================
+   NERAM PORTAL: PERSONAL INFO (CUSTOM DROPDOWNS & DEAD-END)
+   ========================================================================== */
+
+.settings-section-content {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* --- 1. PROFILE PHOTO SECTION --- */
+.profile-photo-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding-bottom: 30px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--mac-divider);
+}
+
+.settings-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--mac-divider);
+}
+
+.sync-btn {
+  background: rgba(0, 122, 255, 0.06);
+  color: var(--mac-blue);
+  border: none;
+  padding: 10px 22px;
+  border-radius: 50px;
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.sync-btn:active { transform: scale(0.96); }
+
+/* --- 2. SETTINGS ROWS & LABELS --- */
+.settings-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 32px;
+  max-width: 500px; /* Locked vertical spine width */
+}
+
+.settings-row label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--mac-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  opacity: 0.7;
+}
+
+/* --- 3. CUSTOM DROPDOWNS & INPUTS (12px SQUIRCLE) --- */
+/* FIX: Only apply this gray box style inside the Settings content */
+.settings-section-content .input-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(0, 0, 0, 0.04); /* Sequoia gray track */
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.01);
+}
+
+.display-text {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--mac-text);
+  /* Truncation Fix */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0; /* Required for flex containers */
+  padding-right: 10px;
+}
+
+.edit-mode-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Custom Select & Input Styling */
+.edit-mode-group input, 
+.edit-mode-group select {
+  width: 100%;
+  height: 44px;
+  background-color: #ffffff;
+  border: 1.5px solid rgba(0, 122, 255, 0.2);
+  border-radius: 12px; /* Standard Squircle */
+  padding: 0 16px;
+  font-size: 15px;
+  color: var(--mac-text);
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+/* REMOVING DEFAULT BROWSER DROPDOWN ARROW */
+.edit-mode-group select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  /* Custom macOS Blue Arrow SVG */
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23007AFF%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 14px;
+  padding-right: 40px;
+  cursor: pointer;
+}
+
+.edit-mode-group input:focus, 
+.edit-mode-group select:focus {
+  border-color: var(--mac-blue);
+  box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1);
+}
+
+/* --- 4. ACTION PILLS (50px PILL) --- */
+.action-btns {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.save-btn, .cancel-btn {
+  height: 38px;
+  padding: 0 24px;
+  border-radius: 50px !important; /* Forces Pill */
+  font-size: 13.5px;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.save-btn {
+  background: var(--mac-blue);
+  color: #ffffff;
+}
+
+.save-btn:hover {
+  background: #0056b3;
+  box-shadow: 0 4px 12px rgba(0, 122, 255, 0.2);
+}
+
+.cancel-btn {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--mac-text);
+}
+
+.cancel-btn:hover { background: rgba(0, 0, 0, 0.1); }
+
+.save-btn:active, .cancel-btn:active { transform: scale(0.95); }
+
+.edit-icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--mac-blue);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  opacity: 0.8;
+}
+
+.edit-icon-btn:hover { opacity: 1; }
+
+/* --- 5. HIERARCHY STACK FIX --- */
+.hierarchy-stack {
+  gap: 14px;
+}
+
+/* --- 6. PHONE INPUT STYLING --- */
+.phone-input-container .phone-input-field {
+  width: 100% !important;
+  height: 44px !important;
+  border-radius: 12px !important;
+  border: 1.5px solid rgba(0, 122, 255, 0.2) !important;
+  font-size: 15px !important;
+}
+
+/* ==========================================================================
+   NERAM PORTAL: ACADEMIC STRUCTURE (SPACING & ALIGNMENT FIXED)
+   ========================================================================== */
+
+/* 1. GLOBAL RESET & FONT */
+.settings-section-content {
+  width: 100% !important;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+  color: var(--mac-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 2. THE COMMAND GRID */
+.admin-grid-layout {
+  display: grid;
+  grid-template-columns: 420px 1fr; 
+  gap: 80px; /* Separates form column from tree column */
+  margin-top: 20px;
+  align-items: flex-start;
+}
+
+/* 3. COMMAND COLUMN (LEFT) - SPACING FIX */
+.admin-forms-column {
+  display: flex;
+  flex-direction: column;
+  gap: 32px; /* REDUCED GAP: Fixes the large distance between sections */
+}
+
+.security-module {
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+}
+
+.security-module h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 20px 0; /* Standardized bottom margin for headers */
+  color: var(--mac-text);
+  letter-spacing: -0.01em;
+}
+
+
+.settings-row-vertical {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.settings-row-vertical label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mac-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.6;
+}
+
+/* --- HORIZONTAL BATCH BOXES --- */
+.dual-input {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.dual-input input {
+  flex: 1; 
+  min-width: 0;
+}
+
+/* 12px SQUIRCLE INPUT TRACKS */
+.dual-input input, 
+.input-with-btn input,
+.settings-row-vertical select {
+  height: 46px;
+  background: rgba(0, 0, 0, 0.03);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 12px !important;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--mac-text);
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.settings-row-vertical select:focus, 
+.input-with-btn input:focus,
+.dual-input input:focus {
+  border-color: var(--mac-blue);
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1);
+}
+
+/* 4. PILL BUTTONS (CENTERED & SIZED) */
+.btn-primary-full {
+  border-radius: 50px !important; 
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  height: 46px; 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--mac-blue);
+  color: white;
+  margin-top: 6px; /* Balanced spacing from inputs */
+  width: 100%; /* Covers full span of dual inputs */
+  box-sizing: border-box;
+  transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.btn-success-sq {
+  border-radius: 50px !important;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #34c759;
+  color: white;
+  padding: 0 24px;
+}
+
+.btn-primary-full:active { transform: scale(0.97); }
+
+/* 5. THE ACADEMIC TREE (VISUAL BRANCHES) */
+.admin-tree-column {
+  border-left: 1.5px solid var(--mac-divider);
+  padding-left: 50px;
+}
+
+.tree-viewport h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 24px;
+  opacity: 0.8;
+}
+
+.tree-batch-node { position: relative; margin-bottom: 40px; }
+
+.tree-dept-list, .tree-section-grid {
+  position: relative;
+  border-left: 1.5px solid var(--mac-divider);
+}
+
+.tree-dept-list { margin-left: 15px; padding-left: 25px; }
+.tree-section-grid { 
+  margin-left: 25px; 
+  padding-left: 25px; 
+  display: flex; 
+  flex-direction: column; 
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.tree-dept-node::before, .tree-sec-pill::before {
+  content: "";
+  position: absolute;
+  left: -26.5px;
+  top: 50%;
+  width: 25px;
+  height: 1.5px;
+  background: var(--mac-divider);
+}
+
+/* 6. TREE PILLS */
+.node-label {
+  display: flex;
+  align-items: center;
+  padding: 8px 20px;
+  border-radius: 50px !important;
+  width: fit-content;
+  margin-bottom: 12px;
+}
+
+.node-label.batch {
+  background: rgba(0, 122, 255, 0.05);
+  color: var(--mac-blue);
+  font-weight: 600;
+  margin-left: -15px;
+}
+
+.node-label.dept {
+  background: #f9f9f9;
+  color: var(--mac-text);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.tree-sec-pill {
+  background: #ffffff;
+  border: 1px solid var(--mac-divider);
+  padding: 6px 16px;
+  border-radius: 50px !important;
+  font-size: 12px;
+  font-weight: 500;
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+/* 7. TEXT BUTTONS */
+.pill-btns {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 15px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.node-label:hover .pill-btns, 
+.tree-sec-pill:hover .pill-btns { opacity: 1; }
+
+.text-btn {
+  background: transparent;
+  border: none;
+  font-weight: 600;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 50px;
+  transition: all 0.2s ease;
+}
+
+.text-btn.edit { color: var(--mac-blue); }
+.text-btn.delete { color: #ff3b30; }
+.text-btn.save { color: #34c759; }
+.text-btn.cancel { color: var(--mac-text-secondary); }
+
+.text-btn:hover { background: rgba(0, 0, 0, 0.03); }
+
+/* 8. EDITING STATE */
+.pill-edit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pill-edit input {
+  background: #ffffff !important;
+  border: 1.5px solid var(--mac-blue) !important;
+  border-radius: 8px !important;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  width: 110px;
+  height: 32px !important; 
+}
+/* --- SECTION NAME HORIZONTAL ALIGNMENT --- */
+
+.input-with-btn {
+  display: flex;
+  align-items: center; /* Vertically centers the input and button */
+  gap: 12px; /* Standard horizontal spacing used in Batch inputs */
+  width: 100%;
+}
+
+.input-with-btn input {
+  flex: 1; /* Allows the input to grow and fill available space */
+  min-width: 0;
+}
+
+/* --- ADD BUTTON BLUE STYLING --- */
+
+.btn-success-sq {
+  background: var(--mac-blue) !important; /* Changes green to portal blue */
+  color: white;
+  height: 46px; /* Standardized hit area height */
+  padding: 0 24px;
+  border-radius: 50px !important; /* Matches Pill geometry of other buttons */
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap; /* Prevents text from wrapping */
+  transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.btn-success-sq:active {
+  transform: scale(0.96); /* Standardized physical click feedback */
+}
+
+.btn-success-sq:hover {
+  background: #0056b3 !important; /* Subtle darken for hover state */
+}
+
+/* --- ACADEMIC TREE SPACING FIX --- */
+
+.tree-viewport {
+  display: flex;
+  flex-direction: column;
+  gap: 40px; /* Increased gap between major Batch nodes */
+  padding: 10px;
+}
+
+.tree-batch-node {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+/* Vertical Spines */
+.tree-dept-list, .tree-section-grid {
+  position: relative;
+  border-left: 1.5px solid var(--mac-divider); /* Subtle vertical branch line */
+}
+
+.tree-dept-list {
+  margin-left: 15px;
+  padding-left: 25px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px; /* Space between different Departments (e.g., CSBS and ECE) */
+}
+
+.tree-section-grid {
+  margin-left: 25px;
+  padding-left: 25px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px; /* INCREASED GAP: Fixes the close spacing between sections (A, B, C) */
+  margin-top: 12px;
+  padding-bottom: 8px;
+}
+
+/* Horizontal Branches */
+.tree-dept-node::before, .tree-sec-pill::before {
+  content: "";
+  position: absolute;
+  left: -26.5px;
+  top: 50%;
+  width: 25px;
+  height: 1.5px;
+  background: var(--mac-divider);
+}
+
+/* PILL STYLING */
+.node-label {
+  display: flex;
+  align-items: center;
+  padding: 10px 20px;
+  border-radius: 50px !important; /* Standardized Pill geometry */
+  width: fit-content;
+}
+
+.tree-sec-pill {
+  background: #ffffff;
+  border: 1px solid var(--mac-divider);
+  padding: 8px 20px; /* Roomier horizontal padding */
+  border-radius: 50px !important;
+  font-size: 13px;
+  font-weight: 500;
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  transition: all 0.2s ease;
+}
+
+/* Prevents pills from looking like they are touching when text is edited */
+.pill-edit input {
+  margin: 0 5px;
+  padding: 4px 8px;
+}
+
+/* ==========================================================================
+   NERAM PORTAL: USER MANAGEMENT (FINAL CENTERING & POSITION FIX)
+   ========================================================================== */
+
+/* 1. GLOBAL RESET & FONT INTERFACE */
+.admin-subpage {
+  width: 100% !important;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+  color: var(--mac-text);
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: 50px;
+}
+
+/* 2. EXPLORER HEADER & BREADCRUMBS */
+.explorer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0 20px 0;
+  border-bottom: 1px solid var(--mac-divider);
+  margin-bottom: 30px;
+}
+
+.breadcrumb-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--mac-text-secondary);
+}
+
+.crumb-btn {
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.crumb-btn:hover {
+  background: rgba(0, 0, 0, 0.04);
+  color: var(--mac-blue);
+}
+
+.crumb-static {
+  font-weight: 700;
+  color: var(--mac-text);
+  padding: 6px 12px;
+}
+
+.explorer-back-btn {
+  background: transparent;
+  border: 1px solid var(--mac-divider);
+  padding: 8px 18px;
+  border-radius: 50px; 
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.explorer-back-btn:active { transform: scale(0.96); }
+
+/* 3. SEARCH PILL */
+.search-card {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin-bottom: 30px;
+  width: 100%;
+  max-width: 500px;
+}
+
+.search-input {
+  width: 100%;
+  height: 48px;
+  background: rgba(0, 0, 0, 0.04);
+  border: 1.5px solid rgba(0, 0, 0, 0.02);
+  border-radius: 50px !important; 
+  padding: 0 24px;
+  font-size: 15px;
+  font-weight: 500;
+  outline: none;
+  transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.search-input:focus {
+  background: #ffffff;
+  border-color: var(--mac-blue);
+  box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1);
+}
+
+/* 4. DIRECTORY GRIDS */
+.explorer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.explorer-card {
+  background: #ffffff;
+  border: 1px solid var(--mac-divider);
+  border-radius: 14px; 
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.explorer-card:hover {
+  border-color: rgba(0, 122, 255, 0.3);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.06);
+  transform: translateY(-5px);
+}
+
+.card-icon {
+  font-size: 44px;
+  color: var(--mac-blue);
+  margin-bottom: 16px;
+  opacity: 0.8;
+}
+
+.card-initial {
+  width: 50px; height: 50px;
+  background: #34c759; 
+  color: white;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 16px;
+}
+
+/* 5. STUDENT CARDS */
+.user-directory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.user-management-card {
+  background: #ffffff;
+  border: 1px solid var(--mac-divider);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.user-management-card:hover {
+  background: #ffffff;
+  border-color: var(--mac-blue);
+  box-shadow: 0 10px 30px rgba(0, 122, 255, 0.08);
+  transform: translateY(-3px) scale(1.01);
+}
+
+/* PHOTO FALLBACK & BROKEN IMAGE FIX */
+.user-card-avatar {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #f0f0f2;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  text-indent: -9999px; 
+}
+
+.card-top { position: relative; flex-shrink: 0; }
+
+.provider-icon {
+  position: absolute;
+  bottom: -2px; right: -2px;
+  font-size: 16px;
+  background: white;
+  border-radius: 50%;
+  padding: 2px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.u-name { font-size: 15px; font-weight: 700; margin: 0; letter-spacing: -0.1px; }
+.u-email { font-size: 12px; color: var(--mac-text-secondary); margin: 2px 0 6px 0; opacity: 0.8; }
+
+.u-tag {
+  font-size: 10px;
+  font-weight: 700;
+  background: rgba(0, 122, 255, 0.06);
+  color: var(--mac-blue);
+  padding: 2px 10px;
+  border-radius: 50px; 
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* 6. PROFILE EDIT MODAL (CORRECTED CENTERING) */
+.modal-overlay {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important; /* FIXED: Use left/right anchor instead of 100vw */
+  bottom: 0 !important;
+  background: rgba(0, 0, 0, 0.45) !important;
+  backdrop-filter: blur(8px) !important;
+  z-index: 99999 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 20px !important; 
+  overflow: hidden; 
+}
+
+.user-control-modal.full-control {
+  background: #ffffff !important;
+  width: 100% !important;
+  max-width: 520px !important;
+  max-height: 85vh !important;
+  border-radius: 28px !important; 
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.3) !important;
+  position: relative;
+  overflow: hidden;
+
+  /* FIXED: Removed the -250px margin. 
+     Since the overlay covers the whole screen (z-index 99999),
+     Flexbox will center this perfectly without manual margins. */
+  margin: 0 !important; 
+}
+/* 7. MODAL HEADER & ICONS */
+.modal-header {
+  padding: 24px 30px;
+  border-bottom: 1px solid var(--mac-divider);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.modal-header .modal-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.modal-header .modal-title svg {
+  color: var(--mac-blue);
+  font-size: 20px;
+}
+
+.modal-header h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--mac-text);
+}
+
+.modal-close-btn {
+  font-size: 22px;
+  opacity: 0.5;
+  color: var(--mac-text);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.modal-close-btn:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+/* 8. INTERNAL SCROLLABLE BODY */
+.modal-scroll-body {
+  flex: 1 !important;
+  overflow-y: auto !important;
+  padding: 30px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 24px !important;
+}
+
+/* 9. PHOTO SYNC AREA REPAIR */
+.photo-sync-area {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 10px;
+}
+
+.modal-avatar-preview {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--mac-divider);
+  background: #f0f0f2;
+}
+
+.sync-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-btn-outline {
+  background: rgba(0, 122, 255, 0.05) !important;
+  color: var(--mac-blue) !important;
+  border: 1px solid rgba(0, 122, 255, 0.2) !important;
+  padding: 8px 18px;
+  border-radius: 50px !important;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 10. FIELD ALIGNMENT */
+.input-row {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1;
+}
+
+.field label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mac-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.6;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 11. 12px SQUIRCLE MODAL INPUTS */
+.modal-input, 
+.modal-select {
+  width: 100%;
+  height: 46px;
+  background: rgba(0, 0, 0, 0.03);
+  border: 1px solid rgba(0, 0, 0, 0.02);
+  border-radius: 12px !important;
+  padding: 0 16px;
+  font-size: 15px;
+  font-family: 'Inter', sans-serif !important;
+  color: var(--mac-text);
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.modal-input:focus, 
+.modal-select:focus {
+  background: #ffffff;
+  border-color: var(--mac-blue);
+  box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1);
+}
+
+/* 12. TRIPLE SELECT GRID REPAIR */
+.select-triple-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  width: 100%;
+}
+
+/* 13. MODAL FOOTER & ACTION PILLS */
+.modal-footer {
+  padding: 20px 30px;
+  border-top: 1px solid var(--mac-divider);
+  background: #f9f9f9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.footer-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.btn-save-master {
+  background: var(--mac-blue) !important;
+  color: white !important;
+  height: 42px;
+  padding: 0 24px;
+  border-radius: 50px !important;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-cancel {
+  background: rgba(0, 0, 0, 0.05) !important;
+  color: var(--mac-text) !important;
+  border: none;
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 50px !important;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-danger-outline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 59, 48, 0.08) !important;
+  color: #ff3b30 !important;
+  border: 1px solid rgba(255, 59, 48, 0.2) !important;
+  padding: 0 18px;
+  height: 42px;
+  border-radius: 50px !important;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-danger-outline:hover {
+  background: #ff3b30 !important;
+  color: #ffffff !important;
+}
+
+/* 14. DIVIDER STYLING */
+.control-divider {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--mac-text-secondary);
+  opacity: 0.5;
+  margin-top: 15px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--mac-divider);
+}
+
+/* 15. SCROLL LOCK & ANIMATIONS (STRICT MODE) */
+/* Targets HTML, BODY, and React Root to force scrollbar hidden */
+html.modal-open,
+body.modal-open,
+#root.modal-open {
+  overflow: hidden !important;
+  height: 100vh !important;
+  padding-right: 0 !important; /* Prevents visual jump */
+}
+
+/* Ensure the modal overlay is always on top of the hidden scrollbar */
+.modal-overlay {
+  z-index: 2147483647 !important; /* Max Z-Index possible */
+}
+
+.animate-pop-in {
+  animation: modalShow 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+@keyframes modalShow {
+  0% { opacity: 0; transform: scale(0.95) translateY(20px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@media (max-width: 1024px) {
+  .user-control-modal.full-control {
+    margin: 0 !important;
+  }
+}
+/* ==========================================================================
+   16. BUTTON MICRO-INTERACTIONS (DARKER HOVER + CLICK SQUISH)
+   ========================================================================== */
+
+/* 1. Setup Smooth Transitions */
+.btn-save-master,
+.btn-cancel,
+.btn-danger-outline,
+.admin-btn-outline,
+.explorer-back-btn {
+  /* Fast transition for color, smooth for transform */
+  transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+  will-change: transform, filter, background-color;
+}
+
+/* 2. HOVER STATE: Darken Only (No Shadow, No Movement) */
+
+/* Blue Primary Button */
+.btn-save-master:hover {
+  filter: brightness(0.85); /* Makes the blue darker */
+  transform: none;          /* Stops it from floating up */
+  box-shadow: none;         /* No shadow */
+}
+
+/* Gray/Light Secondary Buttons */
+.btn-cancel:hover,
+.admin-btn-outline:hover,
+.explorer-back-btn:hover {
+  /* Turns the light gray background darker */
+  background-color: rgba(0, 0, 0, 0.15) !important; 
+  transform: none;
+  box-shadow: none;
+}
+
+/* Danger Button (Red) */
+.btn-danger-outline:hover {
+  background-color: #ff3b30 !important; /* Fills with red */
+  color: white !important;
+  filter: brightness(0.9); /* Slight darken */
+  transform: none;
+  box-shadow: none;
+}
+
+/* 3. CLICK STATE: The "Move In" Squish Effect */
+.btn-save-master:active,
+.btn-cancel:active,
+.btn-danger-outline:active,
+.admin-btn-outline:active,
+.explorer-back-btn:active {
+  transform: scale(0.94); /* Shrinks inward */
+  filter: brightness(0.75); /* Gets even darker when pressed */
+}
+
+
+/* ==========================================================================
+   NERAM PORTAL: ADMIN ROLE MANAGER (SEQUOIA PRO THEME)
+   ========================================================================== */
+
+.admin-container {
+  width: 100%;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+  color: var(--mac-text);
+  padding-bottom: 40px;
+}
+
+/* --- 1. HEADER SECTION & STATUS BANNER --- */
+.header-section {
+  margin-bottom: 32px;
+}
+
+.admin-main-title {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin-bottom: 8px;
+}
+
+.admin-subtitle {
+  font-size: 15px;
+  color: var(--mac-text-secondary);
+  opacity: 0.8;
+}
+
+/* --- 1. HEADER SECTION & STATUS BANNER (SCOPED FIX) --- */
+/* Only apply orange style if inside Admin Container */
+.admin-container .status-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 8px 16px;
+  background: rgba(255, 159, 10, 0.1);
+  border: 1px solid rgba(255, 159, 10, 0.2);
+  border-radius: 50px;
+  color: #FF9F0A;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* --- 2. PROMOTION SECTION (ADD NEW ADMIN) --- */
+.promotion-section {
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--mac-divider);
+  border-radius: 20px;
+  padding: 24px;
+}
+
+.section-heading {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--mac-text-secondary);
+  opacity: 0.6;
+  margin-bottom: 20px;
+}
+
+.action-box {
+  text-align: center;
+  padding: 40px 20px;
+  border: 2px dashed var(--mac-divider);
+  border-radius: 16px;
+}
+
+.helper-text {
+  font-size: 12px;
+  margin-top: 12px;
+  color: var(--mac-text-secondary);
+  opacity: 0.5;
+}
+
+/* Input Styling (Spotlight Style) */
+.admin-search-input {
+  width: 100%;
+  height: 44px;
+  background: #ffffff;
+  border: 1px solid var(--mac-divider);
+  border-radius: 12px; /* 12px Squircle */
+  padding: 0 16px;
+  font-size: 15px;
+  outline: none;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+.admin-search-input:focus {
+  border-color: var(--mac-blue);
+  box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.12);
+}
+
+/* --- 3. SEARCH RESULTS LIST --- */
+.results-list {
+  margin-top: 16px;
+  background: #ffffff;
+  border: 1px solid var(--mac-divider);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+}
+
+.user-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--mac-divider);
+  transition: background 0.2s ease;
+}
+
+.user-row:last-child { border-bottom: none; }
+.user-row:hover { background: var(--mac-selection-hover); }
+
+.user-details {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-avatar-mini {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #f0f0f2;
+}
+
+.user-name-bold {
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.user-meta-sub {
+  font-size: 11.5px;
+  color: var(--mac-text-secondary);
+  opacity: 0.6;
+}
+
+.view-tag {
+  font-size: 10px;
+  background: rgba(0, 122, 255, 0.1);
+  color: var(--mac-blue);
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-left: 8px;
+  font-weight: 700;
+}
+
+/* --- 4. ACTIVE ADMIN GRID & CARDS --- */
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.admin-card {
+  background: #ffffff;
+  border: 1px solid var(--mac-divider);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.admin-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
+}
+
+.admin-info-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.admin-avatar-main {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #f0f0f2;
+}
+
+.admin-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px; /* Tight gap for the lock icon */
+  font-size: 15.5px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.admin-email-text {
+  font-size: 12px;
+  color: var(--mac-text-secondary);
+  opacity: 0.7;
+  margin: 2px 0 0 0;
+}
+
+/* SYSTEM LOCK ICON */
+.admin-system-lock-icon {
+  font-size: 14px;
+  color: var(--mac-blue);
+  opacity: 0.8;
+  margin-left: 2px;
+}
+
+/* --- 5. BUTTON GEOMETRY (PILLS) --- */
+.btn-load-database,
+.btn-grant-admin,
+.btn-remove-admin {
+  border-radius: 50px !important; /* Standard 50px Pill */
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-load-database {
+  background: var(--mac-blue);
+  color: white;
+  padding: 10px 24px;
+  font-size: 14px;
+  margin: 0 auto;
+}
+
+.btn-grant-admin {
+  background: var(--mac-blue);
+  color: white;
+  padding: 6px 16px;
+  font-size: 12px;
+}
+
+.btn-remove-admin {
+  background: rgba(255, 59, 48, 0.1);
+  color: #FF3B30;
+  padding: 8px 18px;
+  font-size: 12.5px;
+  width: fit-content;
+}
+
+.btn-remove-admin:hover {
+  background: #FF3B30;
+  color: white;
+}
+
+.btn-load-database:active, 
+.btn-grant-admin:active, 
+.btn-remove-admin:active {
+  transform: scale(0.96);
+}
+
+/* --- 6. UTILITIES --- */
+.section-divider {
+  margin: 40px 0;
+  height: 1px;
+  background: var(--mac-divider);
+}
+
+.admin-loader {
+  padding: 50px;
+  text-align: center;
+  font-weight: 600;
+  color: var(--mac-text-secondary);
+}
+
+/* ==========================================================================
+   NERAM PORTAL: SCHEDULE MANAGER (SEQUOIA PRO THEME)
+   ========================================================================== */
+
+.admin-subpage {
+  width: 100%;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+  color: var(--mac-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- 1. EXPLORER HEADER & BREADCRUMBS --- */
+.explorer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0 20px 0;
+  border-bottom: 1px solid var(--mac-divider);
+  margin-bottom: 30px;
+}
+
+.breadcrumb-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--mac-text-secondary);
+}
+
+.back-btn-minimal {
+  background: transparent;
+  border: 1px solid var(--mac-divider);
+  padding: 6px 14px;
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: var(--mac-text);
+}
+
+.back-btn-minimal:hover { background: rgba(0, 0, 0, 0.04); }
+
+.crumb-btn {
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.crumb-btn:hover { background: rgba(0, 0, 0, 0.04); color: var(--mac-blue); }
+
+.crumb-static { font-weight: 700; color: var(--mac-text); padding: 6px 10px; }
+
+/* --- 2. EXPLORER GRID (BATCHES/DEPTS/SECS) --- */
+.explorer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.explorer-card {
+  background: #ffffff;
+  border: 1px solid var(--mac-divider);
+  border-radius: 14px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.explorer-card:hover {
+  border-color: rgba(0, 122, 255, 0.3);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.06);
+  transform: translateY(-5px);
+}
+
+.card-icon { font-size: 48px; color: var(--mac-blue); margin-bottom: 16px; opacity: 0.8; }
+
+.card-initial {
+  width: 50px; height: 50px;
+  background: #34c759; color: white;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 800; margin-bottom: 16px;
+}
+
+.card-info h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.card-info p { font-size: 12px; color: var(--mac-text-secondary); opacity: 0.6; }
+
+/* --- 3. EDITOR WORKSPACE & TABS --- */
+.editor-tabs {
+  display: flex;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.04);
+  padding: 5px;
+  border-radius: 12px;
+  margin-bottom: 25px;
+  width: fit-content;
+}
+
+.editor-tabs button {
+  border: none;
+  background: transparent;
+  padding: 8px 20px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--mac-text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.editor-tabs button.active {
+  background: #ffffff;
+  color: var(--mac-blue);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* --- 4. TIMETABLE BUILDER --- */
+.timetable-builder { width: 100%; overflow-x: auto; }
+
+.admin-timetable {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #ffffff;
+  border: 1px solid var(--mac-divider);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.admin-timetable th, .admin-timetable td {
+  padding: 15px;
+  border-bottom: 1px solid var(--mac-divider);
+  border-right: 1px solid var(--mac-divider);
+  text-align: center;
+}
+
+.admin-timetable th { background: #fafafa; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--mac-text-secondary); }
+.day-label { background: #fafafa; font-weight: 700; font-size: 13px; min-width: 120px; }
+
+.cell-static-text { font-size: 14px; font-weight: 500; color: var(--mac-text); }
+
+.timetable-combo-input {
+  width: 100%;
+  border: 1px solid var(--mac-blue);
+  border-radius: 6px;
+  padding: 5px;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* --- 5. COURSE MANAGER --- */
+.add-item-bar {
+  display: flex;
+  gap: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.add-item-bar input {
+  background: #ffffff;
+  border: 1px solid var(--mac-divider);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 14px;
+  flex: 1;
+}
+
+.list-item-card {
+  background: #ffffff;
+  border: 1px solid var(--mac-divider);
+  border-radius: 12px;
+  padding: 15px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  transition: all 0.2s ease;
+}
+
+.list-item-card:hover { border-color: var(--mac-blue); box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
+
+.item-actions { display: flex; gap: 15px; font-size: 18px; }
+.icon-edit { color: var(--mac-blue); cursor: pointer; }
+.icon-del { color: #ff3b30; cursor: pointer; }
+
+/* --- 6. COUNSELING MANAGER --- */
+.counseling-manager-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.settings-card {
+  background: #ffffff;
+  border: 1px solid var(--mac-divider);
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.settings-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 20px; }
+
+.field-group-horizontal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+.field-group-horizontal label { font-size: 13px; font-weight: 500; color: var(--mac-text-secondary); }
+
+/* --- 6. COUNSELING MANAGER (SCOPED FIX) --- */
+/* Only affect inputs inside the counseling grid */
+.counseling-manager-grid .input-group { 
+  display: flex; 
+  gap: 8px; 
+  width: 60%; 
+}
+
+.counseling-manager-grid .input-group input { 
+  flex: 1; 
+  border-radius: 8px; 
+  border: 1px solid var(--mac-divider); 
+  padding: 8px 12px; 
+}
+
+.counselor-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+
+.counselor-pill {
+  background: rgba(0, 122, 255, 0.08);
+  color: var(--mac-blue);
+  padding: 6px 14px;
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* --- 7. BUTTONS (SEQUOIA PILLS) --- */
+.btn-save-master, .btn-edit-mode, .btn-add {
+  border-radius: 50px !important;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-save-master, .btn-add { background: var(--mac-blue); color: #fff; padding: 10px 24px; }
+.btn-edit-mode { background: rgba(0, 122, 255, 0.1); color: var(--mac-blue); padding: 10px 24px; }
+
+.btn-save-mini { background: var(--mac-blue); color: #fff; border: none; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+.btn-cancel { background: rgba(0, 0, 0, 0.05); color: var(--mac-text); padding: 10px 24px; border-radius: 50px; border: none; font-weight: 600; }
+
+/* --- 8. UTILITIES --- */
+@media (max-width: 1024px) {
+  .counseling-manager-grid { grid-template-columns: 1fr; }
+}
+/* ==========================================================================
+   NERAM PORTAL: SCHEDULE EDITOR INTERNAL FIXES (V3 - FULL FIELD EDITING)
+   ========================================================================== */
+
+/* 1. FIXED TAB CONTENT SPACING */
+.tab-content-area {
+  padding: 20px 0;
+}
+
+/* 2. TIMETABLE BUILDER: HORIZONTAL ACTIONS */
+.timetable-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: 20px;
+}
+
+.edit-actions {
+  display: flex;
+  gap: 12px;
+}
+
+/* 3. COURSE MANAGER: PREMIUM INPUTS */
+.course-manager .add-item-bar {
+  display: flex;
+  gap: 12px;
+  background: rgba(0, 0, 0, 0.02);
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--mac-divider);
+  margin-bottom: 24px;
+}
+
+.course-manager .add-item-bar input {
+  height: 42px;
+  border-radius: 10px !important;
+  border: 1px solid var(--mac-divider);
+  padding: 0 14px;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  flex: 1;
+}
+
+.course-manager .add-item-bar input:focus {
+  border-color: var(--mac-blue);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+}
+
+/* 4. COURSE LIST ITEM CARDS (Visual Refinement) */
+.list-item-card {
+  background: #ffffff;
+  border: 1px solid var(--mac-divider);
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+/* FIX: Subtle Sequoia Lift instead of Slide */
+.list-item-card:hover {
+  transform: translateY(-2px); 
+  border-color: rgba(0, 122, 255, 0.3);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.item-main {
+  font-size: 14.5px;
+  color: var(--mac-text);
+}
+
+.item-meta-info {
+  margin-left: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mac-text-secondary);
+  opacity: 0.6;
+}
+
+/* 5. INLINE EDITING STATE FIX (4-FIELD SUPPORT) */
+.inline-edit-row.full-fields {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+/* Individual field sizing for balance */
+.inline-edit-row.full-fields .edit-code { flex: 0 0 100px; }
+.inline-edit-row.full-fields .edit-name { flex: 2; }
+.inline-edit-row.full-fields .edit-faculty { flex: 1.5; }
+.inline-edit-row.full-fields .edit-periods { flex: 0 0 70px; }
+
+.inline-edit-row input {
+  height: 38px;
+  background: #ffffff;
+  border: 1.5px solid var(--mac-blue);
+  border-radius: 8px !important;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 500;
+  outline: none;
+}
+
+.edit-btn-group {
+  display: flex;
+  gap: 8px;
+  padding-left: 10px;
+}
+
+.btn-save-mini, .btn-cancel-mini {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.btn-save-mini { background: var(--mac-blue); color: white; }
+.btn-cancel-mini { background: rgba(0, 0, 0, 0.05); color: var(--mac-text); }
+
+/* 6. COUNSELING: COORDINATOR ALIGNMENT */
+.field-group-horizontal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.02);
+  border-radius: 12px;
+}
+
+.field-group-horizontal .input-group {
+  display: flex;
+  gap: 8px;
+  width: 70%;
+}
+
+.field-group-horizontal input {
+  flex: 1;
+  height: 38px;
+  border-radius: 8px !important;
+  border: 1px solid var(--mac-divider);
+  padding: 0 12px;
+}
+
+/* 7. COUNSELOR SEARCH BAR FIX */
+.add-counselor-box {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.add-counselor-box input {
+  flex: 1;
+  height: 40px;
+  border-radius: 50px !important;
+  background: rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(0, 0, 0, 0.02);
+  padding: 0 18px;
+  font-size: 14px;
+  outline: none;
+}
+
+.add-counselor-box button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50% !important;
+  background: var(--mac-blue);
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(0, 122, 255, 0.2);
+}
+
+/* ==========================================================================
+   NERAM PORTAL: SEQUOIA SILK BUTTON FEEDBACK (FULLY CONSOLIDATED)
+   ========================================================================== */
+
+/* 1. UNIVERSAL BUTTON & ICON TRANSITION SETUP */
+.btn-save-master, .btn-cancel, .btn-add, .btn-edit-mode, 
+.btn-grant-admin, .btn-remove-admin, .back-btn-minimal,
+.btn-save-mini, .btn-cancel-mini, .admin-btn-outline,
+.add-counselor-box button, .pill-action-icon {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  will-change: transform, filter, background-color;
+  cursor: pointer;
+}
+
+/* 2. HOVER STATE: SYSTEM DARKENING (NO FLOATING) */
+
+/* Blue Primary Surfaces */
+.btn-save-master:hover, .btn-add:hover, .btn-grant-admin:hover, 
+.btn-save-mini:hover, .add-counselor-box button:hover {
+  filter: brightness(0.88); 
+  transform: none !important;
+  box-shadow: 0 4px 12px rgba(0, 122, 255, 0.15) !important;
+}
+
+/* Gray/Secondary Surfaces */
+.btn-cancel:hover, .btn-edit-mode:hover, .back-btn-minimal:hover, 
+.btn-cancel-mini:hover, .admin-btn-outline:hover, .pill-action-icon:hover {
+  background-color: rgba(0, 0, 0, 0.12) !important;
+  transform: none !important;
+}
+
+/* Red / Danger Surfaces */
+.btn-remove-admin:hover, .pill-action-icon.del:hover {
+  background-color: #ff3b30 !important;
+  color: #ffffff !important;
+  filter: brightness(0.9);
+}
+
+/* 3. ACTIVE STATE: PHYSICAL "IN-OUT" SQUISH */
+.btn-save-master:active, .btn-cancel:active, .btn-add:active, 
+.btn-edit-mode:active, .btn-grant-admin:active, .btn-remove-admin:active, 
+.back-btn-minimal:active, .btn-save-mini:active, .btn-cancel-mini:active,
+.add-counselor-box button:active, .pill-action-icon:active {
+  transform: scale(0.92) !important; 
+  filter: brightness(0.8); 
+  transition-duration: 0.1s !important;
+}
+
+/* 4. COUNSELOR PILL ICON SPECIFIC TWEAK */
+.pill-action-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50% !important;
+  width: 22px;
+  height: 22px;
+  padding: 4px;
+}
+
+/* 5. DISABLED STATE REPAIR */
+button:disabled {
+  opacity: 0.4 !important;
+  cursor: not-allowed !important;
+  filter: grayscale(1) !important;
+  transform: none !important;
+}
+
+/* Inline Edit Styling for Counselor Pills */
+.counselor-pill.editing {
+  background: #ffffff !important;
+  border: 1.5px solid var(--mac-blue);
+  padding: 4px 10px;
+}
+
+.inline-pill-input {
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mac-text);
+  width: 120px; /* Width to accommodate names */
+}
+
+.pill-action-icon.save {
+  color: var(--mac-blue);
+  margin-left: 5px;
+}
+
+/* ==========================================================================
+   NERAM PORTAL: EXAM MANAGER (REMASTERED V7 - COMPACT MODE)
+   ========================================================================== */
+
+/* --- 1. CORE VARIABLES & SCOPE --- */
+.exam-manager-container {
+  --em-primary: #007AFF;
+  --em-primary-hover: #0062cc;
+  --em-danger: #FF3B30;
+  --em-success: #34C759;
+  --em-bg-subtle: #F5F5F7;
+  --em-border: #E5E5EA;
+  --em-text-main: #1D1D1F;
+  --em-text-sub: #86868B;
+  --em-shadow-card: 0 2px 12px rgba(0, 0, 0, 0.04);
+  --em-radius-card: 16px; /* Reduced Radius */
+  --em-radius-input: 8px;
+  
+  width: 100%;
+  max-width: 100%;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  color: var(--em-text-main);
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+}
+
+.exam-manager-container * {
+  box-sizing: border-box;
+}
+
+/* --- 2. NAVIGATION HEADER --- */
+.exam-manager-container .explorer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0 15px 0; /* Reduced Padding */
+  border-bottom: 1px solid var(--em-border);
+  margin-bottom: 20px;
+}
+
+.exam-manager-container .breadcrumb-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px; /* Slightly Smaller */
+  font-weight: 600;
+  color: var(--em-text-sub);
+}
+
+.exam-manager-container .crumb-btn {
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.exam-manager-container .crumb-btn:hover { color: var(--em-primary); }
+.exam-manager-container .crumb-static { color: var(--em-text-main); cursor: default; }
+
+.exam-manager-container .back-btn-minimal {
+  background: white;
+  border: 1px solid var(--em-border);
+  color: var(--em-text-main);
+  padding: 6px 14px; /* Smaller Button */
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.exam-manager-container .back-btn-minimal:hover {
+  background: var(--em-bg-subtle);
+  transform: translateX(-2px);
+}
+
+/* --- 3. EXPLORER GRID (Batches/Depts) --- */
+.exam-manager-container .explorer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); /* Smaller Cards */
+  gap: 16px;
+  width: 100%;
+}
+
+.exam-manager-container .explorer-card {
+  background: white;
+  border: 1px solid var(--em-border);
+  border-radius: 12px;
+  padding: 20px 15px; /* Compact Padding */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.exam-manager-container .explorer-card:hover {
+  border-color: var(--em-primary);
+  box-shadow: 0 8px 20px rgba(0, 122, 255, 0.1);
+  transform: translateY(-3px);
+}
+
+.exam-manager-container .card-icon { font-size: 32px; color: var(--em-primary); margin-bottom: 10px; }
+.exam-manager-container .card-initial {
+  width: 42px; height: 42px; /* Smaller Circle */
+  background: var(--em-success); color: white;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 700; margin-bottom: 10px;
+  box-shadow: 0 4px 12px rgba(52, 199, 89, 0.2);
+}
+
+.exam-manager-container .card-info h3 { margin: 0 0 2px 0; font-size: 15px; font-weight: 700; }
+.exam-manager-container .card-info p { margin: 0; font-size: 12px; color: var(--em-text-sub); }
+
+/* --- 4. EXAM CREATOR (Layout Stability Fixes) --- */
+.exam-manager-container .exam-creator-card {
+  background: white;
+  border: 1px solid var(--em-border);
+  border-radius: var(--em-radius-card);
+  padding: 24px; /* Reduced Padding */
+  margin-bottom: 30px;
+  box-shadow: var(--em-shadow-card);
+}
+
+.exam-manager-container .editor-title {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 18px; font-weight: 700; margin: 0 0 20px 0;
+  color: var(--em-text-main);
+}
+
+/* Top Config Grid */
+.exam-manager-container .exam-config-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 15px;
+  margin-bottom: 25px;
+  padding-bottom: 20px;
+  border-bottom: 1px dashed var(--em-border);
+}
+
+/* Labels & Inputs Global */
+.exam-manager-container label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--em-text-sub);
+  margin-bottom: 4px;
+  display: block;
+}
+
+.exam-manager-container input,
+.exam-manager-container select {
+  width: 100%;
+  height: 36px; /* Reduced Height */
+  background: #FAFAFC;
+  border: 1px solid #D1D1D6;
+  border-radius: var(--em-radius-input);
+  padding: 0 10px;
+  font-size: 13px; /* Slightly Smaller Font */
+  font-weight: 500;
+  color: var(--em-text-main);
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.exam-manager-container input:focus,
+.exam-manager-container select:focus {
+  background: white;
+  border-color: var(--em-primary);
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+}
+
+/* --- 5. SUBJECT MAPPING ROW (The Fix for Jumping) --- */
+.exam-manager-container .exam-subject-row.professional {
+  display: flex;
+  align-items: flex-end; /* Aligns inputs and buttons at the bottom */
+  gap: 12px; /* Tighter Gap */
+  padding: 12px 15px; /* Compact Padding */
+  background: var(--em-bg-subtle);
+  border-radius: 12px;
+  border: 1px solid transparent;
+  margin-bottom: 10px;
+  transition: background 0.2s;
+}
+
+.exam-manager-container .exam-subject-row.professional:hover {
+  background: #F0F0F2;
+  border-color: rgba(0,0,0,0.05);
+}
+
+/* Critical Layout Columns */
+.exam-manager-container .input-group-vertical {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Force specific widths to prevent jumping */
+.exam-manager-container .input-group-vertical:nth-child(1) { flex: 0 0 130px; } /* Date */
+.exam-manager-container .input-group-vertical:nth-child(2) { flex: 1; min-width: 180px; } /* Subject */
+.exam-manager-container .input-group-vertical:nth-child(3) { flex: 0 0 110px; } /* Portion */
+.exam-manager-container .input-group-vertical:nth-child(4) { flex: 0 0 85px; } /* Start */
+.exam-manager-container .input-group-vertical:nth-child(5) { flex: 0 0 85px; } /* End */
+/* The delete button takes remaining space naturally */
+
+/* --- 6. BUTTON SYSTEM (Polished) --- */
+.exam-manager-container button {
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.exam-manager-container button:active { transform: scale(0.96); }
+
+/* Primary Action: Save Master */
+.exam-manager-container .btn-save-master {
+  width: 100%;
+  height: 42px; /* Smaller Button */
+  background: var(--em-primary);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 10px;
+  margin-top: 20px;
+  box-shadow: 0 4px 12px rgba(0, 122, 255, 0.2);
+}
+.exam-manager-container .btn-save-master:hover { background: var(--em-primary-hover); }
+
+/* Secondary Action: Add Line */
+.exam-manager-container .btn-add-line {
+  background: white;
+  border: 1px solid var(--em-border);
+  color: var(--em-text-main);
+  padding: 8px 16px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.exam-manager-container .btn-add-line:hover { background: var(--em-bg-subtle); border-color: #C7C7CC; }
+
+/* Destructive Action: Delete (Circle) */
+.exam-manager-container .btn-del-mini {
+  width: 36px; /* Smaller Circle */
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 59, 48, 0.1);
+  color: var(--em-danger);
+  flex-shrink: 0;
+  font-size: 16px;
+  margin-bottom: 1px;
+}
+.exam-manager-container .btn-del-mini:hover { background: var(--em-danger); color: white; }
+
+/* Edit/Save/Cancel Mini Buttons */
+.exam-manager-container .btn-edit-mini,
+.exam-manager-container .btn-save-mini,
+.exam-manager-container .btn-cancel-mini {
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.exam-manager-container .btn-edit-mini { background: rgba(0,122,255,0.1); color: var(--em-primary); }
+.exam-manager-container .btn-edit-mini:hover { background: rgba(0,122,255,0.2); }
+
+.exam-manager-container .btn-save-mini { background: var(--em-primary); color: white; }
+.exam-manager-container .btn-cancel-mini { background: #E5E5EA; color: var(--em-text-main); }
+
+/* --- 7. PUBLISHED & TABLES --- */
+.exam-manager-container .section-divider-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--em-text-sub);
+  margin: 40px 0 15px 0;
+  border-left: 3px solid var(--em-primary);
+  padding-left: 10px;
+}
+
+.exam-manager-container .published-exam-card {
+  background: white;
+  border: 1px solid var(--em-border);
+  border-radius: var(--em-radius-card);
+  padding: 20px; /* Reduced Padding */
+  margin-bottom: 20px;
+  transition: all 0.3s ease;
+}
+
+.exam-manager-container .published-exam-card.editing-active {
+  border-color: var(--em-primary);
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1); /* Thinner Glow */
+  background: #FCFCFE;
+}
+
+.exam-manager-container .published-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 15px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--em-border);
+}
+
+.exam-manager-container .pub-title-group h3 { font-size: 16px; font-weight: 700; margin: 0; }
+.exam-manager-container .pub-title-group p { font-size: 12px; color: var(--em-text-sub); margin-top: 3px; }
+.exam-manager-container .icon-main { font-size: 20px; color: var(--em-primary); }
+.exam-manager-container .header-actions { display: flex; gap: 8px; }
+
+/* Table Styling */
+.exam-manager-container .preview-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.exam-manager-container .preview-table th {
+  text-align: left;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--em-text-sub);
+  padding: 8px 12px;
+  background: var(--em-bg-subtle);
+}
+.exam-manager-container .preview-table th:first-child { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+.exam-manager-container .preview-table th:last-child { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+
+.exam-manager-container .preview-table td {
+  padding: 10px 12px; /* Reduced Padding */
+  font-size: 13px;
+  border-bottom: 1px solid rgba(0,0,0,0.03);
+  vertical-align: middle;
+}
+
+.exam-manager-container .portion-badge {
+  background: rgba(0, 122, 255, 0.1);
+  color: var(--em-primary);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 20px;
+}
+
+/* Editing Inputs in Table */
+.exam-manager-container .table-input {
+  height: 32px; /* Smaller for table */
+  font-size: 12px;
+  background: white;
+  border: 1px solid #D1D1D6;
+}
+
+.exam-manager-container .time-edit-cell { display: flex; gap: 8px; }
+.exam-manager-container .time-edit-cell input { width: 115px; text-align: center; 
+padding: 0 5px; /* Ensure text isn't touching borders */}
+
+/* --- 8. EDITING MODE SPECIFICS --- */
+.exam-manager-container .edit-title-input {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--em-primary);
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 2px solid var(--em-primary) !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  width: auto;
+}
+
+.exam-manager-container .date-group { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.exam-manager-container .date-group input { width: 130px; height: 30px; font-size: 12px; }
+
+/* --- 9. RESPONSIVE MOBILE --- */
+@media (max-width: 900px) {
+  .exam-manager-container .exam-subject-row.professional {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    background: #FAFAFA;
+    border: 1px solid #EEE;
+  }
+  
+  .exam-manager-container .input-group-vertical { flex: auto !important; width: 100%; }
+  
+  .exam-manager-container .btn-del-mini {
+    align-self: flex-end;
+    margin-top: -8px;
+    background: #ffe5e5;
+  }
+
+  .exam-manager-container .time-edit-cell { flex-direction: column; }
+  .exam-manager-container .time-edit-cell input { width: 100%; }
+  
+  /* Make table scrollable on tiny screens */
+  .exam-manager-container .preview-table { display: block; overflow-x: auto; white-space: nowrap; }
+}
+
+/* ==========================================================================
+   FINAL FIX: BUTTONS & EDIT LAYOUT (HIGHEST PRIORITY)
+   ========================================================================== */
+
+/* 1. Force the Header to align properly */
+.exam-manager-container .published-exam-card.editing-active .published-header {
+  display: flex !important;
+  flex-direction: row !important; /* Force row, never column */
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 15px !important;
+  padding-bottom: 15px !important;
+  border-bottom: 1px solid #eee !important;
+  height: auto !important;
+}
+
+/* 2. Reset the container holding the buttons */
+.exam-manager-container .published-exam-card.editing-active .header-actions {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: auto !important;
+  margin: 0 !important;
+}
+
+/* 3. FIX THE 'SAVE' BUTTON (Blue Pill) */
+.exam-manager-container .published-exam-card.editing-active .btn-save-mini {
+  /* Resetting all inherited styles that might break it */
+  all: unset !important; 
+  
+  /* The Look */
+  background-color: #007AFF !important;
+  color: #ffffff !important;
+  font-family: 'Inter', system-ui, sans-serif !important;
+  font-size: 13px !important; /* Fixed small size */
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  
+  /* The Shape */
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 32px !important;
+  padding: 0 20px !important;
+  border-radius: 50px !important; /* Pill shape */
+  
+  cursor: pointer !important;
+  box-shadow: 0 2px 5px rgba(0, 122, 255, 0.3) !important;
+  white-space: nowrap !important;
+  gap: 6px !important;
+}
+
+.exam-manager-container .published-exam-card.editing-active .btn-save-mini:hover {
+  background-color: #0062cc !important;
+  transform: translateY(-1px);
+}
+
+/* 4. FIX THE 'CANCEL' BUTTON (Gray Pill) */
+.exam-manager-container .published-exam-card.editing-active .btn-cancel-mini {
+  /* Resetting all inherited styles */
+  all: unset !important;
+  
+  /* The Look */
+  background-color: #F5F5F7 !important;
+  color: #1d1d1f !important;
+  border: 1px solid #E5E5EA !important;
+  font-family: 'Inter', system-ui, sans-serif !important;
+  font-size: 13px !important; /* Fixed small size */
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  
+  /* The Shape */
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 32px !important;
+  padding: 0 16px !important;
+  border-radius: 50px !important; /* Pill shape */
+  
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+}
+
+.exam-manager-container .published-exam-card.editing-active .btn-cancel-mini:hover {
+  background-color: #E5E5EA !important;
+  color: #000 !important;
+}
+
+/* 5. Fix Icons inside the buttons (if any) */
+.exam-manager-container .published-exam-card.editing-active button svg {
+  font-size: 14px !important;
+  margin: 0 !important;
+  display: block !important;
+}
+
+/* ==========================================================================
+   OVERRIDE: VIEW MODE BUTTONS (Edit & Delete) -> PILL SHAPE
+   ========================================================================== */
+
+/* 1. Style the EDIT Button (Blue Tint Pill) */
+.exam-manager-container .btn-edit-mini {
+  border-radius: 50px !important; /* Force Pill Shape */
+  padding: 6px 18px !important;   /* Compact Padding */
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  background: rgba(0, 122, 255, 0.1) !important;
+  color: #007AFF !important;
+  
+  /* Ensure alignment */
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  height: 32px !important; /* Smaller Height */
+  width: auto !important;
+}
+
+.exam-manager-container .btn-edit-mini:hover {
+  background: rgba(0, 122, 255, 0.15) !important;
+}
+
+/* 2. Style the DELETE Button (Red Tint Pill) */
+.exam-manager-container .btn-del-mini {
+  /* RESET existing Circle styles */
+  width: auto !important; 
+  height: 32px !important;
+  aspect-ratio: auto !important;
+  
+  /* Apply Pill Styles */
+  border-radius: 50px !important;
+  padding: 6px 18px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  
+  /* Red Theme */
+  background: rgba(255, 59, 48, 0.1) !important;
+  color: #FF3B30 !important;
+  
+  /* Alignment */
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  margin: 0 !important; /* Reset any margins */
+}
+
+.exam-manager-container .btn-del-mini:hover {
+  background: #FF3B30 !important;
+  color: white !important;
+}
+
+/* 3. Ensure icons inside don't mess up layout */
+.exam-manager-container .btn-edit-mini svg,
+.exam-manager-container .btn-del-mini svg {
+  font-size: 14px !important;
+  margin-bottom: 0 !important;
+}
+
+/* ==========================================================================
+   NERAM PORTAL: CALENDAR MANAGER (MASTER STYLESHEET)
+   ========================================================================== */
+
+/* 1. PARENT SCOPE & LAYOUT SAFETY */
+.calendar-manager-container {
+  width: 100%;
+  max-width: 100%;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+  color: var(--mac-text, #1d1d1f);
+  -webkit-font-smoothing: antialiased;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.calendar-manager-container * {
+  box-sizing: border-box;
+}
+
+/* 2. EXPLORER NAVIGATION (HORIZONTAL GRID FIX) */
+.calendar-manager-container .explorer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0 20px 0;
+  border-bottom: 1px solid var(--mac-divider, rgba(0,0,0,0.1));
+  margin-bottom: 30px;
+}
+
+.calendar-manager-container .breadcrumb-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--mac-text-secondary, #86868b);
+}
+
+.calendar-manager-container .explorer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+  width: 100%;
+}
+
+.calendar-manager-container .explorer-card {
+  background: #ffffff;
+  border: 1px solid rgba(0,0,0,0.1);
+  border-radius: 14px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.calendar-manager-container .explorer-card:hover {
+  transform: translateY(-5px); /* Sequoia Lift */
+  border-color: rgba(0, 122, 255, 0.3);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.06);
+}
+
+.calendar-manager-container .card-icon { font-size: 48px; color: #007AFF; margin-bottom: 16px; opacity: 0.9; }
+
+/* 3. WORKSPACE LAYOUT (SIDEBAR + MAIN) */
+.calendar-manager-container .calendar-admin-workspace {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  height: calc(100vh - 140px);
+}
+
+/* 4. SIDEBAR CONFIGURATION PANEL */
+.calendar-manager-container .admin-sidebar-controls {
+  flex: 0 0 320px; /* Fixed width sidebar */
+  background: #ffffff;
+  border: 1px solid rgba(0,0,0,0.1);
+  border-radius: 20px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.calendar-manager-container .config-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.calendar-manager-container .config-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Inputs & Labels */
+.calendar-manager-container label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  opacity: 0.6;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.calendar-manager-container input {
+  width: 100%;
+  height: 40px;
+  background: rgba(0, 0, 0, 0.03);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 10px !important;
+  padding: 0 12px;
+  font-size: 13.5px;
+  outline: none;
+  transition: all 0.2s;
+  color: var(--mac-text);
+  margin-bottom: 16px;
+}
+
+.calendar-manager-container input:focus {
+  background: #ffffff;
+  border-color: #007AFF;
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+}
+
+.calendar-manager-container input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background: rgba(0,0,0,0.02);
+}
+
+/* 5. MAIN CALENDAR LIST AREA */
+.calendar-manager-container .calendar-editable-list {
+  flex: 1;
+  background: #ffffff;
+  border: 1px solid rgba(0,0,0,0.1);
+  border-radius: 20px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Navigation Pill Header */
+.calendar-manager-container .table-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(10px);
+}
+
+.calendar-manager-container .current-month-display {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #007AFF;
+}
+
+/* 6. TABLE STYLING */
+.calendar-manager-container .admin-table-wrapper {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0;
+}
+
+.calendar-manager-container .calendar-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.calendar-manager-container .calendar-table th {
+  text-align: left;
+  padding: 12px 24px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  opacity: 0.5;
+  background: #fbfbfd;
+  border-bottom: 1px solid rgba(0,0,0,0.1);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.calendar-manager-container .calendar-table td {
+  border-bottom: 1px solid rgba(0,0,0,0.03);
+  vertical-align: top;
+}
+
+/* 7. EVENT PILLS (OVERRIDE/ENHANCE) */
+.calendar-manager-container .event-item-pill {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: default;
+}
+
+.calendar-manager-container .event-item-pill:hover {
+  transform: translateX(4px);
+  background: rgba(0, 122, 255, 0.08) !important; /* Force slight blue tint on hover */
+}
+
+/* 8. BUTTONS - SEQUOIA SILK SYSTEM */
+.calendar-manager-container button {
+  border-radius: 50px !important;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.calendar-manager-container button:active {
+  transform: scale(0.94);
+  filter: brightness(0.85);
+}
+
+/* Back Button */
+.calendar-manager-container .back-btn-minimal {
+  background: transparent;
+  border: 1px solid rgba(0,0,0,0.1);
+  padding: 8px 18px;
+  font-size: 13px;
+  color: var(--mac-text);
+}
+
+/* Config/Settings Button */
+.calendar-manager-container .btn-modify-mini {
+  width: 32px;
+  height: 32px;
+  border-radius: 50% !important;
+  background: rgba(0,0,0,0.05);
+  color: var(--mac-text);
+  padding: 0;
+}
+
+/* Save Settings */
+.calendar-manager-container .btn-save-settings {
+  background: #34c759; /* Green for success/save */
+  color: white;
+  padding: 10px 20px;
+  width: 100%;
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+/* Safety Controls (Sync/Push) */
+.calendar-manager-container .btn-safety {
+  background: rgba(0, 122, 255, 0.1);
+  color: #007AFF;
+  padding: 12px;
+  width: 100%;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.calendar-manager-container .btn-safety.push {
+  background: rgba(255, 59, 48, 0.1);
+  color: #ff3b30;
+}
+
+.calendar-manager-container .btn-safety:hover { filter: brightness(0.95); }
+.calendar-manager-container .btn-safety.push:hover { background: #ff3b30; color: white; }
+
+/* Navigation Buttons */
+.calendar-manager-container .nav-btn {
+  background: rgba(0,0,0,0.05);
+  padding: 6px 16px;
+  font-size: 12px;
+  color: var(--mac-text);
+}
+
+/* 9. RESPONSIVE */
+@media (max-width: 900px) {
+  .calendar-manager-container .calendar-admin-workspace {
+    flex-direction: column;
+  }
+  .calendar-manager-container .admin-sidebar-controls {
+    flex: none;
+    width: 100%;
+    height: auto;
+  }
+  .calendar-manager-container .explorer-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- SETTINGS PAGE TOGGLE POSITION FIX --- */
+/* Ensures the settings container allows absolute positioning inside it */
+.settings-container, 
+.admin-subpage {
+  position: relative; 
+}
+
+/* Positions the toggle explicitly in the top-right */
+.theme-toggle-wrapper {
+  position: absolute;
+  top: 30px;     /* Aligns with the header text */
+  right: 30px;   /* Spacing from the right edge */
+  z-index: 100;  /* Ensures it sits above other elements */
+}
+
+/* Optional: Styles the toggle button itself to match Sequoia */
+.theme-toggle-btn {
+  background: rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--mac-divider);
+  padding: 8px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  color: var(--mac-text);
+}
+
+.theme-toggle-btn:hover {
+  background: rgba(0, 0, 0, 0.1);
+  transform: scale(1.05);
 }
