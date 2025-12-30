@@ -145,7 +145,7 @@ const Navbar = ({ user, isAdmin }) => {
               </div>
 
               {isPopupOpen && (
-                <div className="logout-popup-solid animate-fade-in">
+                <div className="logout-popup-solid">
                   <div className="dropdown-info">
                     <h3>Hi, {displayName.split(' ')[0]}</h3>
                     <span className="p-email-small">{user.email}</span>

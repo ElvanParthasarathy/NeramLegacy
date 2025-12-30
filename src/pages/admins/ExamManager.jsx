@@ -2,6 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { db } from "../../firebase";
 import { ref, onValue, set } from "firebase/database";
+// IMPORT DATEPICKER
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+
 import { 
   RiTrophyLine, RiArrowRightSLine, RiTeamLine, RiLayoutGridLine, 
   RiSave3Line, RiAddLine, RiDeleteBin6Line, RiBookOpenLine, RiEditLine, RiCloseLine, RiArrowLeftLine 
@@ -69,6 +73,22 @@ const ExamManager = () => {
     }
   }, [viewLevel, path.batch, path.dept, path.sec]);
 
+  // --- DATE HELPERS: Bridge between DB (yyyy-mm-dd) and DatePicker (Date Object) ---
+  const parseDate = (dateStr) => {
+    if (!dateStr) return null;
+    // Handle yyyy-mm-dd
+    const [y, m, d] = dateStr.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  };
+
+  const formatDate = (dateObj) => {
+    if (!dateObj) return "";
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  };
+
   const getSubjectName = (code) => {
     return masterData.courses.find(c => c.code === code)?.name || "Unknown Subject";
   };
@@ -114,7 +134,6 @@ const ExamManager = () => {
   };
 
   return (
-    /* ADDED: SCOPED CONTAINER FOR STYLE ISOLATION */
     <div className="exam-manager-container admin-subpage animate-fade-in">
       <header className="explorer-header">
         <div className="breadcrumb-nav">
@@ -131,7 +150,6 @@ const ExamManager = () => {
       </header>
 
       {viewLevel !== 'editor' ? (
-        /* ADDED: GRID CONTAINER FOR HORIZONTAL CARD LAYOUT */
         <div className="explorer-content explorer-grid">
           {viewLevel === 'batches' && Object.keys(hierarchy || {}).sort().reverse().map(b => (
             <div key={b} className="explorer-card" onClick={() => updateLevel('depts', {batch: b})}>
@@ -153,7 +171,6 @@ const ExamManager = () => {
         <div className="exam-editor-workspace">
           
           {/* 1. CREATOR SECTION */}
-          
             <div className="settings-card exam-creator-card">
               <h2 className="editor-title"><RiTrophyLine /> Create New Timetable</h2>
               <div className="exam-config-grid">
@@ -164,14 +181,46 @@ const ExamManager = () => {
                     </select>
                 </div>
                 <div className="field"><label>Title</label><input value={newExam.title} onChange={e => setNewExam({...newExam, title: e.target.value})} placeholder="e.g. IA-1 Oct" /></div>
-                <div className="field"><label>Show From</label><input type="date" value={newExam.startDate} onChange={e => setNewExam({...newExam, startDate: e.target.value})} /></div>
-                <div className="field"><label>Show Until</label><input type="date" value={newExam.endDate} onChange={e => setNewExam({...newExam, endDate: e.target.value})} /></div>
+                
+                {/* DATEPICKER: Show From */}
+                <div className="field">
+                    <label>Show From</label>
+                    <DatePicker 
+                        selected={parseDate(newExam.startDate)} 
+                        onChange={(date) => setNewExam({...newExam, startDate: formatDate(date)})} 
+                        dateFormat="dd/MM/yyyy"
+                        placeholderText="dd/mm/yyyy"
+                        className="custom-datepicker-input"
+                    />
+                </div>
+
+                {/* DATEPICKER: Show Until */}
+                <div className="field">
+                    <label>Show Until</label>
+                    <DatePicker 
+                        selected={parseDate(newExam.endDate)} 
+                        onChange={(date) => setNewExam({...newExam, endDate: formatDate(date)})} 
+                        dateFormat="dd/MM/yyyy"
+                        placeholderText="dd/mm/yyyy"
+                        className="custom-datepicker-input"
+                    />
+                </div>
               </div>
 
               <div className="subject-mapping-section">
                 {newExam.subjects.map((sub, idx) => (
                   <div key={idx} className="exam-subject-row professional">
-                    <div className="input-group-vertical"><label>Date</label><input type="date" value={sub.date} onChange={e => { let s = [...newExam.subjects]; s[idx].date = e.target.value; setNewExam({...newExam, subjects: s}); }} /></div>
+                    <div className="input-group-vertical">
+                        <label>Date</label>
+                        {/* DATEPICKER: Subject Date */}
+                        <DatePicker 
+                            selected={parseDate(sub.date)} 
+                            onChange={(date) => { let s = [...newExam.subjects]; s[idx].date = formatDate(date); setNewExam({...newExam, subjects: s}); }} 
+                            dateFormat="dd/MM/yyyy"
+                            placeholderText="dd/mm/yyyy"
+                            className="custom-datepicker-input"
+                        />
+                    </div>
                     <div className="input-group-vertical" style={{flex: 2}}>
                       <label>Subject</label>
                       <select value={sub.code} onChange={e => { let s = [...newExam.subjects]; s[idx].code = e.target.value; setNewExam({...newExam, subjects: s}); }}>
@@ -218,8 +267,22 @@ const ExamManager = () => {
                         <div className="edit-meta-inputs">
                           <input className="edit-title-input" value={currentData.title} onChange={e => setEditBuffer({...editBuffer, title: e.target.value})} />
                           <div className="date-group">
-                             <label>Range:</label> <input type="date" value={currentData.startDate} onChange={e => setEditBuffer({...editBuffer, startDate: e.target.value})} />
-                             <span>to</span> <input type="date" value={currentData.endDate} onChange={e => setEditBuffer({...editBuffer, endDate: e.target.value})} />
+                             <label>Range:</label> 
+                             {/* DATEPICKER: Edit Start */}
+                             <DatePicker 
+                                selected={parseDate(currentData.startDate)} 
+                                onChange={date => setEditBuffer({...editBuffer, startDate: formatDate(date)})} 
+                                dateFormat="dd/MM/yyyy"
+                                className="inline-datepicker"
+                             />
+                             <span>to</span> 
+                             {/* DATEPICKER: Edit End */}
+                             <DatePicker 
+                                selected={parseDate(currentData.endDate)} 
+                                onChange={date => setEditBuffer({...editBuffer, endDate: formatDate(date)})} 
+                                dateFormat="dd/MM/yyyy"
+                                className="inline-datepicker"
+                             />
                           </div>
                         </div>
                       ) : (
@@ -227,7 +290,8 @@ const ExamManager = () => {
                           <RiTrophyLine className="icon-main" />
                           <div>
                             <h3>{ex.title} <span>({ex.type})</span></h3>
-                            <p>Visible: {ex.startDate} to {ex.endDate}</p>
+                            {/* DISPLAY: View Mode Range */}
+                            <p>Visible: {parseDate(ex.startDate)?.toLocaleDateString('en-GB') || ex.startDate} to {parseDate(ex.endDate)?.toLocaleDateString('en-GB') || ex.endDate}</p>
                           </div>
                         </div>
                       )}
@@ -254,7 +318,16 @@ const ExamManager = () => {
                           <tr key={i}>
                             {isEditing ? (
                               <>
-                                <td><input type="date" className="table-input" value={s.date} onChange={e => { let subs = [...editBuffer.subjects]; subs[i].date = e.target.value; setEditBuffer({...editBuffer, subjects: subs}); }} /></td>
+                                <td>
+                                    {/* DATEPICKER: Edit Table Row */}
+                                    <DatePicker 
+                                        selected={parseDate(s.date)} 
+                                        onChange={date => { let subs = [...editBuffer.subjects]; subs[i].date = formatDate(date); setEditBuffer({...editBuffer, subjects: subs}); }} 
+                                        dateFormat="dd/MM/yyyy"
+                                        className="table-input"
+                                        placeholderText="dd/mm/yyyy"
+                                    />
+                                </td>
                                 <td>
                                   <select className="table-input" value={s.code} onChange={e => { let subs = [...editBuffer.subjects]; subs[i].code = e.target.value; setEditBuffer({...editBuffer, subjects: subs}); }}>
                                     <option value="">Select</option>
@@ -279,7 +352,8 @@ const ExamManager = () => {
                               </>
                             ) : (
                               <>
-                                <td>{s.date}</td>
+                                {/* DISPLAY: View Mode Row */}
+                                <td>{parseDate(s.date)?.toLocaleDateString('en-GB') || s.date}</td>
                                 <td style={{textAlign: 'left'}}><strong>{s.code}</strong>: {getSubjectName(s.code)}</td>
                                 <td>{s.startTime} - {s.endTime}</td>
                                 <td><span className="portion-badge">{s.portion}</span></td>

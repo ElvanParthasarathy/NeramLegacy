@@ -40,41 +40,69 @@ const SetupModal = ({ uid }) => {
         <p>Please select your academic details to access your dashboard and schedule.</p>
 
         <div className="setup-grid">
+          {/* 1. Batch Selection */}
           <div className="field">
             <label>Academic Batch</label>
-            <select value={selection.batch} onChange={(e) => setSelection({...selection, batch: e.target.value, dept: "", sec: ""})}>
+            <select 
+              value={selection.batch} 
+              onChange={(e) => setSelection({...selection, batch: e.target.value, dept: "", sec: ""})}
+            >
               <option value="">Select Year</option>
-              {Object.keys(hierarchy).sort().reverse().map(b => <option key={b} value={b}>{b}</option>)}
+              {Object.keys(hierarchy).sort().reverse().map(b => (
+                <option key={b} value={b}>{b}</option>
+              ))}
             </select>
           </div>
 
+          {/* 2. Department Selection (Appears after Batch) */}
           {selection.batch && (
             <div className="field animate-fade-in">
               <label>Department</label>
-              <select value={selection.dept} onChange={(e) => setSelection({...selection, dept: e.target.value, sec: ""})}>
+              <select 
+                value={selection.dept} 
+                onChange={(e) => setSelection({...selection, dept: e.target.value, sec: ""})}
+              >
                 <option value="">Select Dept</option>
-                {Object.keys(hierarchy[selection.batch] || {}).filter(k => k !== 'initialized').map(d => <option key={d} value={d}>{d}</option>)}
+                {Object.keys(hierarchy[selection.batch] || {})
+                  .filter(k => k !== 'initialized')
+                  .map(d => <option key={d} value={d}>{d}</option>)}
               </select>
             </div>
           )}
 
+          {/* 3. Section Selection (Appears after Dept) */}
           {selection.dept && (
             <div className="field animate-fade-in">
               <label>Section</label>
-              <select value={selection.sec} onChange={(e) => setSelection({...selection, sec: e.target.value})}>
+              <select 
+                value={selection.sec} 
+                onChange={(e) => setSelection({...selection, sec: e.target.value})}
+              >
                 <option value="">Select Section</option>
-                {hierarchy[selection.batch][selection.dept]?.map(s => <option key={s} value={s}>{s}</option>)}
+                {hierarchy[selection.batch][selection.dept]?.map(s => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
               </select>
             </div>
           )}
         </div>
 
+        {/* Action Button with Loading State */}
         <button 
           className="setup-submit-btn" 
           disabled={!selection.sec || isSaving} 
           onClick={handleSave}
         >
-          {isSaving ? "Saving..." : "Complete Setup"} <RiArrowRightLine />
+          {isSaving ? (
+            <>
+              <span className="btn-spinner"></span>
+              <span>Saving...</span>
+            </>
+          ) : (
+            <>
+              Complete Setup <RiArrowRightLine />
+            </>
+          )}
         </button>
       </div>
     </div>
