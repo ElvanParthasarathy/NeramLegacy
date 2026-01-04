@@ -2772,209 +2772,1189 @@ html.dark .glass-signup-card > img {
 
 
 /* ==========================================================================
-   PERSONAL INFO SETTINGS (iOS 26 PILL THEME MATCH)
+   PERSONAL INFO: FINAL IOS PILL THEME (PC & MOBILE PERFECTION)
    ========================================================================== */
 
-/* Wrapper */
+/* 1. GLOBAL HIGHLIGHT & SELECTION KILL SWITCH (Must be at the top) */
+.settings-section-content, 
+.settings-section-content * {
+  /* 1. Kill Blue/Grey Tap Box */
+  -webkit-tap-highlight-color: transparent !important;
+  
+  /* 2. Kill Default Browser Focus Outline (Blue Ring) */
+  outline: none !important;
+  
+  /* 3. Kill Text Selection Highlight (Prevents blue text selection on click) */
+  -webkit-user-select: none; /* Safari */
+  -moz-user-select: none;    /* Firefox */
+  -ms-user-select: none;     /* IE10+/Edge */
+  user-select: none;         /* Standard */
+}
+
+/* Re-enable text selection ONLY for inputs so you can edit them */
+.settings-section-content input,
+.settings-section-content textarea {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+}
+
+
+/* 2. Main Container */
 .settings-section-content {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  padding-bottom: 40px;
+  padding-bottom: 80px;
 }
 
-/* --- 1. PROFILE PHOTO (Unchanged - Already Good) --- */
-.profile-photo-row {
+
+/* --- 3. PROFILE PHOTO SECTION --- */
+.settings-section-content .profile-photo-row {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  padding: 10px 0 20px 0;
+  padding: 10px 0 24px 0;
 }
 
-.settings-avatar {
-  width: 100px; height: 100px;
+.settings-section-content .settings-avatar {
+  width: 110px; height: 110px;
   border-radius: 50%;
   object-fit: cover;
   border: 4px solid var(--bg-card);
-  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.15);
 }
 
-.sync-btn {
+/* SYNC BUTTON (Glass Style + No Highlight) */
+.settings-section-content .sync-btn {
   display: flex; align-items: center; gap: 8px;
-  background: var(--bg-button-secondary);
-  color: var(--accent-primary);
-  border: none;
-  padding: 10px 20px; /* Larger tap area */
-  border-radius: 50px; /* PILL SHAPE */
+  
+  /* GLASS STYLING */
+  background: var(--bg-card);       
+  border: var(--glass-border);       
+  box-shadow: var(--shadow-dock);    
+  backdrop-filter: blur(10px);       
+  
+  color: var(--accent-primary);      
+  
+  padding: 12px 24px;
+  border-radius: 50px; 
   font-size: 13px; font-weight: 600;
   cursor: pointer;
   transition: transform 0.2s;
 }
-.sync-btn:active { transform: scale(0.96); }
 
-/* --- 2. READ MODE ROWS (Clean & Aligned) --- */
-.settings-row {
-  display: flex;
-  flex-wrap: wrap; /* Allows Edit Mode to break to next line */
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 0; /* Vertical spacing */
-  border-bottom: 1px solid rgba(120, 120, 128, 0.1);
+.settings-section-content .sync-btn:active { 
+  transform: scale(0.96); 
+  background: var(--bg-button-secondary); 
 }
-.settings-row:last-child { border-bottom: none; }
 
-/* LABEL */
-.settings-row label {
-  display: flex; align-items: center; gap: 10px;
+
+/* --- 4. ROW & BOX LAYOUT --- */
+.settings-section-content .settings-row {
+  display: flex;
+  flex-direction: column !important; 
+  align-items: flex-start !important;
+  gap: 10px; 
+  padding: 0 0 20px 0; 
+  border-bottom: none; 
+}
+
+.settings-section-content .settings-row label {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; 
   font-size: 13px; font-weight: 700;
   color: var(--text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  width: 140px;
-  flex-shrink: 0;
+  letter-spacing: 0.8px;
+  margin-left: 12px; 
 }
-.settings-row label svg { font-size: 18px; color: var(--accent-primary); }
+.settings-section-content .settings-row label svg { 
+  font-size: 16px; color: var(--accent-primary); 
+}
 
-/* DISPLAY VALUE */
-.input-group {
-  flex: 1;
-  display: flex; align-items: center; justify-content: flex-end;
-  gap: 12px;
-  text-align: right;
+/* THE "BOX" (Read Mode) */
+.settings-section-content .input-group {
+  width: 100%;
+  box-sizing: border-box;
+  
+  background: var(--bg-card); 
+  border: var(--glass-border);           
+  box-shadow: var(--shadow-dock);
+  border-radius: 50px;                  
+  
+  padding: 12px 24px;           
+  display: flex; 
+  align-items: center; 
+  justify-content: space-between;         
+  
+  min-height: 56px;                        
+  transition: all 0.2s ease;
+  margin: 0;
+  
+  /* DOUBLE SAFETY: Ensure this box specifically is unselectable */
+  outline: none !important;
 }
-.display-text {
-  font-size: 15px; font-weight: 500;
+
+.settings-section-content .display-text {
+  font-size: 16px; font-weight: 600;
   color: var(--text-primary);
-  max-width: 180px;
+  text-align: left; 
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 80%;
 }
 
-/* EDIT ICON */
-.edit-icon-btn {
-  background: var(--bg-button-secondary); /* Subtle bubble */
+/* Edit Pencil Icon */
+.settings-section-content .edit-icon-btn {
+  background: var(--bg-button-secondary);
   color: var(--accent-primary);
-  width: 32px; height: 32px;
+  width: 36px; height: 36px;
   border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   border: none; cursor: pointer;
-  transition: transform 0.2s;
 }
-.edit-icon-btn:active { transform: scale(0.9); }
+.settings-section-content .edit-icon-btn:active { transform: scale(0.9); }
 
-/* --- 3. EDIT MODE (THE PILL THEME OVERHAUL) --- */
-.edit-mode-group {
+
+/* --- 5. EDIT MODE INPUTS --- */
+.settings-section-content .edit-mode-group {
   width: 100%;
-  margin-top: 16px; /* Spacing from label */
   display: flex; flex-direction: column; gap: 12px;
-  animation: pillPopIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  animation: slideDown 0.2s ease-out;
 }
 
-/* PILL INPUT STYLING (Matches Login Page) */
-.settings-input, 
-.edit-mode-group select, 
-.edit-mode-group input[type="date"],
-.edit-mode-group input[type="url"],
-.edit-mode-group input[type="text"] {
-  width: 100%;
-  height: 50px; /* Taller for Pill Shape */
+/* ALL INPUTS */
+.settings-section-content .settings-input, 
+.settings-section-content .edit-mode-group select, 
+.settings-section-content .edit-mode-group input[type="date"],
+.settings-section-content .edit-mode-group input[type="url"],
+.settings-section-content .edit-mode-group input[type="text"],
+.settings-section-content .phone-input-field {
+  width: 100% !important;
+  height: 56px !important; 
   
-  background: var(--bg-button-secondary);
+  background: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+  
+  border: var(--glass-border) !important;
+  box-shadow: var(--shadow-dock) !important;
+  border-radius: 50px !important; 
+  
+  padding: 0 24px !important;
+  font-family: inherit; font-size: 16px; font-weight: 500;
+  box-sizing: border-box;
+  
+  /* Remove default blue outline */
+  outline: none !important;
+}
+
+/* Custom Focus Glow (Only on the input itself) */
+.settings-section-content .settings-input:focus, 
+.settings-section-content .edit-mode-group input:focus, 
+.settings-section-content select:focus {
+  border-color: var(--accent-primary) !important;
+  box-shadow: 0 4px 20px rgba(0, 122, 255, 0.15) !important;
+  outline: none !important;
+}
+
+
+/* --- 6. PHONE INPUT FIXES --- */
+.settings-section-content .phone-input-container { width: 100% !important; }
+.settings-section-content .phone-input-field { padding-left: 60px !important; }
+
+.settings-section-content .react-tel-input .flag-dropdown {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 50px 0 0 50px !important;
+  padding-left: 16px !important;
+}
+.settings-section-content .react-tel-input .selected-flag { background: transparent !important; }
+
+
+/* --- 7. ACTION BUTTONS --- */
+.settings-section-content .action-btns { display: flex; gap: 10px; margin-top: 4px; }
+
+.settings-section-content .save-btn, 
+.settings-section-content .cancel-btn {
+  flex: 1; height: 50px; border-radius: 25px; 
+  border: none; font-size: 15px; font-weight: 700; cursor: pointer;
+  outline: none !important;
+}
+
+.settings-section-content .save-btn { 
+  background: var(--accent-primary); color: white; 
+}
+
+.settings-section-content .cancel-btn { 
+  background: var(--bg-button-secondary); 
+  color: var(--text-primary); 
+  border: var(--input-border); 
+}
+
+.settings-section-content .save-btn:active, 
+.settings-section-content .cancel-btn:active { transform: scale(0.96); }
+
+
+/* --- 8. FIX: NAME SPLIT STACKING --- */
+/* Forces inputs to stack and ignore inline flex styles */
+.settings-section-content .edit-mode-group > div[style*="display"] {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  width: 100% !important;
+}
+.settings-section-content .edit-mode-group > div[style*="display"] > input {
+  flex: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  height: 56px !important;
+}
+
+/* Custom Select Arrow */
+.settings-section-content .edit-mode-group select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%239CA3AF'%3E%3Cpath stroke-width='2.5' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 20px center;
+  background-size: 14px;
+}
+
+
+
+
+
+
+
+
+
+/* ==========================================================================
+   SECURITY SETTINGS: IOS PILL THEME
+   ========================================================================== */
+
+/* --- 1. SECTIONS & HEADERS --- */
+.settings-section-content .security-module,
+.settings-section-content .danger-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(120, 120, 128, 0.1);
+  margin-bottom: 20px;
+}
+
+.settings-section-content .security-module h3,
+.settings-section-content .danger-zone h3 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  margin: 0 0 8px 0;
   color: var(--text-primary);
+}
+
+/* --- 2. PASSWORD INPUTS (Pill Style) --- */
+.settings-section-content .password-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.settings-section-content .input-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Label styling (Matches Personal Info) */
+.settings-section-content .input-field label {
+  font-size: 13px; 
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-left: 12px;
+}
+
+/* Input Wrapper for Eye Icon */
+.settings-section-content .input-with-icon {
+  position: relative;
+  width: 100%;
+}
+
+/* THE PILL INPUT */
+.settings-section-content .input-with-icon input {
+  width: 100%;
+  height: 56px;
   
-  border: 1px solid transparent; /* Prepare for focus border */
-  border-radius: 50px; /* FULL PILL RADIUS */
+  /* Glass/Card Background */
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: var(--glass-border);
+  box-shadow: var(--shadow-dock);
   
-  padding: 0 24px; /* Deep side padding */
-  font-family: inherit; font-size: 15px; font-weight: 500;
+  border-radius: 50px; /* Full Pill */
   
-  outline: none; appearance: none;
+  /* Padding Right handles space for Eye Icon */
+  padding: 0 50px 0 24px; 
+  
+  font-family: inherit;
+  font-size: 16px; 
+  font-weight: 500;
+  
+  /* No Highlights */
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
   box-sizing: border-box;
   transition: all 0.2s ease;
 }
 
-/* Focus State */
-.settings-input:focus,
-.edit-mode-group select:focus,
-.edit-mode-group input:focus {
-  background: var(--bg-card);
+/* Focus Glow */
+.settings-section-content .input-with-icon input:focus {
   border-color: var(--accent-primary);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.05); /* Gentle lift */
+  box-shadow: 0 4px 20px rgba(0, 122, 255, 0.15);
 }
 
-/* Placeholder Fix */
-::placeholder { color: var(--text-secondary); opacity: 0.6; }
-
-/* --- 4. PHONE INPUT PILL OVERRIDES --- */
-.phone-input-container { width: 100% !important; }
-
-.phone-input-field {
-  width: 100% !important;
-  height: 50px !important; /* Match Pill Height */
+/* Eye Toggle Button */
+.settings-section-content .eye-toggle {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
   
-  background: var(--bg-button-secondary) !important;
-  border: 1px solid transparent !important;
-  border-radius: 50px !important; /* FORCE PILL */
-  
-  color: var(--text-primary) !important;
-  font-family: inherit !important; font-size: 15px !important;
-  padding-left: 58px !important; /* Space for flag */
-}
-
-.react-tel-input .flag-dropdown {
-  background: transparent !important;
-  border: none !important;
-  border-radius: 50px 0 0 50px !important; /* Rounded Left Side */
-  padding-left: 12px !important;
-}
-
-.react-tel-input .selected-flag { 
-  background: transparent !important; 
-  width: 46px !important;
-}
-
-/* --- 5. ACTION BUTTONS (Pill Shaped) --- */
-.action-btns { display: flex; gap: 10px; margin-top: 6px; }
-
-.save-btn, .cancel-btn {
-  flex: 1;
-  height: 44px;
-  border-radius: 50px; /* FULL PILL */
+  background: transparent;
   border: none;
-  font-size: 14px; font-weight: 700;
+  color: var(--text-secondary);
+  font-size: 20px;
+  
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
-  transition: transform 0.1s;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.save-btn {
+/* --- 3. PASSWORD ACTIONS --- */
+.settings-section-content .password-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+/* Primary Pill Button */
+.settings-section-content .btn-primary {
+  flex: 1;
+  height: 48px;
   background: var(--accent-primary);
-  color: #FFF;
-  box-shadow: 0 4px 10px rgba(0, 122, 255, 0.2);
+  color: white;
+  border: none;
+  border-radius: 50px;
+  
+  font-size: 15px; 
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.1s;
+  box-shadow: 0 4px 12px rgba(0, 122, 255, 0.25);
+  -webkit-tap-highlight-color: transparent;
+}
+.settings-section-content .btn-primary:active { transform: scale(0.96); }
+.settings-section-content .btn-primary:disabled { opacity: 0.6; }
+
+/* Forgot Password Link */
+.settings-section-content .text-link-btn {
+  background: transparent;
+  border: none;
+  color: var(--accent-primary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.cancel-btn {
+/* Info Box */
+.settings-section-content .info-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
   background: var(--bg-button-secondary);
+  padding: 12px 16px;
+  border-radius: 16px;
+  margin-top: 4px;
+}
+.settings-section-content .info-box svg {
+  color: var(--text-secondary);
+  font-size: 18px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.settings-section-content .info-box p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* --- 4. SOCIAL LOGIN ROW (Box Style) --- */
+.settings-section-content .social-auth-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  
+  /* Box Look */
+  background: var(--bg-card);
+  border: var(--glass-border);
+  box-shadow: var(--shadow-dock);
+  border-radius: 24px; /* Nicely rounded box */
+  padding: 16px 20px;
+}
+
+.settings-section-content .status-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--text-primary);
+}
+
+.settings-section-content .status-label svg { font-size: 20px; }
+.settings-section-content .status-label .icon-active { color: #EA4335; } /* Google Red */
+.settings-section-content .status-label .icon-inactive { color: var(--text-secondary); }
+
+/* Outline Buttons */
+.settings-section-content .btn-outline-primary,
+.settings-section-content .btn-outline-danger {
+  padding: 8px 16px;
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 600;
+  background: transparent;
+  cursor: pointer;
+  border: 1px solid;
+}
+
+.settings-section-content .btn-outline-primary {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+.settings-section-content .btn-outline-danger {
+  border-color: #FF3B30;
+  color: #FF3B30;
+}
+
+/* --- 5. DANGER ZONE --- */
+.settings-section-content .danger-zone {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.settings-section-content .danger-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255, 59, 48, 0.05); /* Very subtle red bg */
+  border-radius: 24px;
+  padding: 16px 20px;
+}
+
+.settings-section-content .danger-action-row span {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Red Pill Button */
+.settings-section-content .btn-danger {
+  background: #FF3B30;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(255, 59, 48, 0.25);
+}
+
+/* --- 6. DELETE CONFIRMATION BOX --- */
+.settings-section-content .delete-confirm-box {
+  background: var(--bg-card);
+  border: 1px solid rgba(255, 59, 48, 0.3);
+  padding: 20px;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: slideDown 0.2s ease-out;
+}
+
+.settings-section-content .warning-text {
+  color: #FF3B30;
+  font-weight: 600;
+  font-size: 14px;
+  margin: 0;
+}
+
+.settings-section-content .btn-final-delete {
+  flex: 1;
+  height: 48px;
+  background: #FF3B30;
+  color: white;
+  border: none;
+  border-radius: 50px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.settings-section-content .btn-cancel {
+  flex: 1;
+  height: 48px;
+  background: var(--bg-button-secondary);
+  color: var(--text-primary);
+  border: var(--input-border);
+  border-radius: 50px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+
+
+
+
+
+/* ==========================================================================
+   USER DIRECTORY: IOS PILL THEME
+   ========================================================================== */
+
+/* --- 1. SEARCH BAR (Pill Style) --- */
+.settings-section-content .directory-search {
+  position: relative;
+  width: 100%;
+  margin-bottom: 24px;
+}
+
+.settings-section-content .directory-search input {
+  width: 100%;
+  height: 50px;
+  
+  /* Pill Look */
+  background: var(--bg-button-secondary); /* Grey in both modes */
+  color: var(--text-primary);
+  border: var(--input-border); /* Subtle border for Light Mode */
+  border-radius: 50px;
+  
+  padding: 0 20px 0 48px; /* Left padding for Search Icon */
+  
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  
+  /* Remove Browser Highlights */
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+/* Search Focus State */
+.settings-section-content .directory-search input:focus {
+  background: var(--bg-card); /* White/DarkGrey on focus */
+  border-color: var(--accent-primary);
+  box-shadow: 0 4px 16px rgba(0, 122, 255, 0.15);
+}
+
+/* Search Icon */
+.settings-section-content .directory-search svg {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 20px;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+
+/* --- 2. USER GRID (List of Cards) --- */
+.settings-section-content .public-user-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* THE USER CARD (Glass Pill Box) */
+.settings-section-content .public-user-pill {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  
+  /* Glass Card Style */
+  background: var(--bg-card);
+  border: var(--glass-border);
+  box-shadow: var(--shadow-dock);
+  
+  /* Rounded Rect (Not full pill, but soft) */
+  border-radius: 24px;
+  padding: 12px 16px;
+  
+  transition: transform 0.2s ease;
+  /* Prevent blue select on tap */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Optional: Slight press effect */
+.settings-section-content .public-user-pill:active {
+  transform: scale(0.98);
+  background: var(--bg-button-secondary);
+}
+
+
+/* --- 3. AVATAR STYLING --- */
+.settings-section-content .user-avatar-small {
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+  
+  background: var(--bg-button-secondary);
+  border-radius: 50%;
+  
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid rgba(120, 120, 128, 0.1);
+}
+
+.settings-section-content .user-avatar-small img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.settings-section-content .user-avatar-small svg {
+  font-size: 24px;
+  color: var(--text-secondary);
+  opacity: 0.5;
+}
+
+
+/* --- 4. TEXT INFO --- */
+.settings-section-content .user-info-simple {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden; /* For text ellipsis */
+}
+
+/* Name */
+.settings-section-content .user-name-label {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Register Number */
+.settings-section-content .user-reg-label {
+  font-size: 13px;
+  color: var(--accent-primary); /* Blue text for Reg No */
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+/* Batch/Details */
+.settings-section-content .user-batch-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+
+/* --- 5. EMPTY STATE & LOADER --- */
+.settings-section-content .empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 500;
+  background: var(--bg-button-secondary);
+  border-radius: 24px;
+  margin-top: 10px;
+}
+
+.settings-loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+
+/* ==========================================================================
+   COLLEGE SITES: IOS APP LIBRARY GRID
+   ========================================================================== */
+
+/* --- 1. MAIN LAYOUT --- */
+.sites-view {
+  width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+  padding-top: 60px; /* Space for top spacing */
+  padding-bottom: 120px; /* Space for Bottom Dock */
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sites-container {
+  padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* --- 2. HEADER (iOS Large Title) --- */
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 10px;
+}
+
+.page-title {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--text-primary);
+  margin: 0;
+  
+  /* Gradient Text Effect */
+  background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 150%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.page-subtitle {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* --- 3. SITES GRID (2 Columns) --- */
+.sites-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); /* 2 Columns like iOS Widgets */
+  gap: 16px;
+  width: 100%;
+}
+
+/* --- 4. SITE CARD (Glass Box) --- */
+.site-link-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  
+  /* Sizing */
+  height: 160px; /* Fixed height for uniformity */
+  padding: 20px;
+  
+  /* Glass Theme */
+  background: var(--bg-card);
+  border: var(--glass-border);
+  box-shadow: var(--shadow-dock);
+  backdrop-filter: blur(20px);
+  
+  /* Shape */
+  border-radius: 28px; /* Slightly squarer than pills, standard Apple Card radius */
+  
+  text-decoration: none;
+  overflow: hidden;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  
+  /* Kill Highlights */
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+
+/* Press Animation */
+.site-link-card:active {
+  transform: scale(0.94);
+  background: var(--bg-button-secondary);
+}
+
+/* --- 5. CARD CONTENT --- */
+
+/* Icon Container */
+.site-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--bg-button-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.site-icon i {
+  font-size: 24px;
+  color: var(--accent-primary);
+}
+
+/* Text Content */
+.site-name {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 4px 0;
+  line-height: 1.2;
+  
+  /* Limit to 2 lines */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.site-description {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.3;
+  opacity: 0.8;
+  
+  /* Limit to 2 lines */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* --- 6. ARROW INDICATOR (Top Right) --- */
+.arrow-indicator {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 28px;
+  height: 28px;
+  
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  background: var(--bg-button-secondary);
+  border-radius: 50%;
+  opacity: 0.5;
+}
+
+.arrow-indicator i {
+  font-size: 16px;
   color: var(--text-secondary);
 }
 
-.save-btn:active, .cancel-btn:active { transform: scale(0.96); }
-
-/* --- 6. HIERARCHY SELECT STACK --- */
-.hierarchy-stack { gap: 10px; }
-.hierarchy-stack select {
-  /* Add custom arrow */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%239CA3AF'%3E%3Cpath stroke-width='2.5' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 20px center; /* Moved inward due to pill shape */
-  background-size: 14px;
+/* --- 7. RESPONSIVE TWEAKS --- */
+@media (max-width: 360px) {
+  /* On very small phones, switch to 1 column */
+  .sites-grid {
+    grid-template-columns: 1fr;
+  }
+  .site-link-card {
+    height: auto; /* Allow auto height in stack mode */
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    border-radius: 24px;
+  }
+  
+  .site-icon {
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
+  
+  .site-name {
+    margin-bottom: 2px;
+  }
+  
+  .arrow-indicator {
+    position: static;
+    background: transparent;
+  }
 }
 
-/* Animation */
-@keyframes pillPopIn {
-  0% { opacity: 0; transform: scale(0.95); }
-  100% { opacity: 1; transform: scale(1); }
+
+/* ==========================================================================
+   CONTACT PAGE: IOS GLASS CARDS & PILL FORM
+   ========================================================================== */
+
+/* --- 1. VIEW LAYOUT --- */
+.contact-view {
+  width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+  padding-top: 60px; /* Space for top spacing */
+  padding-bottom: 120px; /* Space for Bottom Dock */
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
+
+.contact-container {
+  padding: 0 24px;
+}
+
+.contact-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* --- 2. HEADER (Matches College Sites) --- */
+.contact-view .page-header {
+  padding: 0 24px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Uses same gradient title style as previous pages */
+.contact-view .page-title {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--text-primary);
+  margin: 0;
+  background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 150%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.contact-view .page-subtitle {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.4;
+}
+
+
+/* --- 3. GLASS CARD SECTIONS --- */
+.details-section,
+.cta-section {
+  /* The Glass Card Container */
+  background: var(--bg-card);
+  border: var(--glass-border);
+  box-shadow: var(--shadow-dock);
+  backdrop-filter: blur(20px);
+  
+  border-radius: 28px; /* Smooth large corners */
+  padding: 24px;
+  
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.section-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+
+/* --- 4. PROFILE SECTION (Top Card) --- */
+.profile-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+}
+
+.greeting {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent-primary);
+  margin: 0;
+}
+
+.name-primary {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 4px 0;
+}
+
+.name-alias {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+
+/* Portfolio Link Pill */
+.link-portfolio {
+  background: var(--bg-button-secondary);
+  color: var(--text-primary);
+  border: var(--input-border);
+  
+  padding: 10px 20px;
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.2s;
+}
+.link-portfolio:active { transform: scale(0.96); }
+
+/* Divider */
+.divider-line {
+  border: 0;
+  height: 1px;
+  background: rgba(120, 120, 128, 0.15);
+  margin: 0;
+}
+
+
+/* --- 5. CONTACT LIST (Icons) --- */
+.details-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detail-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  
+  /* Inner Box Style */
+  background: var(--bg-button-secondary);
+  border-radius: 16px; /* Slightly squarer than pills for list items */
+  padding: 14px 16px;
+  
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.detail-item:active { background: rgba(120, 120, 128, 0.2); }
+
+.item-icon {
+  font-size: 18px;
+  color: var(--accent-primary);
+  flex-shrink: 0;
+}
+
+.detail-text {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  word-break: break-all; /* Handles long emails */
+}
+
+/* Location Specifics */
+.location-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.location-main { font-size: 14px; font-weight: 500; color: var(--text-primary); }
+.location-sub { font-size: 12px; color: var(--text-secondary); }
+
+
+/* --- 6. FORM SECTION (Bottom Card) --- */
+.cta-text {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin: -10px 0 10px 0;
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-group { width: 100%; }
+
+/* --- PILL INPUTS --- */
+.form-input {
+  width: 100%;
+  height: 56px; /* Standard Pill Height */
+  
+  /* Input Background (Contrast against Glass Card) */
+  background: var(--bg-button-secondary);
+  color: var(--text-primary);
+  border: var(--input-border);
+  
+  border-radius: 50px; /* Full Pill */
+  padding: 0 24px;
+  
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  
+  /* Kill Highlights */
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+/* Textarea specific */
+.form-textarea {
+  height: 140px;
+  border-radius: 24px; /* Rounded Rect for text area */
+  padding: 20px 24px;
+  resize: none;
+}
+
+/* Focus State */
+.form-input:focus {
+  background: var(--bg-card);
+  border-color: var(--accent-primary);
+  box-shadow: 0 4px 16px rgba(0, 122, 255, 0.15);
+}
+
+/* --- SUBMIT BUTTON --- */
+.btn-submit {
+  width: 100%;
+  height: 56px;
+  
+  background: var(--accent-primary);
+  color: white;
+  border: none;
+  border-radius: 50px;
+  
+  font-size: 16px;
+  font-weight: 700;
+  
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
+  transition: transform 0.1s;
+  
+  /* Kill Highlight */
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+
+.btn-submit:active { transform: scale(0.96); }
+.btn-submit:disabled { opacity: 0.7; cursor: not-allowed; }
+
 
 
 /* CSS BLOKER KLOSING */
