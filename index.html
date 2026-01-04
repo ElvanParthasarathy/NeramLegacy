@@ -14,7 +14,33 @@
     <link rel="manifest" href="/manifest.json" />
     
     <title>Neram</title>
-  </head>
+
+    <script>
+      (function() {
+        try {
+          // 1. Get the user's saved preference
+          const savedTheme = localStorage.getItem('theme') || 'auto';
+          // 2. Check the device's system preference
+          const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+          // 3. Determine if we should force Dark Mode
+          const shouldBeDark = savedTheme === 'dark' || (savedTheme === 'auto' && systemDark);
+
+          // 4. Apply the class to the <html/> tag INSTANTLY
+          const root = document.documentElement;
+          if (shouldBeDark) {
+            root.classList.add('dark');
+            root.classList.remove('light');
+          } else {
+            root.classList.add('light');
+            root.classList.remove('dark');
+          }
+        } catch (e) {
+          // Fail silently if localStorage is blocked
+        }
+      })();
+    </script>
+    </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>

@@ -1,36 +1,25 @@
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import { auth, db } from "../firebase";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 import { ref, set, serverTimestamp } from "firebase/database";
 import { Link, useNavigate } from "react-router-dom";
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
 import Logo from "../assets/neramv.svg";
 
 const SignupPage = () => {
   const [formData, setFormData] = useState({
-    name: "", email: "", password: "", dob: null, phone: ""
+    name: "", 
+    email: "", 
+    password: "", 
+    phone: "",
+    dobDay: "",
+    dobMonth: "",
+    dobYear: ""
   });
+
   const [showPassword, setShowPassword] = useState(false);
   const [isSigningUp, setIsSigningUp] = useState(false);
   const navigate = useNavigate();
-  
-  // 1. Ref to trigger calendar from the icon
-  const datePickerRef = useRef(null);
 
-  // 2. Custom Input that looks exactly like the others
-  const GlassDateInput = React.forwardRef(({ value, onClick, placeholder }, ref) => (
-    <input
-      ref={ref}
-      className="glass-input"
-      value={value}
-      onClick={onClick}
-      placeholder={placeholder}
-      readOnly // Prevents typing, forces picking
-    />
-  ));
-
-  // --- HELPER: SPLIT NAME INTELLIGENTLY ---
   const splitName = (fullName) => {
     const cleanName = fullName.trim();
     const lastSpaceIndex = cleanName.lastIndexOf(" ");
@@ -50,37 +39,40 @@ const SignupPage = () => {
     setIsSigningUp(true);
     
     try {
-      // 1. Create Auth User
+      // 1. Construct DOB String (YYYY-MM-DD)
+      let birthDateString = "";
+      if (formData.dobDay && formData.dobMonth && formData.dobYear) {
+        const d = String(formData.dobDay).padStart(2, '0');
+        const m = String(formData.dobMonth).padStart(2, '0');
+        const y = formData.dobYear;
+        birthDateString = `${y}-${m}-${d}`;
+      }
+
+      // 2. Create Auth User
       const userCredential = await createUserWithEmailAndPassword(auth, formData.email, formData.password);
       const user = userCredential.user;
 
-      // 2. Update Auth Profile
+      // 3. Update Auth Profile
       await updateProfile(user, { displayName: formData.name });
 
-      // 3. Calculate Name Parts
+      // 4. Save to Database
       const { first, last } = splitName(formData.name);
 
-      // 4. Save to Database (Including new split fields and initialized placeholders)
       await set(ref(db, `users/${user.uid}`), {
         uid: user.uid,
         displayName: formData.name,
-        firstName: first, // Saved Cleanly
-        lastName: last,   // Saved Cleanly
+        firstName: first, 
+        lastName: last, 
         email: formData.email,
         mobile: formData.phone,
-        birthday: formData.dob ? formData.dob.toISOString().split('T')[0] : "", 
+        birthday: birthDateString,
         photoURL: "",
         role: "student",
         joinedAt: serverTimestamp(),
         lastLogin: new Date().toISOString(),
-        // Initialize empty fields so Settings page works immediately
         batch: "",
         department: "",
         section: "",
-        registerNo: "",
-        gender: "",
-        linkedin: "",
-        github: ""
       });
 
       alert("Registration Successful!");
@@ -99,6 +91,17 @@ const SignupPage = () => {
       </div>
     );
   }
+
+  // --- LOGIC FIX: Generate Years from 1900 to Current Year ---
+  const currentYear = new Date().getFullYear();
+  const startYear = 1900; 
+  // Creates an array: [2026, 2025, ..., 1901, 1900]
+  const years = Array.from(
+    { length: currentYear - startYear + 1 }, 
+    (_, i) => currentYear - i
+  );
+
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
   return (
     <div className="signup-body-wrapper">
@@ -123,44 +126,60 @@ const SignupPage = () => {
               value={formData.phone} onChange={(e) => setFormData({...formData, phone: e.target.value})} />
           </div>
           
-          {/* --- FIXED DOB SECTION WITH ICON --- */}
-          <div className="input-group date-picker-group">
-            <DatePicker 
-              ref={datePickerRef}
-              selected={formData.dob}
-              onChange={(date) => setFormData({...formData, dob: date})}
-              dateFormat="dd/MM/yyyy"
-              placeholderText="Date of Birth"
-              showYearDropdown
-              scrollableYearDropdown
-              yearDropdownItemNumber={100}
-              dropdownMode="select" 
-              required
-              customInput={<GlassDateInput />} 
-              popperPlacement="bottom-start"
-            />
+          {/* --- 3-PILL DOB SELECTOR (NOW WITH ALL YEARS) --- */}
+          <div className="dob-group-label">Date of Birth</div>
+          <div className="dob-pill-container">
             
-            {/* Calendar Icon Button (Triggers DatePicker) */}
-            <button 
-              type="button" 
-              className="calendar-icon-btn"
-              onClick={() => datePickerRef.current.setFocus()} 
-              title="Open Calendar"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                <line x1="16" y1="2" x2="16" y2="6"></line>
-                <line x1="8" y1="2" x2="8" y2="6"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-              </svg>
-            </button>
+            {/* 1. DAY */}
+            <div className="select-wrapper day">
+              <select 
+                className="glass-select-pill"
+                required
+                value={formData.dobDay}
+                onChange={(e) => setFormData({...formData, dobDay: e.target.value})}
+              >
+                <option value="" disabled>Day</option>
+                {[...Array(31)].map((_, i) => (
+                  <option key={i} value={i + 1}>{i + 1}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* 2. MONTH */}
+            <div className="select-wrapper month">
+              <select 
+                className="glass-select-pill" 
+                required
+                value={formData.dobMonth}
+                onChange={(e) => setFormData({...formData, dobMonth: e.target.value})}
+              >
+                <option value="" disabled>Month</option>
+                {months.map((m, i) => (
+                  <option key={i} value={i + 1}>{m}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* 3. YEAR (FIXED RANGE) */}
+            <div className="select-wrapper year">
+              <select 
+                className="glass-select-pill" 
+                required
+                value={formData.dobYear}
+                onChange={(e) => setFormData({...formData, dobYear: e.target.value})}
+              >
+                <option value="" disabled>Year</option>
+                {years.map((year) => (
+                  <option key={year} value={year}>{year}</option>
+                ))}
+              </select>
+            </div>
           </div>
           
           <div className="input-group">
             <input type={showPassword ? "text" : "password"} className="glass-input" placeholder="Password" required 
               value={formData.password} onChange={(e) => setFormData({...formData, password: e.target.value})} />
             
-            {/* Show/Hide Text Button */}
             <button type="button" className="eye-icon-btn" onClick={() => setShowPassword(!showPassword)}>
               {showPassword ? "Hide" : "Show"}
             </button>

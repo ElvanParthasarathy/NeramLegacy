@@ -1,9 +1,10 @@
 import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { db, auth } from "./firebase";
 import { ref, onValue, get, set } from "firebase/database";
 import { onAuthStateChanged } from "firebase/auth";
 import "@fontsource-variable/inter";
+
 // Styles
 import "./App.css"; 
 import "./mobile.css"; 
@@ -44,46 +45,132 @@ function AppContent({ user, isAdminUser, isMobile, loading, showForcedSetup, glo
   const navigate = useNavigate();
   const location = useLocation();
 
-  // --- FIXED SMART NAVIGATION LOGIC ---
+  // --- MOBILE SCROLL ENGINE STATE ---
+  const scrollRef = useRef(null);
+  const isAnimating = useRef(false);
+  const animationFrameId = useRef(null);
+  
+  const tabs = ["/", "/schedule", "/calendar"];
+  const currentTabIndex = tabs.indexOf(location.pathname);
+  const isMainTab = currentTabIndex !== -1;
+
+  // 1. CLICK NAVIGATION (Custom Animation Engine)
+  const scrollToTab = (index) => {
+    // Desktop or non-swipe views: just navigate standardly
+    if (!isMobile || !scrollRef.current) {
+        navigate(tabs[index], { replace: true });
+        return;
+    }
+
+    // Prevent overlapping animations
+    if (animationFrameId.current) cancelAnimationFrame(animationFrameId.current);
+    
+    isAnimating.current = true;
+    
+    // Temporarily disable CSS snap for smooth JS control
+    scrollRef.current.style.scrollSnapType = 'none';
+
+    const start = scrollRef.current.scrollLeft;
+    const target = index * scrollRef.current.offsetWidth;
+    const distance = target - start;
+    const duration = 300; // iOS-like speed
+    let startTime = null;
+
+    const animate = (timestamp) => {
+      if (!startTime) startTime = timestamp;
+      const progress = Math.min((timestamp - startTime) / duration, 1);
+      
+      // Quartic Out Easing (Native feel)
+      const ease = 1 - Math.pow(1 - progress, 4);
+
+      if (scrollRef.current) {
+        scrollRef.current.scrollLeft = start + (distance * ease);
+      }
+
+      if (progress < 1) {
+        animationFrameId.current = requestAnimationFrame(animate);
+      } else {
+        // Re-enable snapping and cleanup
+        if (scrollRef.current) scrollRef.current.style.scrollSnapType = 'x mandatory';
+        isAnimating.current = false;
+        navigate(tabs[index], { replace: true });
+      }
+    };
+    animationFrameId.current = requestAnimationFrame(animate);
+  };
+
+  // 2. SWIPE TRACKER (Syncs URL when user swipes manually)
+  const handleScroll = () => {
+    if (!isMobile || isAnimating.current || !scrollRef.current) return;
+
+    const scrollLeft = scrollRef.current.scrollLeft;
+    const width = scrollRef.current.offsetWidth;
+    const newIndex = Math.round(scrollLeft / width);
+    
+    // Threshold to prevent URL flickering during mid-swipe
+    const targetPosition = newIndex * width;
+    const delta = Math.abs(scrollLeft - targetPosition);
+
+    if (delta < 5) { 
+      if (newIndex !== currentTabIndex && tabs[newIndex]) {
+         navigate(tabs[newIndex], { replace: true });
+      }
+    }
+  };
+
+  // 3. TOUCH INTERRUPT (Kills animation if user touches the screen)
+const handleTouchStart = (e) => {
+  // ❌ do nothing for vertical touches
+  if (e.touches.length === 1) return;
+
+  if (isMobile && isAnimating.current) {
+    cancelAnimationFrame(animationFrameId.current);
+    isAnimating.current = false;
+    if (scrollRef.current) scrollRef.current.style.scrollSnapType = 'x mandatory';
+  }
+};
+
+
+  // 4. SYNC POSITION (For back buttons or direct URL entry)
+  useEffect(() => {
+    if (isMobile && isMainTab && scrollRef.current && !isAnimating.current) {
+      const targetScroll = currentTabIndex * scrollRef.current.offsetWidth;
+      if (Math.abs(scrollRef.current.scrollLeft - targetScroll) > 10) {
+        scrollRef.current.scrollLeft = targetScroll;
+      }
+    }
+  }, [currentTabIndex, isMobile, isMainTab]);
+
+  // --- BACK BUTTON LOGIC ---
   useEffect(() => {
     if (!user) return;
-
     const handleBackButton = (event) => {
       const mainPaths = ["/schedule", "/calendar", "/college-sites", "/contact"];
       const isMainPath = mainPaths.includes(location.pathname);
-
-      if (location.pathname === "/") {
-        return; 
-      }
-
+      if (location.pathname === "/") return; 
       if (isMainPath) {
         event.preventDefault();
         navigate("/", { replace: true });
       }
     };
-
     window.addEventListener("popstate", handleBackButton);
-    
     if (location.pathname === "/") {
       window.history.pushState(null, document.title, window.location.href);
     }
-
     return () => window.removeEventListener("popstate", handleBackButton);
   }, [location.pathname, user, navigate]);
 
- if (loading) return (
-  <div className="ios-loader-container">
-    <div className="ios-loading-wrapper">
-      {/* Native-style macOS Spinner */}
-      <div className="mac-loader-spinner">
-        {[...Array(12)].map((_, i) => (
-          <div key={i} className="bar"></div>
-        ))}
+
+  if (loading) return (
+    <div className="ios-loader-container">
+      <div className="ios-loading-wrapper">
+        <div className="mac-loader-spinner">
+          {[...Array(12)].map((_, i) => <div key={i} className="bar"></div>)}
+        </div>
+        <p className="mac-loader-text">Verifying Access</p>
       </div>
-      <p className="mac-loader-text">Verifying Access</p>
     </div>
-  </div>
-);
+  );
 
   return (
     <>
@@ -95,9 +182,13 @@ function AppContent({ user, isAdminUser, isMobile, loading, showForcedSetup, glo
         </Routes>
       ) : (
         <div id="app-shell" className={isMobile ? "mobile-mode-active" : "desktop-mode-active"}>
-          <MobileNavbar isAdmin={isAdminUser} />
           
-          {/* UPDATED: Added userProfile prop so Navbar can see firstName */}
+          <MobileNavbar 
+            isAdmin={isAdminUser} 
+            activeTab={currentTabIndex} 
+            onTabClick={scrollToTab} 
+          />
+          
           <Navbar 
             user={user} 
             userProfile={dbUserProfile} 
@@ -106,19 +197,42 @@ function AppContent({ user, isAdminUser, isMobile, loading, showForcedSetup, glo
           />
 
           <main id="main-viewport">
-            <div className="main-content-area">
-              <Routes>
-                <Route path="/" element={<Home isAdmin={isAdminUser} globalData={globalData} userProfile={dbUserProfile} activeProfile={activeProfile} />} />
-                <Route path="/schedule" element={<Schedule globalData={globalData} userProfile={dbUserProfile} activeProfile={activeProfile} />} />
-                <Route path="/calendar" element={<Calendar isAdmin={isAdminUser} globalData={globalData} userProfile={dbUserProfile} activeProfile={activeProfile} />} />
-                <Route path="/college-sites" element={<CollegeSites />} />
-                <Route path="/contact" element={<Contact />} />
-                <Route path="/settings" element={<Settings />} />
-                <Route path="/admin" element={isAdminUser ? <AdminPanel /> : <Navigate to="/" replace />} />
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </div>
-            <Footer />
+            
+            {/* MOBILE VIEW: Uses Swipe Snap Container */}
+            {isMobile && isMainTab ? (
+              <div 
+                  className="snap-container no-scrollbar"
+                  ref={scrollRef}
+                  onScroll={handleScroll}
+                >
+
+                 <div className="snap-page">
+                    <Home isAdmin={isAdminUser} globalData={globalData} userProfile={dbUserProfile} activeProfile={activeProfile} />
+                 </div>
+                 <div className="snap-page">
+                    <Schedule globalData={globalData} userProfile={dbUserProfile} activeProfile={activeProfile} />
+                 </div>
+                 <div className="snap-page">
+                    <Calendar isAdmin={isAdminUser} globalData={globalData} userProfile={dbUserProfile} activeProfile={activeProfile} />
+                 </div>
+               </div>
+            ) : (
+              /* DESKTOP VIEW: Standard Routing */
+              <div className="main-content-area">
+                <Routes>
+                  <Route path="/" element={<Home isAdmin={isAdminUser} globalData={globalData} userProfile={dbUserProfile} activeProfile={activeProfile} />} />
+                  <Route path="/schedule" element={<Schedule globalData={globalData} userProfile={dbUserProfile} activeProfile={activeProfile} />} />
+                  <Route path="/calendar" element={<Calendar isAdmin={isAdminUser} globalData={globalData} userProfile={dbUserProfile} activeProfile={activeProfile} />} />
+                  <Route path="/college-sites" element={<CollegeSites />} />
+                  <Route path="/contact" element={<Contact />} />
+                  <Route path="/settings" element={<Settings />} />
+                  <Route path="/admin" element={isAdminUser ? <AdminPanel /> : <Navigate to="/" replace />} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+                <Footer />
+              </div>
+            )}
+            
           </main>
           {showForcedSetup && <SetupModal uid={user.uid} />}
         </div>
@@ -275,40 +389,29 @@ function App() {
   useEffect(() => {
     if (!activeProfile?.batch || !activeProfile?.section) return;
     const { batch, department, section } = activeProfile;
-    
-    // Set syncing to true when switching profiles
     setGlobalData(prev => ({ ...prev, isSyncing: true }));
-
     const unsubCal = onValue(ref(db, `calendars/${batch}/events`), (snap) => {
       const data = snap.val();
       setGlobalData(prev => ({ ...prev, allCalendar: Array.isArray(data) ? data : Object.values(data || {}) }));
     });
-
     const unsubSched = onValue(ref(db, `schedules/${batch}/${department}/${section}`), (snap) => {
       setGlobalData(prev => ({ 
         ...prev, 
         masterData: snap.exists() ? snap.val() : { courses: [], timetable: {}, exams: [], counseling: { counselors: [], coordinators: {} } },
-        isSyncing: false // Data arrived
+        isSyncing: false 
       }));
     });
-
     const unsubUpdates = onValue(ref(db, `updates/${batch}/${department}/${section}`), (snap) => {
       const data = snap.val() || {};
       setGlobalData(prev => ({ 
         ...prev, 
         sectionUpdates: { 
           live: data.live_daily || {}, 
-          // UPDATED: Fetches author along with text
-          general: { 
-            text: data.general_text || "", 
-            author: data.general_author || "" 
-          } 
+          general: { text: data.general_text || "", author: data.general_author || "" } 
         } 
       }));
     });
-
     runGlobalCalendarSync(batch);
-
     return () => { unsubCal(); unsubSched(); unsubUpdates(); };
   }, [activeProfile, runGlobalCalendarSync]);
 

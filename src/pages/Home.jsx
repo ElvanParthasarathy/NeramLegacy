@@ -233,7 +233,7 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
                 dayOrder && masterData.timetable?.[dayOrder] ? (
                   <div className="table-overflow">
                     <table className="schedule-table">
-                      <thead><tr><th>Hour</th><th>Course Details</th><th>Faculty</th></tr></thead>
+                      <thead><tr><th>#</th><th>Course Details</th><th>Faculty</th></tr></thead>
                       <tbody>
                         {masterData.timetable[dayOrder].map((code, index) => {
                           const { name, faculty } = getPeriodDetails(code);

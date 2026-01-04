@@ -179,7 +179,7 @@ const Schedule = ({ globalData, userProfile, activeProfile }) => {
                       <h2 className="section-title">Timetable for {activeProfile?.section} ({dayOrder})</h2>
                       <div className="table-overflow">
                         <table className="schedule-table">
-                          <thead><tr><th>Hour</th><th>Course Details</th><th>Faculty</th></tr></thead>
+                          <thead><tr><th>#</th><th>Course Details</th><th>Faculty</th></tr></thead>
                           <tbody>
                             {masterData.timetable[dayOrder].map((code, index) => {
                               const { name, faculty } = getPeriodDetails(code);

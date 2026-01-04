@@ -1,1122 +1,2981 @@
-/* ---- MOBILE APP: HOME PAGE VERTICAL OPTIMIZATION (Fake Glass) ---- */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
+/* ==========================================================================
+MOBILE SCREEN BLOCKER (Prevents Desktop Leaks)
+========================================================================== */
 @media (max-width: 768px) {
 
-  /* 1. CONTAINER STABILIZATION */
-  body .home-view {
-    width: 100vw !important;
-    max-width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    display: block !important;
-    overflow-x: hidden !important;
-    background: transparent !important;
-    box-sizing: border-box !important;
-  }
 
-  /* 2. VERTICAL STACK RESET */
-  body .home-container {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 16px !important; 
-    width: 100% !important;
-    padding: 10px 16px !important; 
-    margin: 0 !important;
-    grid-template-areas: none !important; 
-    grid-template-columns: 1fr !important;
-    box-sizing: border-box !important;
-  }
-
-  /* 3. FAKE GLASS CARDS (CPU Optimized) */
-  body .date-section,
-  body .calendar-section,
-  body .timetable-section,
-  body .updates-live-section,
-  body .updates-general-section {
-    width: 100% !important;
-    padding: 20px !important; 
-    margin: 0 !important;
-    box-sizing: border-box !important;
-    background: rgba(255, 255, 255, 0.98) !important;
-    border: 1px solid rgba(0, 0, 0, 0.06) !important;
-    border-radius: 24px !important; 
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-
-  /* ---- 4. MOBILE HEADER OPTIMIZATION (Centered & Below Pill) ---- */
-
-body .page-header {
-  display: flex !important;
-  flex-direction: column !important; /* Stack Title and Badge vertically */
-  align-items: center !important;    /* Center them horizontally */
-  justify-content: center !important;
-  /* padding-top: 70px ensures the header starts below the fixed Profile Pill */
-  padding: 70px 10px 15px !important; 
-  margin-bottom: 10px !important;
-  width: 100% !important;
-  border-bottom: none !important;    /* Removes the line for a cleaner centered look */
-}
-
-body .page-title {
-  font-size: 1.6rem !important;
-  font-weight: 800 !important;
-  color: #222 !important;
-  letter-spacing: -0.5px !important;
-  margin: 0 0 8px 0 !important;      /* Space between Title and Badge */
-  text-align: center !important;
-}
-
-body .admin-status-badge {
-  font-size: 0.65rem !important;
-  padding: 4px 14px !important;      /* Slightly wider for better balance */
-  border-radius: 20px !important;    /* Fully rounded pill style */
-  background: #fee2e2 !important;
-  color: #ef4444 !important;
-  font-weight: 700 !important;
-  text-transform: uppercase !important;
-  margin: 0 !important;
-  display: inline-block !important;  /* Ensures it behaves as a centered pill */
-}
-  /* 5. TIMETABLE NO-SCROLL OPTIMIZATION */
-  body .table-overflow-container {
-    width: 100% !important;
-    overflow-x: hidden !important; 
-    border-radius: 12px;
-    background: rgba(0, 0, 0, 0.02) !important;
-    padding: 5px !important;
-  }
-
-  body .timetable-data {
-    width: 100% !important;
-    min-width: 0 !important; 
-    table-layout: fixed !important; 
-    border-collapse: collapse !important;
-    font-size: 0.75rem !important; 
-  }
-
-  /* Fixed Column Widths for Mobile */
-  body .timetable-data th:nth-child(1),
-  body .timetable-data td:nth-child(1) { width: 12% !important; } /* Hour column */
-  body .timetable-data th:nth-child(2),
-  body .timetable-data td:nth-child(2) { width: 58% !important; } /* Course column */
-  body .timetable-data th:nth-child(3),
-  body .timetable-data td:nth-child(3) { width: 30% !important; } /* Faculty column */
-
-  body .timetable-data td {
-    padding: 8px 4px !important;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.04) !important;
-    word-wrap: break-word !important; 
-    overflow: hidden !important;
-  }
-
-  /* UPDATED: Reduced size for Period Numbers */
-  body .hour-val {
-    font-size: 0.65rem !important; /* Smaller size */
-    font-weight: 600 !important; /* Less bulky than bold */
-    color: var(--mobile-accent);
-    text-align: center;
-  }
-
-  body .course-code-label { font-weight: 700; font-size: 0.78rem !important; line-height: 1.1; }
-  body .course-name-label { font-size: 0.65rem !important; color: #666; display: block; }
-  body .faculty-info { font-size: 0.68rem !important; font-style: italic; }
-
-  /* 6. CONTENT READABILITY */
-  body .calendar-text,
-  body .message-body {
-    font-size: 0.92rem !important;
-    line-height: 1.5 !important;
-    color: #333 !important;
-    word-break: break-word !important;
-  }
-
-  /* 7. FORM & INPUTS */
-  body .date-display {
-    height: 48px !important;
-    font-size: 0.92rem !important;
-    border-radius: 12px !important;
-    background: #f8f9fa !important;
-    border: 1px solid #eee !important;
-    padding: 0 12px !important;
-  }
-
-  body .round-calendar-btn {
-    width: 48px !important;
-    height: 48px !important;
-    border-radius: 12px !important;
-  }
-}
-
-/* ---- MOBILE APP: SCHEDULE PAGE OPTIMIZATION (Fake Glass & No-Scroll) ---- */
-
-@media (max-width: 768px) {
-
-  /* 1. CONTAINER STABILIZATION */
-  body .schedule-view {
-    width: 100vw !important;
-    max-width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    display: block !important;
-    overflow-x: hidden !important;
-    box-sizing: border-box !important;
-  }
-
-  body .schedule-container {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 16px !important; 
-    width: 100% !important;
-    padding: 10px 18px !important; /* Side gutters for alignment */
-    margin: 0 !important;
-    box-sizing: border-box !important;
-  }
-
-  /* 2. CONTROLS SECTION (Date & Status) */
-  body .controls-section {
-    flex-direction: column !important;
-    align-items: center !important;
-    text-align: center !important;
-    padding: 20px !important;
-    border-radius: 28px !important; 
-    gap: 12px !important;
+/* ==========================================================================
+     2. THEME VARIABLES (GLOBAL CONTROL CENTER)
+     ========================================================================== */
+  :root {
+    /* --- LAYOUT DIMENSIONS --- */
+    --dock-height: 56px; 
+    --dock-radius: 28px;
+    --item-radius: 24px;
     
-    background: rgba(255, 255, 255, 0.98) !important;
-    border: 1px solid rgba(0, 0, 0, 0.06) !important;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
+    --top-btn-size: 44px;
+    --safe-area-bottom: env(safe-area-inset-bottom, 20px);
+    --screen-edge-spacing: 24px;
 
-  body .status-banner {
-    font-size: 0.9rem !important;
-    justify-content: center !important;
-  }
-
-  /* 3. SCHEDULE CARDS (Today & Weekly Overview) */
-  body .today-schedule-section, 
-  body .day-card, 
-  body .info-card {
-    width: 100% !important;
-    padding: 20px !important;
-    margin: 0 !important;
-    box-sizing: border-box !important;
+    /* --- LIGHT MODE COLORS (DEFAULT) --- */
+    --bg-body: #F5F5F7;
     
-    background: rgba(255, 255, 255, 0.98) !important;
-    border: 1px solid rgba(0, 0, 0, 0.06) !important;
-    border-radius: 28px !important;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03) !important;
-    backdrop-filter: none !important;
+    /* GLASS MATERIAL */
+    --bg-card: rgba(255, 255, 255, 0.9); /* Slightly more opaque for cleanliness */
+    --glass-blur: blur(24px) saturate(150%);
+    --glass-border: 1px solid rgba(0, 0, 0, 0.08); /* Softer border */
+    
+    /* SHADOWS */
+    --shadow-dock: 0 8px 32px rgba(0, 0, 0, 0.08);
+    
+    /* SELECTION */
+    --bg-nav-selection: rgba(0, 0, 0, 0.05); 
+    
+    /* TEXT & ACCENTS */
+    --text-primary: #1D1D1F;
+    --text-secondary: #6B7280;
+    
+    --accent-primary: #007AFF; 
+    --accent-danger: #FF3B30;
+    
+    /* ICONS */
+    --icon-fill: #1D1D1F;
+    
+    /* FORM */
+    --input-border: 1px solid rgba(0,0,0,0.1); /* Subtle border for white inputs */
+    --input-focus: #1D1D1F;
+
+    /* --- UTILITIES --- */
+    --bg-button-secondary: #F5F5F7; /* FIXED: Much lighter, cleaner grey */
+    --bg-modal-solid: #FFFFFF;
   }
 
-  /* 4. TABLE OPTIMIZATION (MATCHING HOME PAGE) */
-  body .table-overflow {
-    overflow-x: hidden !important; /* Disabled horizontal scroll */
-    width: 100% !important;
-    padding: 5px !important;
+/* --- DARK MODE DEFINITIONS --- */
+
+  /* 1. Force Dark Mode (Manual Toggle) */
+  html.dark :root {
+    --bg-body: #121212;
+    --bg-card: rgba(28, 28, 30, 0.8);
+    --glass-border: 1px solid rgba(255, 255, 255, 0.1);
+    --bg-nav-selection: rgba(44, 44, 46, 0.9); 
+    --text-primary: #FFFFFF;
+    --text-secondary: #9CA3AF;
+    
+    /* FIXED: Changed from pale #60A5FA to Vibrant #0A84FF */
+    --accent-primary: #0A84FF; 
+    
+    --accent-danger: #FF453A;
+    --icon-fill: #FFFFFF;
+    --input-focus: #fff;
+
+    /* Dark Mode Overrides */
+    --input-border: 2px solid #333;
+    --bg-button-secondary: rgba(255, 255, 255, 0.12);
+    --bg-modal-solid: rgba(30, 30, 30, 0.95);
   }
 
-  body .schedule-table, 
-  body .schedule-table.mini {
-    width: 100% !important;
-    min-width: 0 !important; 
-    table-layout: fixed !important; /* Force fit to screen width */
-    border-collapse: collapse !important;
-    font-size: 0.75rem !important;
-    border-spacing: 0 !important;
+  /* 2. System Dark Mode (Auto - respecting overrides) */
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) {
+      --bg-body: #121212;
+      --bg-card: rgba(28, 28, 30, 0.8);
+      --glass-border: 1px solid rgba(255, 255, 255, 0.1);
+      --bg-nav-selection: rgba(44, 44, 46, 0.9); 
+      --text-primary: #FFFFFF;
+      --text-secondary: #9CA3AF;
+      
+      /* FIXED: Changed from pale #60A5FA to Vibrant #0A84FF */
+      --accent-primary: #0A84FF; 
+      
+      --accent-danger: #FF453A;
+      --icon-fill: #FFFFFF;
+      --input-focus: #fff;
+      
+      --input-border: 2px solid #333;
+      --bg-button-secondary: rgba(255, 255, 255, 0.12);
+      --bg-modal-solid: rgba(30, 30, 30, 0.95);
+    }
   }
 
-  /* COLUMN WIDTHS: Matching Home Dashboard (12%, 58%, 30%) */
-  body .schedule-table th:nth-child(1), 
-  body .schedule-table td:nth-child(1) { width: 12% !important; } /* Hour */
-  body .schedule-table th:nth-child(2), 
-  body .schedule-table td:nth-child(2) { width: 58% !important; } /* Course */
-  body .schedule-table th:nth-child(3), 
-  body .schedule-table td:nth-child(3) { width: 30% !important; } /* Faculty */
+/* ==========================================================================
+     3. BASE SETUP & TYPOGRAPHY
+     ========================================================================== */
   
-  /* REDUCED PERIOD NUMBERS (Matching Home) */
-  body .cell-hour {
-    font-size: 0.65rem !important; 
-    font-weight: 600 !important;
-    padding: 8px 4px !important;
-    text-align: center;
-    background: #f8fafc !important;
-    border-radius: 8px !important;
-  }
-
-  body .cell-course {
-    padding: 8px 10px !important;
-    word-wrap: break-word !important;
-  }
-
-  body .course-code {
-    font-size: 0.78rem !important;
-    font-weight: 700 !important;
-    color: var(--mobile-accent) !important;
-    margin-bottom: 2px !important;
-  }
-
-  body .course-name {
-    font-size: 0.65rem !important;
-    line-height: 1.1 !important;
-    color: #666 !important;
-  }
-
-  /* FACULTY DISPLAY (Matching Home) */
-  body .cell-faculty {
-    display: table-cell !important; /* Ensures column is visible */
-    font-size: 0.68rem !important;
-    font-style: italic !important;
-    color: #555 !important;
-    padding: 8px 4px !important;
-    word-break: break-word !important;
-    text-align: left !important;
-  }
-
-  /* 5. STAFF INFO SECTION (Grid to List) */
-  body .staff-info-section {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 16px !important;
-  }
-
-  body .info-label {
-    min-width: 80px !important;
-    font-size: 0.7rem !important;
-  }
-
-  body .info-list li {
-    padding: 12px 0 !important;
-    font-size: 0.85rem !important;
-  }
-}
-
-/* ---- MOBILE APP: CALENDAR PAGE FULL OPTIMIZATION (Fake Glass) ---- */
-
-@media (max-width: 768px) {
-
-  /* 1. PAGE & CONTAINER STABILIZATION */
-  body .calendar-view {
-    width: 100vw !important;
-    max-width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    display: block !important;
-    overflow-x: hidden !important;
-    box-sizing: border-box !important;
-  }
-
-  body .calendar-container {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 16px !important; 
-    width: 100% !important;
-    padding: 10px 18px !important; /* Standard side gutters */
-    margin: 0 !important;
-    box-sizing: border-box !important;
-  }
-
-  /* 2. EVENT CHECKER SECTION (Vertical Stack) */
-  body .event-checker-section {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 15px !important;
-    padding: 20px !important;
-    text-align: center !important;
-    
-    /* FAKE GLASS LOOK */
-    background: rgba(255, 255, 255, 0.98) !important;
-    border: 1px solid rgba(0, 0, 0, 0.06) !important;
-    border-radius: 28px !important;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-
-  body .checker-controls {
-    justify-content: center !important;
-    width: 100% !important;
-    gap: 10px !important;
-  }
-
-  body .date-input {
-    font-size: 1rem !important;
-    font-weight: 800 !important;
-    padding: 10px 15px !important;
-    width: 100% !important;
-    border-radius: 50px !important;
-    text-align: center !important;
-    background: #f8f9fa !important;
-  }
-
-  body .result-display {
-    width: 100% !important;
-    align-items: center !important;
-    text-align: center !important;
-    padding: 15px !important;
-    border-radius: 18px !important;
-    background: rgba(0, 86, 179, 0.03) !important;
-  }
-
-  /* 3. MONTHLY GRID VIEW SECTION */
-  body .grid-view-section {
-    width: 100% !important;
-    padding: 20px !important;
-    background: rgba(255, 255, 255, 0.98) !important;
-    border-radius: 28px !important;
-    border: 1px solid rgba(0, 0, 0, 0.06) !important;
-    box-sizing: border-box !important;
-  }
-
-  /* Navigation Bar Pill */
-  body .table-navigation {
-    display: flex !important;
-    flex-direction: row !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    padding: 8px 12px !important;
-    background: #f1f5f9 !important;
-    border-radius: 50px !important;
-    margin-bottom: 15px !important;
-  }
-
-  body .nav-btn {
-    padding: 6px 14px !important;
-    font-size: 0.75rem !important;
-    border-radius: 50px !important;
-  }
-
-  body .current-month-display {
-    font-size: 0.9rem !important;
-    font-weight: 800 !important;
-    margin: 0 !important;
-  }
-
-  /* 4. CALENDAR TABLE (NO-SCROLL) */
-  body .table-wrapper {
-    overflow-x: hidden !important; 
-    width: 100% !important;
-  }
-
-  body .calendar-table {
-    width: 100% !important;
-    min-width: 0 !important;
-    table-layout: fixed !important; /* Essential for no-scroll */
-    border-collapse: collapse !important;
-    font-size: 0.75rem !important;
-  }
-
-  /* Hide Day column to maximize space for Event text */
-  body .cell-day, body .calendar-table th:nth-child(2) {
-    display: none !important;
-  }
-
-  /* Column Ratios: Date (35%) | Event (65%) */
-  body .calendar-table th:nth-child(1), 
-  body .calendar-table td:nth-child(1) { width: 35% !important; }
-  body .calendar-table th:nth-child(3), 
-  body .calendar-table td:nth-child(3) { width: 65% !important; }
-
-  body .calendar-table td, body .calendar-table th {
-    padding: 12px 8px !important;
-    word-wrap: break-word !important;
-    text-align: left !important;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.04) !important;
-  }
-
-  body .cell-date {
-    font-weight: 700 !important;
-    color: #334155 !important;
-  }
-
-/* ---- 5. LIVE CALENDAR: MONTH VIEW OPTIMIZATION ---- */
-
-@media (max-width: 768px) {
-  
-  /* The Outer Glass Container */
-  body .live-feed-section {
-    width: 100% !important;
-    padding: 15px !important; /* Balanced padding to prevent edge-touching */
-    margin: 0 !important;
-    box-sizing: border-box !important;
-    
-    /* FAKE GLASS: CPU-friendly solid background */
-    background: rgba(255, 255, 255, 0.98) !important;
-    border: 1px solid rgba(0, 0, 0, 0.06) !important;
-    border-radius: 28px !important;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04) !important;
-  }
-
-  body .live-calendar-wrapper {
-    width: 100% !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 10px !important;
-  }
-
-  body .live-calendar-note {
-    font-size: 0.82rem !important;
-    color: #64748b !important;
-    line-height: 1.4 !important;
-    padding: 0 5px !important;
-    text-align: center !important;
-  }
-
-  /* MONTH VIEW IFRAME FIXES */
-  body .live-calendar-iframe {
-    width: 100% !important;
-    /* IMPORTANT: Increase height for Month View to prevent the "squeezed" look */
-    height: 550px !important; 
-    border-radius: 20px !important; 
-    border: 1px solid rgba(0, 0, 0, 0.08) !important;
-    background: #ffffff !important;
-    
-    /* Ensure smooth touch scrolling if the user zooms or pans */
-    -webkit-overflow-scrolling: touch;
-    overflow: hidden;
-    
-    /* Removes the standard iframe border-touch issues */
-    display: block !important;
-    margin: 0 auto !important;
-  }
-
-  /* Extra space at the bottom to avoid navigation overlap */
-  body .calendar-container {
-    padding-bottom: 110px !important; 
-  }
-}
-  /* 6. DOWNLOAD SECTION */
-  body .download-section {
-    width: 100% !important;
-    padding: 25px !important;
-    background: rgba(255, 255, 255, 0.98) !important;
-    border-radius: 28px !important;
-    text-align: center !important;
-  }
-
-  body .download-btn {
-    width: 100% !important;
-    padding: 12px !important;
-    border-radius: 50px !important;
-    font-size: 0.9rem !important;
-    background: var(--mobile-accent) !important;
-  }
-}
-
-/* ---- MOBILE APP: COLLEGE SITES TOUCH-FRIENDLY OPTIMIZATION ---- */
-
-@media (max-width: 768px) {
-
-  /* 1. CONTAINER STABILIZATION */
-  body .college-sites-view {
-    width: 100vw !important;
-    max-width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    display: block !important;
-    overflow-x: hidden !important;
-    box-sizing: border-box !important;
-  }
-
-  body .sites-container {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 16px !important; 
-    width: 100% !important;
-    padding: 10px 18px !important; 
-    margin: 0 !important;
-    box-sizing: border-box !important;
-  }
-
-  /* 2. TOUCH-FRIENDLY CARD DESIGN */
-  body .site-link-card {
-    width: 100% !important;
-    padding: 24px !important; /* Increased padding for better tap comfort */
-    margin: 0 !important;
-    box-sizing: border-box !important;
-    display: flex !important;
-    flex-direction: column !important;
-    
-    /* FAKE GLASS LOOK */
-    background: rgba(255, 255, 255, 0.98) !important;
-    border: 1px solid rgba(0, 0, 0, 0.08) !important;
-    border-radius: 28px !important; 
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03) !important;
-    
-    /* TOUCH OPTIMIZATION */
-    cursor: pointer !important;
-    -webkit-tap-highlight-color: transparent !important; /* Removes blue box on tap */
-    transition: transform 0.1s ease, background 0.1s ease !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-
-  /* ACTIVE STATE: Visual feedback when the user's finger touches the card */
-  body .site-link-card:active {
-    transform: scale(0.97) !important; /* Slight shrink effect like a physical button */
-    background: rgba(240, 247, 255, 0.98) !important; /* Subtle blue tint on press */
-    border-color: rgba(0, 86, 179, 0.2) !important;
-  }
-
-  /* 3. ICON ADJUSTMENT */
-  body .site-icon {
-    width: 50px !important;
-    height: 50px !important;
-    border-radius: 16px !important;
-    margin-bottom: 18px !important;
-    font-size: 1.4rem !important;
-    background: #eff6ff !important;
-    color: var(--mobile-accent) !important;
-  }
-
-  /* Change icon color when card is pressed */
-  body .site-link-card:active .site-icon {
-    background: var(--mobile-accent) !important;
-    color: #ffffff !important;
-  }
-
-  /* 4. TEXT READABILITY */
-  body .site-name {
-    font-size: 1.15rem !important;
-    font-weight: 800 !important;
-    margin-bottom: 8px !important;
-    color: #222 !important;
-  }
-
-  body .site-description {
-    font-size: 0.9rem !important;
-    line-height: 1.5 !important;
-    color: #64748b !important;
-    margin: 0 !important;
-  }
-
-  /* 5. ARROW INDICATOR */
-  body .arrow-indicator {
-    top: 26px !important;
-    right: 26px !important;
-    font-size: 1.1rem !important;
-    color: #cbd5e1 !important;
-    transition: transform 0.1s ease !important;
-  }
-
-  /* Moves arrow slightly on press */
-  body .site-link-card:active .arrow-indicator {
-    transform: translateX(3px) !important;
-    color: var(--mobile-accent) !important;
-  }
-
-  /* 6. BOTTOM CLEARANCE */
-  body .college-sites-view {
-    padding-bottom: 130px !important;
-  }
-}
-
-/* ---- MOBILE APP: CONTACT PAGE SPACING REFINEMENT ---- */
-
-@media (max-width: 768px) {
-
-  /* 1. VIEW WRAPPER */
-  /* padding-top: 70px maintains a safe gap below the Neram pill */
-  body .contact-view {
-    width: 100vw !important;
-    max-width: 100% !important;
-    margin: 0 !important;
-    padding: 70px 0 110px 0 !important; 
-    display: block !important;
-    overflow-x: hidden !important;
-    box-sizing: border-box !important;
-  }
-
-  /* 2. HEADER: CENTERING & TIGHT GAP FIX */
-  body .contact-view .page-header {
-    text-align: center !important; 
-    padding: 0 20px !important;
-    /* REDUCED: This pulls the "Hello, I am" card UP toward the text */
-    margin-bottom: 5px !important; 
-    width: 100% !important;
-  }
-
-  body .contact-view .page-title {
-    font-size: 1.6rem !important;
-    font-weight: 800 !important;
-    margin-bottom: 2px !important;
-    line-height: 1.1 !important;
-    color: #222 !important;
-  }
-
-  body .contact-view .page-subtitle {
-    text-align: center !important;
-    font-size: 0.88rem !important;
-    /* Removed large bottom margin to tighten the layout */
-    margin: 0 auto !important; 
-    color: #64748b !important;
-    max-width: 85% !important;
-    display: block !important;
-  }
-
-  /* 3. CONTENT CONTAINER: TIGHT GAP */
-  body .contact-content {
-    display: flex !important;
-    flex-direction: column !important;
-    /* REDUCED GAP: Tightens the space between the cards themselves */
-    gap: 12px !important; 
-    width: 100% !important;
-    /* Reduced top padding to move first card higher */
-    padding: 0px 18px 10px 18px !important; 
-    box-sizing: border-box !important;
-  }
-
-  /* 4. CARD DESIGN (Fake Glass) */
-  body .details-section, 
-  body .cta-section {
-    width: 100% !important;
-    padding: 22px !important; 
-    background: rgba(255, 255, 255, 0.98) !important;
-    border: 1px solid rgba(0, 0, 0, 0.08) !important;
-    border-radius: 28px !important; 
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02) !important;
-    backdrop-filter: none !important;
-  }
-
-  /* 5. TOUCH-FRIENDLY FEEDBACK */
-  body .detail-item {
-    padding: 14px 16px !important;
-    border-radius: 12px !important;
-    -webkit-tap-highlight-color: transparent !important;
-  }
-
-  body .detail-item:active {
-    background: rgba(0, 86, 179, 0.04) !important;
-    transform: scale(0.98) !important;
-  }
-
-  /* 6. FORM INPUTS & SUBMIT BUTTON */
-  body .form-input {
-    width: 100% !important;
-    padding: 14px !important;
-    border-radius: 12px !important;
-  }
-
-  body .btn-submit {
-    width: 100% !important;
-    padding: 16px !important;
-    border-radius: 50px !important;
-    margin-top: 5px !important;
-    background: var(--mobile-accent) !important;
-  }
-}
-
-
-@media (max-width: 768px) {
-  .settings-page-wrapper {
-    padding: 20px 15px;
-  }
-
-  .settings-header-main {
-    text-align: center;
-    margin-bottom: 20px;
-  }
-
-  .settings-header-main h1 {
-    font-size: 1.5rem;
-  }
-
-  /* Stack the layout vertically */
-  .settings-container-layout {
-    flex-direction: column;
-    gap: 20px;
-  }
-
-  /* Horizontal Scrollable Menu for Mobile */
-  .settings-nav-sidebar {
-    flex: none;
-    flex-direction: row;
-    position: static;
-    overflow-x: auto;
-    padding-bottom: 5px;
-    gap: 8px;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none; /* Hide scrollbar for clean look */
-  }
-
-  .settings-nav-sidebar::-webkit-scrollbar {
-    display: none;
-  }
-
-  .nav-pill {
-    flex: 0 0 auto; /* Prevent pills from shrinking */
-    padding: 10px 18px;
-    font-size: 0.9rem;
-    border-radius: 50px; /* Modern pill shape */
-    white-space: nowrap;
-  }
-
-  .nav-pill:hover {
-    transform: none; /* Disable slide effect on mobile */
-  }
-
-  /* Content Area for Mobile */
-  .settings-content-area {
-    padding: 20px;
-    border-radius: 16px;
-    min-height: auto;
-  }
-}
-
-@media (max-width: 768px) {
-  .profile-photo-row {
-    flex-direction: column;
-    text-align: center;
-    gap: 15px;
-  }
-
-  .edit-mode-group {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .edit-mode-group input, 
-  .edit-mode-group select {
-    width: 100%;
-  }
-
-  .action-btns {
-    justify-content: center;
-    margin-top: 5px;
-  }
-
-  .save-btn, .cancel-btn {
-    flex: 1;
-    height: 45px;
-  }
-
-  .display-text {
-    font-size: 0.95rem;
-    word-break: break-all;
-    padding-right: 10px;
-  }
-}
-
-@media (max-width: 768px) {
-  .card-title-group {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
-
-  .password-stack {
-    max-width: 100%;
-  }
-
-  .split-row {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 15px;
-  }
-
-  .status-label {
-    justify-content: center;
-  }
-
-  /* Danger Zone Mobile */
-  .delete-confirm-box .action-btns {
-    flex-direction: column;
-    width: 100%;
-  }
-
-  .btn-final-delete, .btn-cancel {
-    width: 100%;
-  }
-
-  .btn-primary {
-    width: 100%;
-    padding: 14px;
-  }
-}
-
-@media (max-width: 768px) {
-  .directory-search {
-    margin-bottom: 20px;
-  }
-
-  .directory-search input {
-    padding: 12px 12px 12px 40px;
-    font-size: 0.9rem;
-  }
-
-  /* Stack users in 1 or 2 columns on mobile */
-  .public-user-grid {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-
-  .public-user-pill {
-    padding: 10px;
-  }
-
-  .user-avatar-small {
-    width: 40px;
-    height: 40px;
-  }
-}
-
-@media (max-width: 768px) {
-  .admin-panel-wrapper {
-    padding: 15px;
-  }
-
-  /* Hide the module label on mobile to save space */
-  .sidebar-label {
-    display: none;
-  }
-
-  .settings-container-layout {
-    flex-direction: column;
-    gap: 15px;
-  }
-
-  /* Horizontal Module Switcher */
-  .settings-nav-sidebar {
-    flex: none;
-    flex-direction: row;
-    position: static;
-    overflow-x: auto;
-    padding: 5px 0;
-    gap: 10px;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-
-  .settings-nav-sidebar::-webkit-scrollbar {
-    display: none;
-  }
-
-  .nav-pill {
-    flex: 0 0 auto;
-    padding: 10px 16px;
-    font-size: 0.85rem;
-    border-radius: 50px;
-  }
-
-  .nav-pill:hover {
-    transform: none;
-  }
-
-  /* Main Area on Mobile */
-  .admin-content-render {
-    padding: 20px 15px;
-    border-radius: 15px;
-  }
-}
-
-@media (max-width: 768px) {
-  /* Stack the columns */
-  .admin-grid-layout {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-
-  .node-label.dept {
-    margin-left: 10px;
-  }
-
-  .tree-section-grid {
-    margin-left: 15px;
-  }
-
-  .tree-sec-pill {
-    padding: 8px 15px; /* Larger tap targets */
-  }
-
-  .dual-input {
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .input-divider {
-    transform: rotate(90deg);
-  }
-}
-
-@media (max-width: 768px) {
-  /* Scrollable Breadcrumbs */
-  .breadcrumb-nav {
-    overflow-x: auto;
-    white-space: nowrap;
-    padding-bottom: 5px;
-    -webkit-overflow-scrolling: touch;
-    width: 70%;
-  }
-
-  .explorer-header { flex-wrap: wrap; gap: 15px; }
-
-  .explorer-grid { grid-template-columns: 1fr; }
-
-  .user-directory-grid { grid-template-columns: 1fr; }
-
-  /* Full Screen Modal on Mobile */
-  .user-control-modal {
+  html {
+    -webkit-text-size-adjust: 100%; /* Prevent font zooming on rotation */
     height: 100%;
-    max-height: none;
-    border-radius: 0;
+    overflow: hidden; /* Lock scroll to app-shell */
   }
 
-  .modal-scroll-body { max-height: calc(100vh - 150px); }
+  body {
+    background-color: var(--bg-body);
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden; /* Critical for iOS Scroll Feel */
+    user-select: none; /* App-like feel (prevent text selection) */
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent; /* Remove blue tap box */
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.4s ease, color 0.4s ease;
+  }
 
-  .select-triple-grid {
+  /* Headings */
+  h1, h2, h3, h4, h5, h6 {
+    margin: 0;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.5px; /* Tight iOS tracking */
+  }
+
+  p {
+    margin: 0 0 16px 0;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  /* Links */
+  a {
+    color: var(--accent-primary);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* App Shell (The scrolling container) */
+  #app-shell {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-  }
-}
-
-@media (max-width: 768px) {
-  .calendar-admin-workspace {
-    flex-direction: column;
+    overflow: hidden;
   }
 
-  .admin-sidebar-controls {
-    flex: none;
+  #main-viewport {
+    flex: 1;
+    position: relative;
     width: 100%;
-    position: static;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch; /* Native iOS Momentum Scrolling */
+    padding-bottom: 0 !important;  
   }
 
-  .admin-table-wrapper {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
+/* ==========================================================================
+   2. AUTH PAGES (FINAL VERSION - ICON FIXED)
+   ========================================================================== */
 
-  .calendar-table {
-    min-width: 600px; /* Ensures DD/MM/YYYY column doesn't squish */
-  }
-
-  /* Make inputs easier to tap on mobile */
-  .config-inputs input {
-    padding: 14px;
-    font-size: 1rem;
-  }
-
-  .btn-save-settings {
-    padding: 15px;
-    font-size: 1rem;
-  }
-}
-
-@media (max-width: 768px) {
-  .user-academic-details {
-    padding: 12px 10px;
-    margin: 15px 0;
-  }
-
-  .info-grid-small {
-    gap: 10px;
-  }
-
-  .info-label {
-    font-size: 0.6rem;
-    letter-spacing: 0.5px;
-  }
-
-  .info-value {
-    font-size: 0.9rem;
-  }
-  
-  /* Make the dividers thinner on mobile */
-  .info-item:not(:last-child) {
-    border-right: 1px solid rgba(0,0,0,0.05);
-  }
-}
-
-@media (max-width: 768px) {
-  .user-academic-details {
-    padding: 15px 10px;
-    margin: 15px 0;
-    border-radius: 12px;
-  }
-
-  .info-grid-small {
-    gap: 8px;
-  }
-
-  .info-label {
-    font-size: 0.55rem;
-    letter-spacing: 0.8px;
-    margin-bottom: 4px;
-  }
-
-  .info-value {
-    font-size: 0.95rem;
-    word-break: break-word; /* Prevents overflow for long strings */
-  }
-  
-  /* Thinner dividers for mobile screens */
-  .info-item:not(:last-child) {
-    border-right: 1px solid rgba(var(--text-sub-rgb), 0.1);
-  }
-}
-@media (max-width: 768px) {
-  /* Prevent columns from crashing into each other on small screens */
-  .courses-list {
-    min-width: 700px; /* Forces the table to be wider than the screen */
-  }
-
-  .cell-id {
-    min-width: 120px;
-    padding-right: 15px !important;
-  }
-
-  .cell-faculty {
-    min-width: 180px;
-    font-size: 0.85rem;
-  }
-  
-  /* Ensure the container allows horizontal scrolling */
-  .table-overflow {
-    overflow-x: auto !important;
-    display: block;
-    -webkit-overflow-scrolling: touch;
-  }
-}
-
-/* Position the Eye Icon at the top left */
-.mobile-admin-view-trigger.mobile-only-switcher {
-  position: fixed;
-  top: 12px;
-  left: 12px;
-  z-index: 1001;
-}
-
-/* THE FIX: Hide this version of the button on Desktop (screens wider than 768px) */
-@media (min-width: 769px) {
-  .mobile-only-switcher {
-    display: none !important;
-  }
-}
-
-/* Style for the icon button specifically in mobile navbar */
-.mobile-only-switcher .preview-toggle {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+/* --- 2.1 Viewport & Font --- */
+.login-body-wrapper, .signup-body-wrapper {
+  font-family: 'Inter Variable', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  padding: 40px 24px;
+  box-sizing: border-box;
 }
 
-/* Position the popup correctly when opened on mobile */
-.mobile-only-switcher .switcher-popup {
-  position: fixed;
-  top: 65px;
-  left: 12px;
-  right: 12px;
+/* --- 2.2 Glass Card --- */
+.glass-login-card, .glass-signup-card {
+  background: var(--bg-card); /* FIXED */
+  backdrop-filter: blur(40px) saturate(210%) brightness(1.02);
+  -webkit-backdrop-filter: blur(40px) saturate(210%) brightness(1.02);
+  border: var(--glass-border); /* FIXED */
+  box-shadow: var(--shadow-dock); /* FIXED */
+  border-radius: 28px;
+  padding: 52px 40px;
+  width: 100%;
+  max-width: 410px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-sizing: border-box;
+  animation: macFadeIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* --- 2.3 Logo --- */
+.glass-login-card > img, .glass-signup-card > img {
+  height: 40px !important;
+  width: auto !important;
+  margin: 0 auto 12px auto !important;
+  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
+  
+  /* Smoothly transition the color flip */
+  transition: filter 0.3s ease;
+}
+
+/* DARK MODE FIX: Invert Logo Color (Black -> White) */
+
+/* 1. Manual Dark Mode Toggle */
+html.dark .glass-login-card > img, 
+html.dark .glass-signup-card > img {
+  filter: invert(1) brightness(2);
+}
+
+/* 2. System Dark Mode (Auto - respecting overrides) */
+@media (prefers-color-scheme: dark) {
+  html:not(.light) .glass-login-card > img,
+  html:not(.light) .glass-signup-card > img {
+    filter: invert(1) brightness(2);
+  }
+}
+
+.brand-subtitle {
+  font-family: inherit;
+  font-size: 13.5px;
+  /* FIXED: Use mobile variable for text */
+  color: var(--text-secondary); 
+  font-weight: 500;
+  opacity: 0.6;
+  margin-bottom: 32px;
+  letter-spacing: -0.01em;
+}
+
+/* --- 2.4 Google Button --- */
+.google-btn {
+  font-family: inherit !important;
+  width: 100%;
+  height: 50px;
+  
+  /* SECONDARY COLOR + PILL SHAPE */
+  background: var(--bg-button-secondary) !important; 
+  border: 1px solid transparent !important; /* Cleaner look without border */
+  border-radius: 50px; 
+  
+  color: var(--text-primary) !important;
+  font-weight: 600;
+  font-size: 15px;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  margin-bottom: 24px;
+  cursor: pointer;
+  box-shadow: none; /* Removed shadow for flat secondary look */
+  box-sizing: border-box;
+  padding: 0 20px;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+/* Hover/Active States */
+.google-btn:hover { 
+  background: var(--bg-nav-selection) !important; /* Slightly darker grey */
+  transform: translateY(-1px); 
+}
+
+.google-btn:active { 
+  transform: translateY(0.5px); 
+  background: var(--bg-nav-selection) !important; 
+  opacity: 0.8;
+}
+/* --- 2.5 Inputs --- */
+.input-group {
+  width: 100%;
+  position: relative;
+  margin-bottom: 18px;
+  text-align: left;
+  display: block; 
+  box-sizing: border-box;
+}
+
+.glass-input {
+  font-family: inherit !important;
+  width: 100% !important;
+  height: 50px;
+  display: block;
+  padding: 0 24px; /* Increased padding for Pill Shape */
+  padding-right: 50px; 
+  
+  /* PILL SHAPE UPDATE */
+  border-radius: 50px; 
+  
+  /* Mobile Variables */
+  border: var(--input-border);
+  background: var(--bg-button-secondary);
+  color: var(--text-primary);
+  
+  font-size: 15px;
+  outline: none;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+.glass-input:focus {
+  background: var(--bg-card); 
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--bg-nav-selection);
+}
+
+/* --- 2.6 Trigger Buttons (Icon & Text) --- */
+.eye-icon-btn, .calendar-icon-btn {
+  font-family: inherit !important;
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent !important;
+  border: none !important;
+  
+  /* FIXED: Use mobile accent color */
+  color: var(--accent-primary) !important; 
+  
+  cursor: pointer;
+  z-index: 60; 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Specific style for Text Button (Show/Hide) */
+.eye-icon-btn {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: capitalize !important;
+}
+
+/* Specific style for Icon Button (Calendar) */
+.calendar-icon-btn {
+  width: 30px; 
+  height: 30px;
+  opacity: 0.8;
+}
+
+.eye-icon-btn:hover, .calendar-icon-btn:hover { opacity: 0.6; }
+
+/* --- 2.7 Primary Buttons --- */
+.login-btn, .signup-btn, .finish-btn {
+  font-family: inherit !important;
+  width: 100%;
+  height: 50px;
+  background: var(--accent-primary) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  
+  /* PILL SHAPE UPDATE */
+  border-radius: 50px !important; 
+  
+  font-size: 15px;
+  font-weight: 600;
+  margin-top: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transition: all 0.2s ease;
+}
+
+.login-btn:hover, .signup-btn:hover { filter: brightness(1.1); transform: translateY(-1.5px); }
+.login-btn:active { transform: translateY(0.5px) scale(0.98); }
+
+/* ==========================================================================
+   2.8 Footer (Restored: Corners Layout + Red Forgot Password)
+   ========================================================================== */
+
+.divider {
+  display: flex; align-items: center; width: 100%; margin: 26px 0;
+  color: var(--text-secondary); 
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1px; opacity: 0.3;
+}
+
+.divider::before, .divider::after { 
+  content: ""; flex: 1; height: 1px; 
+  background: var(--text-secondary); 
+}
+.divider span { padding: 0 16px; }
+
+/* CONTAINER: Restored 'space-between' for Corner Alignment */
+.bottom-links {
+  font-family: inherit !important;
+  margin-top: 36px;
+  width: 100%;
+  
+  display: flex;
+  justify-content: space-between; /* FIXED: Pushes items to Left & Right corners */
+  align-items: center;
+  
+  font-size: 13.5px;
+  font-weight: 500;
+  
+  /* FIXED: Makes "Already have an account?" text Grey */
+  color: var(--text-secondary) !important; 
+  
+  box-sizing: border-box;
+}
+
+/* GENERAL LINK STYLES */
+.bottom-links a,
+.bottom-links span {
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+
+/* 1. LEFT SIDE (Register Link) -> BLUE */
+.bottom-links > *:first-child {
+  color: var(--accent-primary) !important; /* System Blue */
+}
+
+/* 2. RIGHT SIDE (Forgot Password) -> RED */
+.bottom-links > *:last-child {
+  color: var(--accent-danger) !important; /* System Red */
+}
+
+/* 3. SIGNUP EXCEPTION: Force "Sign In" link to be BLUE (Overrides Red rule) */
+.bottom-links a.link-blue {
+  color: var(--accent-primary) !important;
+}
+
+/* Hover Effects */
+.bottom-links > *:hover { 
+  opacity: 0.7; 
+  text-decoration: underline; 
+}
+
+/* --- 2.9 DatePicker & Calendar Icon Fix (LOCKED POSITION) --- */
+
+/* 1. Container: Established the boundaries */
+.date-picker-group {
+  display: block !important;
+  width: 100% !important;
+  position: relative !important; /* Critical for keeping icon inside */
+  margin-bottom: 18px;
+}
+
+/* 2. Force Input Wrapper to Fill Space */
+.date-picker-group .react-datepicker-wrapper,
+.date-picker-group .react-datepicker__input-container {
+  display: block !important;
+  width: 100% !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* 3. The Input Field Itself */
+.date-picker-group .react-datepicker__input-container input {
+  display: block !important;
+  width: 100% !important;
+  height: 50px !important;
+  padding-right: 50px !important; /* Make room for the icon */
+  box-sizing: border-box !important;
+  margin: 0 !important;
+}
+
+/* 4. THE CALENDAR ICON BUTTON (LOCKED INSIDE) */
+.date-picker-group .calendar-icon-btn {
+  position: absolute !important;
+  right: 12px !important;       /* Distance from right edge */
+  top: 50% !important;          /* Center vertically */
+  transform: translateY(-50%) !important; /* Perfect Center */
+  z-index: 20 !important;       /* Sit on top of input */
+  background: transparent !important;
+  border: none !important;
+  width: 30px !important;       /* Fixed clickable area */
+  height: 30px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  cursor: pointer !important;
+}
+
+/* 5. Calendar Popup Style */
+.react-datepicker {
+  font-family: inherit !important;
+  background: var(--mac-popup-bg) !important;
+  backdrop-filter: blur(30px) saturate(210%) !important;
+  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.22) !important;
+  margin-top: 8px !important;
+  width: 100% !important;
+}
+
+.select-box select {
+  font-family: inherit !important; width: 100%; padding: 14px 24px; /* Increased padding */
+  
+  background: var(--bg-button-secondary); 
+  border: 1px solid transparent;
+  color: var(--text-primary);
+  
+  /* PILL SHAPE UPDATE */
+  border-radius: 50px; 
+  
+  font-size: 15px; 
+  cursor: pointer; outline: none; appearance: none;
+  
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%239CA3AF'%3E%3Cpath stroke-width='2.5' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 20px center; background-size: 14px;
+}
+
+
+/* ==========================================================================
+   DATEPICKER VISUAL THEME (Theme Adapted)
+   ========================================================================== */
+
+/* 1. Main Popup Container */
+.react-datepicker {
+  font-family: 'Inter', sans-serif !important;
+  background: var(--bg-card) !important; /* FIXED */
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  border: var(--glass-border) !important; /* FIXED */
+  box-shadow: var(--shadow-dock) !important;
+  border-radius: 16px !important;
+  color: var(--text-primary) !important; /* FIXED */
+}
+
+/* 2. Header */
+.react-datepicker__header {
+  background: transparent !important;
+  border-bottom: 1px solid var(--glass-border) !important; /* FIXED */
+  padding-top: 15px !important;
+}
+
+/* 3. Month Text */
+.react-datepicker__current-month {
+  font-family: inherit !important;
+  font-weight: 600 !important;
+  font-size: 15px !important;
+  color: var(--text-primary) !important; /* FIXED */
+}
+
+/* 4. Day Names */
+.react-datepicker__day-name {
+  font-family: inherit !important;
+  color: var(--text-secondary) !important; /* FIXED */
+  font-weight: 500 !important;
+  width: 32px !important;
+  text-transform: uppercase;
+  font-size: 10px !important;
+  margin: 2px !important;
+}
+
+/* 5. Date Cells */
+.react-datepicker__day {
+  font-family: inherit !important;
+  color: var(--text-primary) !important; /* FIXED */
+  width: 32px !important;
+  height: 32px !important;
+  line-height: 32px !important;
+  margin: 2px !important;
+  font-weight: 400 !important;
+  border-radius: 50% !important; 
+}
+
+.react-datepicker__day:hover {
+  background-color: var(--bg-button-secondary) !important; /* FIXED */
+}
+
+/* 6. SELECTED DATE (Use Accent) */
+.react-datepicker__day--selected,
+.react-datepicker__day--keyboard-selected {
+  background-color: var(--accent-primary) !important; /* FIXED */
+  color: #FFFFFF !important;             
+  font-weight: 600 !important;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* 7. TODAY'S DATE LOGIC */
+.react-datepicker__day--today {
+  color: var(--accent-primary) !important; /* FIXED */
+  font-weight: 700 !important;
+  position: relative;
+}
+
+/* Today IS selected */
+.react-datepicker__day--today.react-datepicker__day--selected {
+  color: #FFFFFF !important;
+  background-color: var(--accent-primary) !important; /* FIXED */
+}
+
+/* Dot under today */
+.react-datepicker__day--today:not(.react-datepicker__day--selected)::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  background: var(--accent-primary); /* FIXED */
+  border-radius: 50%;
+}
+
+.react-datepicker__day--today.react-datepicker__day--selected::after {
+  background: #FFFFFF !important;
+}
+
+.react-datepicker__triangle { display: none !important; }
+
+/* ==========================================================================
+   4. DOB SELECTOR (SYMMETRICAL & CENTERED)
+   ========================================================================== */
+
+/* 1. Label - Centered & Clean */
+.dob-group-label {
+  width: 100%;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+  opacity: 0.8;
+}
+
+/* 2. Container */
+.dob-pill-container {
+  display: flex;
+  gap: 10px; /* Increased gap slightly for better separation */
+  width: 100%;
+  margin-bottom: 18px;
+  box-sizing: border-box;
+}
+
+/* 3. WIDTH RATIOS (The Fix for Symmetry) */
+.select-wrapper {
+  position: relative;
+  height: 50px; 
+}
+
+/* Day & Year = 1 (Exact same width for symmetry)
+   Month      = 1.5 (Widest, for text)
+*/
+.select-wrapper.day   { flex: 1; }
+.select-wrapper.month { flex: 1.5; }
+.select-wrapper.year  { flex: 1; }
+
+/* 4. Pill Styling */
+.glass-select-pill {
+  width: 100%;
+  height: 100%;
+  
+  border-radius: 50px; 
+  background-color: var(--bg-button-secondary); 
+  border: 1px solid transparent; 
+  color: var(--text-primary);
+  
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  
+  /* FORCE CENTER TEXT */
+  text-align: center;
+  text-align-last: center; 
+  padding: 0 4px; 
+  
+  appearance: none;
+  -webkit-appearance: none;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+/* Focus State */
+.glass-select-pill:focus {
+  background-color: var(--bg-nav-selection);
+  border-color: var(--accent-primary);
+}
+
+/* Placeholder */
+.glass-select-pill:invalid,
+.glass-select-pill option[value=""][disabled] {
+  color: var(--text-secondary);
+  opacity: 0.6;
+}
+
+
+
+/* ==========================================================================
+   HOME DASHBOARD (SCOPED & COLOR FIXED)
+   ========================================================================== */
+
+/* --- 1. Layout & Spacing --- */
+.home-view {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding-top: 20px; 
+}
+
+.home-view .home-container {
+  padding: 0 24px 120px 24px; 
+  display: flex;
+  flex-direction: column;
+  gap: 32px; 
+}
+
+/* --- 2. Header Area --- */
+.home-view .page-header { display: flex; flex-direction: column; gap: 8px; }
+
+.home-view .header-main {
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
+}
+
+.home-view .page-title {
+  font-size: 28px; font-weight: 800; letter-spacing: -1px;
+  color: var(--text-primary);
+  background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 150%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.home-view .admin-status-badge {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 50px;
+  background: rgba(255, 59, 48, 0.1); color: var(--accent-danger);
+  border: 1px solid rgba(255, 59, 48, 0.2); letter-spacing: 0.5px;
+  flex-shrink: 0; margin-left: 12px;
+}
+
+.home-view .global-preview-tag {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 14px; background: var(--accent-primary); color: #fff;
+  font-size: 12px; font-weight: 600; border-radius: 20px;
+  box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
+  animation: slideDown 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* --- 3. Date Picker & Buttons (FIXED: Layering & Visibility) --- */
+
+.home-view .date-section { 
+  display: flex; 
+  flex-direction: column; 
+  gap: 10px; 
+  
+  /* CRITICAL FIX: Lifts this entire section above the Schedule/Exam cards */
+  position: relative; 
+  z-index: 50; 
+  margin-bottom: 16px; /* Added spacing to separate from calendar */
+}
+
+.home-view .input-label {
+  font-size: 13px; 
+  font-weight: 600; 
+  color: var(--text-secondary);
+  margin-left: 12px; 
+  text-transform: uppercase; 
+  letter-spacing: 0.5px; 
+  opacity: 0.8;
+}
+
+.home-view .date-input-group {
+  position: relative; 
+  display: flex; 
+  align-items: center; 
+  width: 100%; 
+  height: 56px;
+  
+  /* Stack Styling */
+  background: var(--bg-card); 
+  border: var(--glass-border);
+  border-radius: 50px; 
+  box-shadow: var(--shadow-dock); 
+  backdrop-filter: blur(20px);
+  padding: 0 6px 0 24px; 
+  box-sizing: border-box; 
+  transition: transform 0.2s ease;
+  
+  /* Ensure the input group itself is high up */
+  z-index: 51;
+}
+
+.home-view .date-input-group:active { 
+  transform: scale(0.98); 
+}
+
+.home-view .date-display {
+  flex: 1; 
+  border: none; 
+  background: transparent; 
+  font-family: inherit;
+  font-size: 17px; 
+  font-weight: 600; 
+  color: var(--text-primary); 
+  outline: none; 
+  pointer-events: none;
+}
+
+.home-view .round-calendar-btn {
+  width: 44px; 
+  height: 44px; 
+  border-radius: 50%;
+  background: var(--accent-primary); 
+  color: #fff; 
+  border: none;
+  display: flex; 
+  align-items: center; 
+  justify-content: center;
+  font-size: 20px; 
+  cursor: pointer; 
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  transition: filter 0.2s;
+}
+
+.home-view .round-calendar-btn:active { 
+  filter: brightness(0.9); 
+}
+
+.home-view .date-picker-trigger .react-datepicker-wrapper { 
+  display: block; 
+}
+
+/* GLOBAL POPUP FIX: Forces the calendar library to be on top */
+.react-datepicker-popper {
+  z-index: 9999 !important;
+}
+
+/* ==========================================================================
+   4. CONTENT STYLES (FIXED: Calendar Alignment)
+   ========================================================================== */
+
+.home-view .section-title {
+  font-size: 20px; 
+  font-weight: 700; 
+  color: var(--text-primary); 
+  margin-bottom: 16px; 
+  padding-left: 4px;
+}
+
+.home-view .calendar-content { 
+  display: flex; 
+  flex-direction: column; 
+  gap: 12px; 
+}
+
+/* Event Card */
+.home-view .home-event-pill {
+  display: flex; 
+  align-items: center; /* Vertically centers the blue line with text */
+  gap: 16px; 
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border: var(--glass-border);
+  border-radius: 24px; 
+  box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+}
+
+/* Blue Vertical Line */
+.home-view .event-indicator {
+  width: 4px;
+  height: 38px; /* Increased height to visually balance with two lines of text */
+  background: var(--accent-primary);
+  border-radius: 4px;
+  flex-shrink: 0; /* Prevents it from getting squished */
+}
+
+/* Text Container */
+.home-view .event-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Title Text ("Working Day") */
+.home-view .calendar-text {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  
+  /* FIXED: Tight margins */
+  margin: 0 0 4px 0; 
+  line-height: 1.2;
+}
+
+/* Time Text ("08:30 AM...") */
+.home-view .calendar-subtext {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  
+  /* FIXED: Removed default bottom margin (was pushing text up) */
+  margin: 0; 
+  line-height: 1.2;
+}
+
+/* Empty State Text */
+.home-view .calendar-text-empty { 
+  font-size: 15px; 
+  color: var(--text-secondary); 
+  font-style: italic; 
+  padding-left: 8px; 
+}
+
+/* Status Badge */
+.home-view .status-badge-small {
+  font-size: 11px; 
+  font-weight: 700;
+  background: var(--bg-card);
+  border: var(--glass-border);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  color: var(--text-secondary); 
+  padding: 6px 12px; 
+  border-radius: 20px; 
+  text-transform: uppercase;
+}
+
+/* --- 5. Exam Card & Tables --- */
+.home-view .exam-mini-card {
+  position: relative; border-radius: 28px; padding: 24px; color: #fff; overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.15); margin-bottom: 16px;
+}
+.home-view .exam-mini-card.major { background: #007AFF; /* Solid System Red */ }
+.home-view .exam-mini-card.cycle { background: #007AFF; /* Solid System Blue */ }
+.home-view .exam-tag { font-size: 10px; font-weight: 800; letter-spacing: 1px; opacity: 0.8; margin-bottom: 12px; }
+.home-view .exam-content-flex { display: flex; align-items: flex-start; gap: 16px; }
+.home-view .exam-icon-large { font-size: 32px; opacity: 0.9; }
+.home-view .exam-info h3 { font-size: 18px; font-weight: 700; margin-bottom: 4px; color: #fff; }
+.home-view .exam-info p { font-size: 14px; opacity: 0.9; color: rgba(255,255,255,0.9); margin-bottom: 12px; }
+.home-view .exam-meta { display: flex; gap: 12px; font-size: 12px; font-weight: 600; }
+.home-view .exam-meta span { display: flex; align-items: center; gap: 4px; background: rgba(0,0,0,0.2); padding: 4px 10px; border-radius: 12px; }
+
+/* ==========================================================================
+   NO CLASSES / HOLIDAY CARD
+   ========================================================================== */
+
+.home-view .no-classes-msg {
+  /* 1. Make it look like a Card */
+  background: var(--bg-card);
+  border: var(--glass-border);
+  border-radius: 24px;
+  box-shadow: var(--shadow-dock);
+  
+  /* 2. Size & Spacing */
+  width: 100%;
+  box-sizing: border-box; /* Ensures padding doesn't break width */
+  padding: 40px 24px;
+  margin-top: 10px;
+  
+  /* 3. Center Everything */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  
+  /* 4. Text Styling */
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Optional: Style the text inside the span (e.g. "(Holiday: Diwali)") */
+.home-view .no-classes-msg span {
+  font-size: 13px !important; /* Force smaller size */
+  font-weight: 500;
+  color: var(--text-secondary);
+  opacity: 0.8;
+  background: rgba(0,0,0,0.03);
+  padding: 4px 12px;
+  border-radius: 12px;
+}
+
+/* ==========================================================================
+   CLASSES SUSPENDED CARD (Major Exams)
+   ========================================================================== */
+
+.home-view .major-exam-notice {
+  /* 1. Card Base Style */
+  background: var(--bg-card); 
+  border: var(--glass-border); 
+  border-radius: 24px; 
+  box-shadow: var(--shadow-dock);
+  
+  /* 2. Layout */
+  display: flex; 
+  align-items: center; 
+  gap: 20px; 
+  padding: 24px 24px; 
+  width: 100%; 
+  box-sizing: border-box; 
+  margin-top: 10px;
+}
+
+/* Style the Icon (FIXED: Smaller Size) */
+.home-view .major-exam-notice svg {
+  /* Reduced size from 32px to 24px */
+  font-size: 24px; 
+  
+  color: var(--accent-primary); 
+  
+  /* Tighter padding for a smaller circle */
+  background: rgba(0, 122, 255, 0.1); 
+  padding: 8px; 
+  
+  border-radius: 50%;
+  flex-shrink: 0; /* Prevents it from getting squished */
+}
+
+/* Text Container */
+.home-view .major-exam-notice div {
+  display: flex; 
+  flex-direction: column; 
+  gap: 4px;
+}
+
+/* "Classes Suspended" Title */
+.home-view .notice-bold {
+  font-size: 16px; 
+  font-weight: 700; 
+  color: var(--text-primary); 
+  margin: 0;
+}
+
+/* "Suspended for..." Subtitle */
+.home-view .notice-sub {
+  font-size: 14px; 
+  font-weight: 500; 
+  color: var(--text-secondary); 
+  margin: 0; 
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   SCOPED TABLE STYLES (FIXED: Numbers Centered)
+   ========================================================================== */
+
+.home-view .table-overflow {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 24px;
+  border: var(--glass-border);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-dock);
+}
+
+.home-view .schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed; 
+}
+
+/* HEADERS */
+.home-view .schedule-table th {
+  text-align: left;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  padding: 14px 4px;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+  background: rgba(0,0,0,0.02);
+  vertical-align: middle;
+}
+
+/* 1. HOUR HEADER (Centered) */
+.home-view .schedule-table th:nth-child(1) { 
+  /* FIXED: Center the "#" header */
+  text-align: center; 
+  padding-left: 0; /* Remove side padding so it centers perfectly */
+  width: 40px; 
+} 
+
+.home-view .schedule-table th:last-child { 
+  text-align: left; 
+}
+
+/* CELLS (General) */
+.home-view .schedule-table td {
+  padding: 12px 4px; 
+  border-bottom: 1px solid rgba(0,0,0,0.03);
+  vertical-align: top; 
+}
+
+.home-view .schedule-table tr:last-child td { 
+  border-bottom: none; 
+}
+
+/* 1. HOUR COLUMN (Centered) */
+.home-view .cell-hour {
+  width: 40px;
+  font-weight: 800;
+  color: var(--accent-primary);
+  font-size: 11px;
+  
+  /* FIXED: Center the numbers "1", "2", "3" */
+  text-align: center; 
+  padding-left: 0; /* Remove side padding so it centers perfectly */
+  
+  padding-top: 14px;
+}
+
+/* 2. COURSE DETAILS */
+.home-view .cell-course {
+  width: 45%; 
+}
+
+.home-view .course-code {
+  font-size: 10px; font-weight: 700; color: var(--text-secondary); opacity: 0.8; margin-bottom: 3px; display: block;
+}
+
+.home-view .course-name {
+  font-size: 12px; font-weight: 400; color: var(--text-primary); line-height: 1.35; display: block;
+}
+
+/* 3. FACULTY COLUMN (FIXED: Stronger Selector) */
+/* Added .schedule-table to make this rule win over the generic 'td' rule */
+.home-view .schedule-table .cell-faculty {
+  width: auto; 
+  font-size: 11px;
+  color: var(--text-secondary);
+  text-align: left; 
+  font-weight: 500;
+  line-height: 1.3;
+  
+  /* Now this will actually work */
+  vertical-align: bottom; 
+  
+  padding-top: 0; 
+  
+  /* Match the generic cell padding-bottom so it lines up with the Subject Name */
+  padding-bottom: 12px; 
+  
+  white-space: normal;
+  word-wrap: break-word;
+}
+/* ==========================================================================
+   6. UPDATES & EDIT FORMS (FINAL MERGED FIX)
+   - Header: Aligns Title Left / Edit Button Right
+   - Edit Button: Blue Pill Style
+   - Form Box: Fixed Overflow & Visibility
+   ========================================================================== */
+
+/* --- A. HEADER ALIGNMENT (Fixes Button Placement) --- */
+.home-view .section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* Pushes items to edges */
+  width: 100%;
+  margin-bottom: 20px; /* Space between header and card */
+}
+
+/* Remove bottom margin from title so it centers vertically with button */
+.home-view .section-header .section-title {
+  margin-bottom: 0; 
+  padding-left: 4px;
+}
+
+/* --- B. EDIT BUTTON STYLE (Blue Pill) --- */
+.home-view .edit-trigger {
+  font-size: 11px; 
+  font-weight: 700; 
+  text-transform: uppercase; 
+  letter-spacing: 0.5px;
+  
+  background: var(--accent-primary); 
+  color: #FFFFFF; 
+  
+  border: none; 
+  border-radius: 50px; 
+  padding: 6px 14px; 
+  
+  display: flex; 
+  align-items: center; 
+  gap: 6px; 
+  
+  box-shadow: 0 2px 8px rgba(0, 122, 255, 0.25); 
+  transition: transform 0.2s ease, opacity 0.2s;
+}
+
+.home-view .edit-trigger:active {
+  transform: scale(0.95);
+  opacity: 0.9;
+}
+
+/* --- C. FORM CONTAINER (Outer Box) --- */
+.home-view .edit-form {
+  background: var(--bg-card); 
+  padding: 16px; 
+  border-radius: 24px; 
+  border: var(--glass-border);
+  
+  /* CRITICAL: Prevents overflow */
+  box-sizing: border-box; 
+  width: 100%;
+}
+
+/* --- D. TEXT AREA (Inner Box) --- */
+.home-view .edit-textarea {
+  /* CRITICAL: Prevents overflow */
+  width: 100%; 
+  box-sizing: border-box; 
+  
+  min-height: 100px; 
+  border: 1px solid rgba(0,0,0,0.1); 
+  
+  /* Visible Grey Background */
+  background: rgba(120, 120, 128, 0.1); 
+  
+  border-radius: 16px; 
+  padding: 16px; 
+  
+  font-family: inherit; 
+  font-size: 15px; 
+  color: var(--text-primary); 
+  outline: none; 
+  resize: none; 
+  margin-bottom: 16px;
+}
+
+/* --- E. BUTTONS CONTAINER --- */
+.home-view .form-buttons { 
+  display: flex; 
+  gap: 10px; 
+  width: 100%; 
+  box-sizing: border-box;
+}
+
+/* --- F. DISPLAY MESSAGE (View Mode) --- */
+.home-view .message-container {
+  background: var(--bg-card); 
+  border: var(--glass-border); 
+  padding: 20px 24px;
+  border-radius: 24px; 
+  box-shadow: var(--shadow-dock); 
+  min-height: 80px; 
+  display: flex; 
+  align-items: center;
+}
+
+.home-view .message-body {
+  font-size: 15px; 
+  line-height: 1.5; 
+  color: var(--text-primary); 
+  margin: 0; 
+  white-space: pre-wrap;
+}
+
+.home-view .last-edited-badge {
+  display: inline-flex; 
+  align-items: center; 
+  gap: 6px; 
+  margin-top: 8px; 
+  font-size: 11px; 
+  font-weight: 600; 
+  color: var(--text-secondary); 
+  background: var(--bg-button-secondary); 
+  padding: 4px 10px; 
+  border-radius: 12px; 
+  float: right;
+}
+/* FIXED: Fully Rounded Message Box (No Sharp Corners) */
+.home-view .message-container {
+  background: var(--bg-card); 
+  border: var(--glass-border); 
+  padding: 20px 24px;
+  
+  /* CHANGED: From '4px 24px 24px 24px' to '24px' (All corners rounded) */
+  border-radius: 24px; 
+  
+  box-shadow: var(--shadow-dock); 
+  min-height: 80px; 
+  display: flex; 
+  align-items: center;
+}
+.home-view .message-body { font-size: 15px; line-height: 1.5; color: var(--text-primary); margin: 0; white-space: pre-wrap; }
+
+/* FIXED: POSTED BY BADGE (Matches Card Color) */
+.home-view .last-edited-badge {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 8px;
+  font-size: 11px; font-weight: 600; color: var(--text-secondary);
+  
+  /* CARD COLOR STYLE */
+  background: var(--bg-card);
+  border: var(--glass-border);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  
+  padding: 4px 10px; border-radius: 12px; float: right;
+}
+
+.home-view .edit-form { background: var(--bg-card); padding: 16px; border-radius: 24px; border: var(--glass-border); }
+.home-view .edit-textarea {
+  width: 100%; min-height: 100px; border: none; background: rgba(0,0,0,0.03); border-radius: 16px; padding: 16px; font-family: inherit; font-size: 15px; color: var(--text-primary); outline: none; resize: none; margin-bottom: 16px;
+}
+.home-view .form-buttons { display: flex; gap: 10px; }
+.home-view .save-btn, .home-view .cancel-btn { flex: 1; height: 44px; border-radius: 22px; font-weight: 600; font-size: 14px; border: none; }
+.home-view .save-btn { background: var(--accent-primary); color: #fff; }
+.home-view .cancel-btn { background: rgba(0,0,0,0.05); color: var(--text-primary); }
+
+/* --- 7. Info Grid --- */
+.home-view .user-academic-details { margin-top: 10px; }
+.home-view .info-grid-small { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+/* FIXED: INFO BLOCKS (Matches Card Color) */
+.home-view .info-item {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  
+  /* CARD COLOR STYLE (Replaces --bg-button-secondary) */
+  background: var(--bg-card); 
+  border: var(--glass-border);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+  
+  padding: 12px; border-radius: 20px;
+}
+
+.home-view .info-label {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-secondary); opacity: 0.7; margin-bottom: 2px;
+}
+.home-view .info-value { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+.home-view .loading-shimmer { padding: 30px; text-align: center; color: var(--text-secondary); font-style: italic; animation: pulse 1.5s infinite; 
+}
+
+/* FIXED: Blue Edit Button (Pill Style) */
+.home-view .edit-trigger {
+  /* Size & Font */
+  font-size: 11px; 
+  font-weight: 700; 
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  
+  /* Color & Background */
+  background: var(--accent-primary); /* Blue Background */
+  color: #FFFFFF; /* White Text */
+  
+  /* Shape */
+  border: none;
+  border-radius: 50px; /* Pill Shape */
+  padding: 6px 14px; /* Space inside the button */
+  
+  /* Layout */
+  display: flex; 
+  align-items: center; 
+  gap: 6px;
+  
+  /* Effects */
+  box-shadow: 0 2px 8px rgba(0, 122, 255, 0.25); /* Subtle Blue Glow */
+  transition: transform 0.2s ease, opacity 0.2s;
+}
+
+.home-view .edit-trigger:active {
+  transform: scale(0.95);
+  opacity: 0.9;
+}
+
+
+
+/* ==========================================================================
+   SCHEDULE PAGE STYLES (Matches Home Dashboard Theme)
+   ========================================================================== */
+
+/* --- 1. Base Layout --- */
+.schedule-view {
+  width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+  padding-top: 20px;
+}
+
+.schedule-view .schedule-container {
+  padding: 0 24px 120px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* --- 2. Header & Tabs --- */
+.schedule-view .page-header {
+  display: flex; 
+  flex-direction: column; 
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.schedule-view .page-title {
+  font-size: 28px; 
+  font-weight: 800; 
+  letter-spacing: -1px;
+  color: var(--text-primary);
+  background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 150%);
+  -webkit-background-clip: text; 
+  -webkit-text-fill-color: transparent;
+  margin: 0;
+}
+
+/* --- 2. Header & Tabs (FIXED: Segmented Control Style) --- */
+
+/* The Container (The "Track") */
+.schedule-view .view-switcher-tabs {
+  display: flex;
+  
+  /* Dark Grey Track (Instead of Glass Border) */
+  background: rgba(118, 118, 128, 0.2); 
+  
+  padding: 4px;
+  border-radius: 50px;
+  border: none; /* No border, just the track color */
+}
+
+/* The Buttons (Inactive State) */
+.schedule-view .view-switcher-tabs button {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 8px 0;
+  border-radius: 40px;
+  
+  font-size: 13px;
+  font-weight: 600;
+  
+  /* Inactive Text is Grey */
+  color: var(--text-secondary); 
+  
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  gap: 8px;
+  
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* The Active Button (The "Thumb") */
+.schedule-view .view-switcher-tabs button.active {
+  /* ACTIVE: Background remains the card color (White/Glass) */
+  background: var(--bg-card); 
+  
+  /* CHANGED: Text turns Blue when selected */
+  color: var(--accent-primary); 
+  
+  /* Shadow to give it the "Floating" look */
+  box-shadow: 0 3px 8px rgba(0,0,0,0.12), 0 3px 1px rgba(0,0,0,0.04);
+}
+
+/* ==========================================================================
+   3. CONTROLS SECTION (FIXED: Fused "Control Center" Box)
+   ========================================================================== */
+
+/* 1. THE OUTER WRAPPER (The "Fused" Box) */
+.schedule-view .premium-pill-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px; /* Gap between the two inner pills */
+  
+  /* Main Card Styling */
+  background: var(--bg-card);
+  border: var(--glass-border);
+  box-shadow: var(--shadow-dock);
+  
+  /* Large outer radius to hold the inner pills */
+  border-radius: 32px; 
+  
+  /* Padding keeps the inner pills inside the glass edges */
+  padding: 8px;
+  margin-bottom: 20px;
+}
+
+/* --- ROW 1: STATUS (Inner Top Box) --- */
+.schedule-view .status-pill-group {
+  width: 100%;
+  box-sizing: border-box;
+  
+  /* Inner "Slot" Styling (Subtle Grey) */
+  background: rgba(120, 120, 128, 0.08); 
+  border-radius: 24px;
+  
+  /* Layout */
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+}
+
+/* Status Text */
+.schedule-view .status-banner {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-align: center;
+}
+
+/* --- ROW 2: DATE CONTROLS (Inner Bottom Box) --- */
+.schedule-view .date-controls-group {
+  width: 100%;
+  box-sizing: border-box;
+  
+  /* Inner "Slot" Styling (Matching the top one) */
+  background: rgba(120, 120, 128, 0.08); 
+  border-radius: 50px; /* Fully round to fit the button */
+  
+  /* Padding: Space for text on left, button on right */
+  padding: 6px 6px 6px 20px;
+  
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Date Text */
+.schedule-view .date-display-pill {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* --- CALENDAR BUTTON (In & Out Effect) --- */
+.schedule-view .round-calendar-btn {
+  width: 44px; 
+  height: 44px; 
+  border-radius: 50%;
+  
+  background: var(--accent-primary); 
+  color: #fff; 
+  border: none;
+  
+  display: flex; 
+  align-items: center; 
+  justify-content: center;
+  font-size: 20px; 
+  
+  /* "OUT" State (Floating) */
+  box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
+  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.15s;
+}
+
+/* "IN" State (Pressed) */
+.schedule-view .round-calendar-btn:active { 
+  transform: scale(0.90); /* Physically pushes IN */
+  box-shadow: 0 2px 4px rgba(0, 122, 255, 0.2); /* Shadow shrinks */
+}
+
+/* ==========================================================================
+   SECTION TITLES (FIXED: Refined Typography & Alignment)
+   ========================================================================== */
+
+.schedule-view .section-title {
+  /* 1. Typography: Smaller and cleaner */
+  font-size: 17px; 
+  font-weight: 700; 
+  color: var(--text-primary);
+  letter-spacing: -0.3px; /* Tighter text looks more modern */
+  opacity: 0.95;
+  
+  /* 2. Spacing: Breathing room from the element above */
+  margin-top: 24px; 
+  margin-bottom: 12px; 
+  
+  /* 3. Alignment: Nudge right to align with the card's rounded corner */
+  padding-left: 12px; 
+}
+
+/* --- 4. SHARED TABLE STYLES (Identical to Home) --- */
+/* We repeat these specifically for .schedule-view to ensure consistency */
+
+.schedule-view .table-overflow {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 24px;
+  border: var(--glass-border);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-dock);
+}
+
+.schedule-view .schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+/* HEADERS */
+.schedule-view .schedule-table th {
+  text-align: left;
+  font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-secondary);
+  padding: 14px 4px;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+  background: rgba(0,0,0,0.02);
+  vertical-align: middle;
+}
+.schedule-view .schedule-table th:nth-child(1) { text-align: center; padding-left: 0; width: 40px; }
+.schedule-view .schedule-table th:last-child { text-align: left; }
+
+/* ROWS */
+.schedule-view .schedule-table td {
+  padding: 12px 4px;
+  border-bottom: 1px solid rgba(0,0,0,0.03);
+  vertical-align: top;
+}
+.schedule-view .schedule-table tr:last-child td { border-bottom: none; }
+
+/* COL 1: Hour (Centered) */
+.schedule-view .cell-hour {
+  width: 40px;
+  font-weight: 800; color: var(--accent-primary); font-size: 15px;
+  text-align: center; padding-left: 0; padding-top: 14px;
+}
+
+/* COL 2: Course (Top/Bottom Stack) */
+.schedule-view .cell-course { width: 45%; }
+.schedule-view .course-code { font-size: 10px; font-weight: 700; color: var(--text-secondary); opacity: 0.8; margin-bottom: 3px; display: block; }
+.schedule-view .course-name { font-size: 12px; font-weight: 400; color: var(--text-primary); line-height: 1.35; display: block; }
+
+/* COL 3: Faculty (Bottom Aligned) */
+.schedule-view .schedule-table .cell-faculty {
   width: auto;
-  max-width: 320px;
-  z-index: 2000;
+  font-size: 11px; color: var(--text-secondary); text-align: left;
+  font-weight: 500; line-height: 1.3;
+  vertical-align: bottom; /* THE KEY FIX */
+  padding-top: 0; padding-bottom: 12px;
+  white-space: normal; word-wrap: break-word;
+}
+
+/* --- 5. Weekly Overview (Day Cards) --- */
+.schedule-view .weekly-overview-section {
+  display: flex; flex-direction: column; gap: 20px; margin-top: 10px;
+}
+
+.schedule-view .day-card {
+  /* Simple Wrapper for the table */
+}
+
+.schedule-view .day-title {
+  font-size: 14px; font-weight: 700; color: var(--text-secondary);
+  margin-bottom: 8px; margin-left: 8px; text-transform: uppercase;
+}
+
+/* ==========================================================================
+   6. EXAMS DIRECTORY TAB (FINAL FIX: No Side Overflow)
+   ========================================================================== */
+
+/* 1. Card Container */
+.schedule-view .full-exam-schedule-card {
+  background: var(--bg-card);
+  border: var(--glass-border);
+  border-radius: 24px;
+  box-shadow: var(--shadow-dock);
+  padding: 0;
+  margin-bottom: 24px;
+  
+  /* CRITICAL: Forces content to stay inside rounded corners */
+  overflow: hidden; 
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 2. Header Area */
+.schedule-view .full-exam-schedule-card .exam-full-header {
+  display: flex; 
+  align-items: center; 
+  gap: 16px; 
+  padding: 20px 24px; 
+  background: rgba(0,0,0,0.02); 
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+.schedule-view .full-exam-schedule-card .header-icon {
+  font-size: 24px; 
+  color: var(--accent-primary);
+  background: rgba(0, 122, 255, 0.1); 
+  padding: 10px; 
+  border-radius: 50%;
+}
+
+.schedule-view .full-exam-schedule-card h3 { 
+  font-size: 17px; font-weight: 700; margin: 0; color: var(--text-primary); 
+}
+
+.schedule-view .full-exam-schedule-card .exam-subtitle { 
+  font-size: 13px; color: var(--text-secondary); margin: 2px 0 0 0; 
+}
+
+/* --- TABLE CONTAINER --- */
+.schedule-view .full-exam-schedule-card .table-overflow { 
+  /* Removed side padding from container to let grid control it */
+  padding: 0 0 24px 0; 
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.schedule-view .full-exam-schedule-card .exam-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  display: block; 
+}
+
+/* 3. GRID LAYOUT (Tighter & Safer) */
+.schedule-view .full-exam-schedule-card .exam-table thead,
+.schedule-view .full-exam-schedule-card .exam-table tbody {
+  display: block;
+  width: 100%;
+}
+
+.schedule-view .full-exam-schedule-card .exam-table tr {
+  display: grid;
+  
+  /* FIXED: 80px Date + Rest. 'minmax(0, 1fr)' forces text wrapping */
+  grid-template-columns: 80px minmax(0, 1fr); 
+  
+  width: 100%;
+  box-sizing: border-box;
+  
+  /* Added Right Padding to stop text hitting the edge */
+  padding-right: 20px; 
+  padding-left: 20px;
+}
+
+/* 4. HEADER STYLING */
+.schedule-view .full-exam-schedule-card .exam-table th {
+  text-align: left;
+  font-size: 11px; 
+  font-weight: 700; 
+  color: var(--text-secondary); 
+  opacity: 0.7;
+  padding-bottom: 12px;
+  white-space: nowrap; 
+}
+
+/* Hide 3rd header */
+.schedule-view .full-exam-schedule-card .exam-table th:nth-child(3) { display: none; }
+
+/* 5. ROW STYLING */
+.schedule-view .full-exam-schedule-card .exam-table tbody tr {
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+  padding-top: 16px;
+  padding-bottom: 16px;
+  align-items: start;
+}
+.schedule-view .full-exam-schedule-card .exam-table tbody tr:last-child { border-bottom: none; }
+
+/* Cell 1: Date & Time */
+.schedule-view .full-exam-schedule-card .exam-table td:nth-child(1) {
+  grid-column: 1;
+  grid-row: 1 / 3; 
+  display: flex; 
+  flex-direction: column; 
+  gap: 6px;
+  padding: 0;
+}
+
+/* Cell 2: Subject */
+.schedule-view .full-exam-schedule-card .exam-table td:nth-child(2) {
+  grid-column: 2;
+  padding: 0 0 8px 16px; /* Gap from Date column */
+  
+  /* FORCE TEXT WRAPPING */
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  word-break: break-word;
+  hyphens: auto;
+}
+
+/* Cell 3: Portion (Below Subject) */
+.schedule-view .full-exam-schedule-card .exam-table td:nth-child(3) {
+  grid-column: 2;
+  padding: 0 0 0 16px;
+  text-align: left !important;
+}
+
+/* --- CONTENT STYLES --- */
+.schedule-view .full-exam-schedule-card .date-primary { 
+  font-size: 13px; font-weight: 700; color: var(--text-primary); display: block;
+  white-space: nowrap; 
+}
+
+.schedule-view .full-exam-schedule-card .time-subtext {
+  font-size: 10px; font-weight: 600; color: var(--text-secondary);
+  background: rgba(0,0,0,0.05); padding: 3px 8px; border-radius: 6px; width: fit-content;
+}
+
+.schedule-view .full-exam-schedule-card .course-code {
+  font-size: 10px; font-weight: 800; color: var(--accent-primary);
+  margin-bottom: 4px; display: block;
+}
+
+.schedule-view .full-exam-schedule-card .course-name {
+  font-size: 13px; font-weight: 600; color: var(--text-primary);
+  line-height: 1.4;
+  display: block;
+}
+
+.schedule-view .full-exam-schedule-card .portion-badge-pill {
+  font-size: 10px; font-weight: 600; color: var(--text-secondary);
+  background: rgba(0,0,0,0.04); 
+  border: 1px solid rgba(0,0,0,0.02);
+  padding: 4px 10px; border-radius: 6px;
+  display: inline-block;
+}
+
+.schedule-view .full-exam-schedule-card .highlight-today .date-primary { color: var(--accent-primary); }
+
+/* ==========================================================================
+   8. COUNSELORS & COORDINATORS (FIXED: Premium Styling for Existing HTML)
+   ========================================================================== */
+
+/* Wrapper Layout */
+.schedule-view .courses-directory-section, 
+.schedule-view .staff-info-section {
+  display: flex; 
+  flex-direction: column; 
+  gap: 20px;
+}
+
+/* 1. The Card Container */
+.schedule-view .info-card {
+  background: var(--bg-card);
+  border: var(--glass-border);
+  border-radius: 24px;
+  box-shadow: var(--shadow-dock);
+  padding: 24px; /* More padding */
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+/* Card Title (If using h3 inside info-card) */
+.schedule-view .info-card h3 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 0;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+/* 2. The List Wrapper */
+.schedule-view .info-list {
+  list-style: none; 
+  padding: 0; 
+  margin: 0;
+  display: flex; 
+  flex-direction: column; 
+  gap: 16px; /* increased gap between people */
+}
+
+/* 3. Individual List Items (Person Row) */
+.schedule-view .info-list li {
+  display: flex; 
+  align-items: center; /* Vertically center icon and text */
+  gap: 14px;
+  
+  /* Remove old border lines for a cleaner look, or keep subtle if preferred */
+  border-bottom: none; 
+  padding-bottom: 0;
+}
+
+/* 4. The Icon (Blue Circle Style) */
+.schedule-view .info-list svg {
+  font-size: 20px;
+  color: var(--accent-primary); /* Blue */
+  
+  /* The "Bubble" Effect */
+  background: rgba(0, 122, 255, 0.1); 
+  padding: 10px;
+  border-radius: 50%;
+  
+  flex-shrink: 0;
+}
+
+/* 5. Text Styling */
+
+/* Name Text */
+.schedule-view .coordinator-name,
+.schedule-view .info-list li span:not(.coordinator-name):not(.info-label) {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: block;
+}
+
+/* Role Label (e.g. "CHAIRPERSON") */
+.schedule-view .info-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+  display: block;
+}
+
+/* ==========================================================================
+   EXAM CARD (FIXED: Solid Blue, No Glow)
+   ========================================================================== */
+
+/* The Main Card Container */
+.schedule-view .exam-mini-card {
+  position: relative;
+  
+  /* Solid System Blue */
+  background: #007AFF; 
+  
+  /* Rounded Corners & Spacing */
+  border-radius: 28px; 
+  padding: 24px; 
+  margin-bottom: 24px;
+  
+  /* Text Color: Always White on Blue */
+  color: #FFFFFF; 
+  
+  /* REMOVED: box-shadow (No more glow) */
+  box-shadow: none;
+  
+  overflow: hidden;
+}
+
+/* "TODAY'S EXAM" Label */
+.schedule-view .exam-tag {
+  font-size: 11px; 
+  font-weight: 800; 
+  letter-spacing: 1.5px; 
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.8); 
+  margin-bottom: 12px;
+}
+
+/* Flex Layout: Icon + Text */
+.schedule-view .exam-content-flex {
+  display: flex; 
+  align-items: flex-start; 
+  gap: 16px;
+}
+
+/* The Trophy Icon */
+.schedule-view .exam-icon-large {
+  font-size: 32px; 
+  color: #FFFFFF;
+  opacity: 0.9;
+  margin-top: 2px; 
+}
+
+/* Text Wrapper */
+.schedule-view .exam-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+/* Title: "Cycle Test 1" */
+.schedule-view .exam-info h3 {
+  font-size: 20px; 
+  font-weight: 700; 
+  margin: 0; 
+  color: #FFFFFF;
+  line-height: 1.2;
+}
+
+/* Subject Code & Name */
+.schedule-view .exam-info p {
+  font-size: 14px; 
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9); 
+  margin: 0 0 12px 0; 
+  line-height: 1.4;
+}
+
+/* Bottom Row: Time & Unit Pills */
+.schedule-view .exam-meta {
+  display: flex; 
+  flex-wrap: wrap;
+  gap: 10px; 
+  margin-top: 4px;
+}
+
+/* The Pills themselves */
+.schedule-view .exam-meta span {
+  display: flex; 
+  align-items: center; 
+  gap: 6px; 
+  font-size: 13px; 
+  font-weight: 600; 
+  background: rgba(255, 255, 255, 0.2); 
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 6px 14px; 
+  border-radius: 20px;
+  color: #FFFFFF;
+}
+
+/* Ensure icons inside pills are white */
+.schedule-view .exam-meta span svg {
+  font-size: 14px;
+  opacity: 0.9;
+}
+/* ==========================================================================
+   CLASSES SUSPENDED CARD (Schedule Page)
+   ========================================================================== */
+
+.schedule-view .major-exam-notice {
+  /* 1. Card Container */
+  background: var(--bg-card);        /* Glass/Dark Grey */
+  border: var(--glass-border);       /* Subtle border */
+  border-radius: 24px;               /* Rounded corners */
+  box-shadow: var(--shadow-dock);    /* Floating shadow */
+  
+  /* 2. Layout */
+  display: flex;
+  align-items: center;
+  gap: 16px;                         /* Space between icon and text */
+  padding: 24px;
+  margin-bottom: 24px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* --- The Icon (Blue 'i' Circle) --- */
+.schedule-view .major-exam-notice svg {
+  font-size: 24px;                   /* Icon size */
+  color: var(--accent-primary);      /* System Blue */
+  
+  /* Circle Background */
+  background: rgba(0, 122, 255, 0.1); 
+  padding: 10px;
+  border-radius: 50%;
+  
+  flex-shrink: 0;                    /* Prevents squishing */
+}
+
+/* --- Text Wrapper --- */
+.schedule-view .major-exam-notice div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* --- Title: "Classes Suspended" --- */
+.schedule-view .notice-bold {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);        /* High contrast text */
+  margin: 0;
+}
+
+/* --- Subtitle: Reason --- */
+.schedule-view .notice-sub {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);      /* Grey text */
+  line-height: 1.4;
+  margin: 0;
+  opacity: 0.9;
+}
+
+/* ==========================================================================
+   7. ACADEMIC COURSES TABLE (FIXED: Left Edge Spacing)
+   ========================================================================== */
+
+/* 1. Scoped Wrapper for Courses Table */
+.schedule-view .courses-list-stacked {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed; 
+  margin-top: 16px; 
+}
+
+/* 2. HEADERS */
+.schedule-view .courses-list-stacked th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  
+  /* CHANGED: Left padding 8px -> 16px (Fixes the red line issue) */
+  padding: 0 8px 12px 16px; 
+  
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+  opacity: 0.8;
+}
+
+/* Width Allocation */
+.schedule-view .courses-list-stacked th:nth-child(1) { width: 58%; }
+.schedule-view .courses-list-stacked th:nth-child(2) { width: 42%; } 
+
+/* 3. ROWS & CELLS */
+.schedule-view .courses-list-stacked td {
+  /* CHANGED: Left padding 8px -> 16px */
+  padding: 18px 8px 18px 16px; 
+  
+  vertical-align: top; 
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+.schedule-view .courses-list-stacked tr:last-child td {
+  border-bottom: none;
+}
+
+/* 4. CONTENT STYLING */
+
+/* Column 1: Course Info */
+.schedule-view .cell-stacked-main {
+  /* Gap to prevent text touching the Faculty column */
+  padding-right: 12px; 
+}
+
+/* Column 2: Faculty Info */
+.schedule-view .cell-stacked-sub {
+  /* Keeps the second column tight so it doesn't shift too far */
+  padding-left: 8px;
+}
+
+/* Primary Text */
+.schedule-view .stacked-primary-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.5; 
+  margin-bottom: 6px; 
+  display: block;
+  white-space: normal;
+  word-wrap: break-word;
+}
+
+/* Secondary Text */
+.schedule-view .stacked-secondary-text {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 6px; 
+  opacity: 0.9;
+}
+
+.schedule-view .stacked-secondary-text svg {
+  font-size: 13px; 
+  color: var(--accent-primary); 
+  flex-shrink: 0;
+}
+
+
+/* ==========================================================================
+   ACADEMIC CALENDAR PAGE STYLES
+   ========================================================================== */
+
+/* --- 1. Base Container --- */
+.calendar-view {
+  width: 100%;
+  padding-top: 20px;
+  box-sizing: border-box;
+}
+
+.calendar-container {
+  padding: 0 24px 120px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* --- 2. Header --- */
+.calendar-view .page-header {
+  margin-bottom: 8px;
+}
+
+.calendar-view .page-title {
+  font-size: 28px; 
+  font-weight: 800; 
+  letter-spacing: -1px;
+  color: var(--text-primary);
+  /* Matches Schedule Gradient */
+  background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 150%);
+  -webkit-background-clip: text; 
+  -webkit-text-fill-color: transparent;
+  margin: 0 0 4px 0;
+}
+
+.calendar-view .page-subtitle {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* --- 3. TOP CHECKER GRID (Date Picker + Today's Result) --- */
+.calendar-checker-grid {
+  display: grid;
+  grid-template-columns: 1fr; /* Stacked on mobile */
+  gap: 16px;
+}
+
+/* Shared Card Style */
+.checker-card {
+  background: var(--bg-card);
+  border: var(--glass-border);
+  box-shadow: var(--shadow-dock);
+  border-radius: 24px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.input-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+/* A. DATE SELECTOR CARD */
+.checker-controls-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  
+  /* Inner Grey Pill container */
+  background: rgba(118, 118, 128, 0.08);
+  border-radius: 50px;
+  padding: 6px 6px 6px 20px;
+}
+
+.date-display-pill {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Round Blue Calendar Button */
+.calendar-trigger-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  border: none;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  /* CHANGED: Removed the glow shadow */
+  box-shadow: none; 
+  
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.calendar-trigger-btn:active {
+  transform: scale(0.92);
+}
+
+/* B. RESULTS CARD */
+.result-text-stack {
+  min-height: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+
+.no-event-text {
+  font-size: 14px;
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+/* Event Item inside Result Card */
+.checker-event-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  
+  /* FIXED: Changed from hard-coded white to subtle adaptive fill */
+  background: rgba(118, 118, 128, 0.08); 
+  
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(0,0,0,0.03);
+}
+
+.event-indicator-line {
+  width: 4px;
+  height: 32px;
+  background: var(--accent-primary);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.event-title-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.event-time-text {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* --- 4. MONTHLY GRID SECTION --- */
+.grid-view-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.section-heading {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+/* Navigation (FIXED: Fused Pill with Segmented Buttons) */
+.calendar-view .table-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  
+  /* The Main Pill Track */
+  background: var(--bg-card);
+  border: var(--glass-border);
+  box-shadow: var(--shadow-dock);
+  border-radius: 50px; 
+  
+  padding: 6px; /* Space for inner pills */
+  margin-bottom: 16px;
+}
+
+/* The Month Display (Center Text) */
+.calendar-view .current-month-display {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--text-primary);
+  flex: 1;
+  text-align: center;
+}
+
+/* The Segmented Buttons (Prev/Next) */
+.calendar-view .nav-btn {
+  /* Inner Pill Style */
+  background: rgba(118, 118, 128, 0.1); 
+  border: none;
+  border-radius: 40px;
+  
+  padding: 8px 16px;
+  min-width: 70px;
+  
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-primary);
+  
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Press Animation */
+.calendar-view .nav-btn:active {
+  background: rgba(118, 118, 128, 0.2);
+  transform: scale(0.95);
+}
+
+/* Optional: Add hover state for desktop users */
+@media (padding-bottom: 24px) {
+  .calendar-view .nav-btn:hover {
+    background: rgba(118, 118, 128, 0.15);
+  }
+}
+
+/* TABLE WRAPPER */
+.table-wrapper {
+  background: var(--bg-card);
+  border: var(--glass-border);
+  box-shadow: var(--shadow-dock);
+  border-radius: 24px;
+  overflow: hidden;
+  padding: 0 0 12px 0;
+}
+
+.loading-shimmer {
+  padding: 40px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+/* THE TABLE */
+.calendar-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.calendar-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  background: rgba(0,0,0,0.02);
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+.calendar-table td {
+  padding: 16px 20px;
+  vertical-align: top;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+.calendar-table tr:last-child td { border-bottom: none; }
+
+/* Highlight "Today" Row */
+.calendar-table tr.row-today {
+  background: rgba(0, 122, 255, 0.04);
+}
+.calendar-table tr.row-today .day-label {
+  color: var(--accent-primary);
+}
+
+/* Column 1: Date Stack */
+.cell-date-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.day-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.date-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* Column 2: Events Stack */
+.event-info-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.event-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+.event-time {
+  font-size: 11px;
+  color: var(--text-secondary);
+  background: rgba(0,0,0,0.05);
+  padding: 2px 6px;
+  border-radius: 4px;
+  width: fit-content;
+}
+
+.empty-row td {
+  text-align: center;
+  color: var(--text-secondary);
+  font-style: italic;
+  padding: 40px 20px;
+}
+
+/* --- 5. LIVE FEED & DOWNLOAD --- */
+.live-feed-section,
+.download-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Download Card */
+.download-section {
+  background: var(--bg-card);
+  border: var(--glass-border);
+  box-shadow: var(--shadow-dock);
+  border-radius: 24px;
+  padding: 24px;
+  text-align: center;
+  align-items: center;
+}
+
+.download-text {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.5;
+  max-width: 80%;
+}
+
+.download-btn {
+  background: var(--accent-primary);
+  color: white;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 12px 24px;
+  border-radius: 30px;
+  box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
+  transition: transform 0.2s;
+  display: inline-block;
+}
+
+.download-btn:active {
+  transform: scale(0.95);
+}
+
+
+/* ==========================================================================
+   SETTINGS PAGE STYLES (iOS Style Match)
+   ========================================================================== */
+
+/* --- 1. Base Layout Container --- */
+.settings-view-dead-end {
+  width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+  
+  /* FIXED: Increased padding to clear top buttons/notch */
+  padding-top: 80px; 
+  
+  /* Bottom padding ensures content isn't hidden behind the dock */
+  padding-bottom: 120px; 
+  position: relative;
+  background-color: transparent; 
+}
+
+
+/* --- 2. Header Section --- */
+.settings-top-nav-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 24px;
+  margin-bottom: 24px;
+  position: relative;
+}
+
+/* Page Title (Matches Home & Schedule Gradient Titles) */
+.settings-label-main {
+  font-size: 34px; /* iOS Large Title standard */
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--text-primary);
+  
+  /* Gradient Text Effect */
+  background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 150%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  
+  margin: 0;
+  padding-top: 10px; /* Breathing room from status bar area */
+}
+
+/* --- 3. Segmented Control Tabs (The "Shifter") --- */
+/* Matches .view-switcher-tabs from Schedule Page */
+.shifter-group-left {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  
+  /* The "Track" - Subtle Grey/Glass */
+  background: rgba(118, 118, 128, 0.12); 
+  padding: 4px;
+  border-radius: 50px; /* Fully rounded pill */
+  width: 100%;
+  box-sizing: border-box;
+  
+  /* Optional: stick to top when scrolling */
+  /* position: sticky; top: 10px; z-index: 50; backdrop-filter: blur(10px); */
+}
+
+.shifter-item {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 8px 0;
+  border-radius: 40px;
+  
+  /* Typography */
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary); /* Inactive state */
+  
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Icon adjustment */
+.shifter-item svg {
+  font-size: 16px;
+  margin-bottom: 1px;
+}
+
+/* --- 3. Segmented Control Tabs (The "Shifter") --- */
+.shifter-group-left {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  
+  /* FIXED: Matches Schedule Page Track logic */
+  background: rgba(118, 118, 128, 0.2); 
+  
+  /* REDUCED: Made the outer gap smaller (was 4px) */
+  padding: 4px; 
+  
+  border-radius: 50px; 
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.shifter-item {
+  flex: 1;
+  border: none;
+  background: transparent;
+  
+  /* REDUCED: Made the button height smaller (was 8px 0) */
+  padding: 6px 0; 
+  
+  border-radius: 40px;
+  
+  font-family: inherit;
+  /* ADJUSTED: Slightly smaller text to match new size */
+  font-size: 12.5px; 
+  font-weight: 600;
+  
+  /* USE VARIABLE: Auto-switches text color */
+  color: var(--text-secondary); 
+  
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ACTIVE STATE (Variables Only - No Hardcoding) */
+.shifter-item.active {
+  /* USE VARIABLE: Turns White (Light) or Dark Grey (Dark) automatically */
+  background: var(--bg-card); 
+  
+  /* USE VARIABLE: Turns Blue automatically */
+  color: var(--accent-primary); 
+  
+  /* Match Schedule Page Shadow */
+  box-shadow: 0 3px 8px rgba(0,0,0,0.12), 0 3px 1px rgba(0,0,0,0.04);
+}
+
+.shifter-item:active {
+  transform: scale(0.96);
+  opacity: 0.8;
+}
+/* Touch Feedback */
+.shifter-item:active {
+  transform: scale(0.96);
+  opacity: 0.8;
+}
+
+/* --- 4. Main Content Area --- */
+.settings-content-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 0 24px;
+  
+  /* Animation for tab switching */
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* --- 5. Theme Toggle Positioning --- */
+/* Assuming ThemeToggle is a direct child, we float it top-right */
+.settings-view-dead-end > :first-child {
+  /* This targets the ThemeToggle if it's the first element */
+  /* Or specifically target the class if you know it */
+}
+
+/* If ThemeToggle has a wrapper class, use this: */
+.theme-toggle-wrapper {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 50;
+}
+
+/* ==========================================================================
+   SHARED CARD STYLES FOR SETTINGS CONTENT
+   (Apply these classes to your PersonalInfo/Security components)
+   ========================================================================== */
+
+/* Standard Settings Card (iOS Grouped Style) */
+.settings-card {
+  background: var(--bg-card);
+  border: var(--glass-border);
+  box-shadow: var(--shadow-dock);
+  border-radius: 20px;
+  padding: 0; /* iOS lists usually handle padding inside rows */
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+  transition: background 0.2s;
+}
+
+.settings-row:last-child {
+  border-bottom: none;
+}
+
+.settings-row:active {
+  background: var(--bg-nav-selection);
+}
+
+.settings-row-label {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.settings-row-value {
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+
+/* Animation Keyframe (Reuse from mobile.css) */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+
+
+/* ==========================================================================
+   PERSONAL INFO SETTINGS (iOS 26 PILL THEME MATCH)
+   ========================================================================== */
+
+/* Wrapper */
+.settings-section-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-bottom: 40px;
+}
+
+/* --- 1. PROFILE PHOTO (Unchanged - Already Good) --- */
+.profile-photo-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 0 20px 0;
+}
+
+.settings-avatar {
+  width: 100px; height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid var(--bg-card);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+}
+
+.sync-btn {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg-button-secondary);
+  color: var(--accent-primary);
+  border: none;
+  padding: 10px 20px; /* Larger tap area */
+  border-radius: 50px; /* PILL SHAPE */
+  font-size: 13px; font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.sync-btn:active { transform: scale(0.96); }
+
+/* --- 2. READ MODE ROWS (Clean & Aligned) --- */
+.settings-row {
+  display: flex;
+  flex-wrap: wrap; /* Allows Edit Mode to break to next line */
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0; /* Vertical spacing */
+  border-bottom: 1px solid rgba(120, 120, 128, 0.1);
+}
+.settings-row:last-child { border-bottom: none; }
+
+/* LABEL */
+.settings-row label {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  width: 140px;
+  flex-shrink: 0;
+}
+.settings-row label svg { font-size: 18px; color: var(--accent-primary); }
+
+/* DISPLAY VALUE */
+.input-group {
+  flex: 1;
+  display: flex; align-items: center; justify-content: flex-end;
+  gap: 12px;
+  text-align: right;
+}
+.display-text {
+  font-size: 15px; font-weight: 500;
+  color: var(--text-primary);
+  max-width: 180px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* EDIT ICON */
+.edit-icon-btn {
+  background: var(--bg-button-secondary); /* Subtle bubble */
+  color: var(--accent-primary);
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: none; cursor: pointer;
+  transition: transform 0.2s;
+}
+.edit-icon-btn:active { transform: scale(0.9); }
+
+/* --- 3. EDIT MODE (THE PILL THEME OVERHAUL) --- */
+.edit-mode-group {
+  width: 100%;
+  margin-top: 16px; /* Spacing from label */
+  display: flex; flex-direction: column; gap: 12px;
+  animation: pillPopIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* PILL INPUT STYLING (Matches Login Page) */
+.settings-input, 
+.edit-mode-group select, 
+.edit-mode-group input[type="date"],
+.edit-mode-group input[type="url"],
+.edit-mode-group input[type="text"] {
+  width: 100%;
+  height: 50px; /* Taller for Pill Shape */
+  
+  background: var(--bg-button-secondary);
+  color: var(--text-primary);
+  
+  border: 1px solid transparent; /* Prepare for focus border */
+  border-radius: 50px; /* FULL PILL RADIUS */
+  
+  padding: 0 24px; /* Deep side padding */
+  font-family: inherit; font-size: 15px; font-weight: 500;
+  
+  outline: none; appearance: none;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+/* Focus State */
+.settings-input:focus,
+.edit-mode-group select:focus,
+.edit-mode-group input:focus {
+  background: var(--bg-card);
+  border-color: var(--accent-primary);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05); /* Gentle lift */
+}
+
+/* Placeholder Fix */
+::placeholder { color: var(--text-secondary); opacity: 0.6; }
+
+/* --- 4. PHONE INPUT PILL OVERRIDES --- */
+.phone-input-container { width: 100% !important; }
+
+.phone-input-field {
+  width: 100% !important;
+  height: 50px !important; /* Match Pill Height */
+  
+  background: var(--bg-button-secondary) !important;
+  border: 1px solid transparent !important;
+  border-radius: 50px !important; /* FORCE PILL */
+  
+  color: var(--text-primary) !important;
+  font-family: inherit !important; font-size: 15px !important;
+  padding-left: 58px !important; /* Space for flag */
+}
+
+.react-tel-input .flag-dropdown {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 50px 0 0 50px !important; /* Rounded Left Side */
+  padding-left: 12px !important;
+}
+
+.react-tel-input .selected-flag { 
+  background: transparent !important; 
+  width: 46px !important;
+}
+
+/* --- 5. ACTION BUTTONS (Pill Shaped) --- */
+.action-btns { display: flex; gap: 10px; margin-top: 6px; }
+
+.save-btn, .cancel-btn {
+  flex: 1;
+  height: 44px;
+  border-radius: 50px; /* FULL PILL */
+  border: none;
+  font-size: 14px; font-weight: 700;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.1s;
+}
+
+.save-btn {
+  background: var(--accent-primary);
+  color: #FFF;
+  box-shadow: 0 4px 10px rgba(0, 122, 255, 0.2);
+}
+
+.cancel-btn {
+  background: var(--bg-button-secondary);
+  color: var(--text-secondary);
+}
+
+.save-btn:active, .cancel-btn:active { transform: scale(0.96); }
+
+/* --- 6. HIERARCHY SELECT STACK --- */
+.hierarchy-stack { gap: 10px; }
+.hierarchy-stack select {
+  /* Add custom arrow */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%239CA3AF'%3E%3Cpath stroke-width='2.5' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 20px center; /* Moved inward due to pill shape */
+  background-size: 14px;
+}
+
+/* Animation */
+@keyframes pillPopIn {
+  0% { opacity: 0; transform: scale(0.95); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+
+/* CSS BLOKER KLOSING */
 }
