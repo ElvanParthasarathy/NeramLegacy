@@ -87,11 +87,41 @@ const Schedule = ({ globalData, userProfile, activeProfile }) => {
     }
   }, [currentDate, globalData]);
 
-  const getPeriodDetails = (code) => {
-    if (!code) return { name: "", faculty: "", code: "" };
-    const pureCode = code.split(" ")[0].trim();
-    const course = masterData.courses?.find((c) => c.code === pureCode);
-    return course || { name: code, faculty: "", code };
+  // --- UPDATED: SMART COURSE RESOLVER ---
+  const getPeriodDetails = (cellContent) => {
+    // 1. Safety Check
+    if (!cellContent || !masterData.courses) return { name: "", faculty: "", code: "" };
+
+    // 2. Handle Split Courses (e.g., "22EC601 A1 / 22EC602 A2")
+    if (cellContent.includes("/")) {
+      const parts = cellContent.split("/"); 
+      
+      const results = parts.map(part => {
+        const trimmedPart = part.trim();
+        // Takes "22EC601 A1", splits by space, keeps "22EC601"
+        const pureCode = trimmedPart.split(" ")[0]; 
+        
+        const course = masterData.courses.find(c => c.code === pureCode);
+        
+        return course 
+          ? { name: course.name, faculty: course.faculty }
+          : { name: trimmedPart, faculty: "" }; 
+      });
+
+      return {
+        // Join the results nicely with slashes
+        name: results.map(r => r.name).join(" / "),
+        faculty: results.map(r => r.faculty).join(" / "),
+        code: cellContent // Keep the original text (e.g., "Code A / Code B")
+      };
+    }
+
+    // 3. Handle Normal Single Courses
+    const pureCode = cellContent.split(" ")[0].trim();
+    const course = masterData.courses.find((c) => c.code === pureCode);
+    return course 
+      ? { ...course, code: cellContent } 
+      : { name: cellContent, faculty: "", code: cellContent };
   };
 
   if (isSyncing && (!masterData.courses || masterData.courses.length === 0)) {
