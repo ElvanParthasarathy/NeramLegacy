@@ -8,8 +8,9 @@ import {
   RiCalendarEventLine,
   RiTrophyLine,
   RiShieldUserLine,
-  RiComputerLine, // Icon for the blocker
-  RiArrowLeftLine // Icon for the back button
+  RiComputerLine, 
+  RiArrowLeftLine,
+  RiFlagLine // <--- ADD THIS HERE
 } from 'react-icons/ri';
 
 // Import sub-components
@@ -19,6 +20,7 @@ import ScheduleManager from './admins/ScheduleManager';
 import CalendarManager from './admins/CalendarManager';
 import ExamManager from './admins/ExamManager';
 import AdminRoleManager from './admins/AdminRoleManager';
+import EventManager from './admins/EventManager'; // Add this line
 
 const AdminPanel = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -116,6 +118,12 @@ const AdminPanel = () => {
                 <RiTrophyLine /> Exams
               </button>
               <button 
+                className={`shifter-item ${activeModule === 'events' ? 'active' : ''}`} 
+                onClick={() => handleModuleChange('events')}
+              >
+                <RiFlagLine /> Events
+              </button>
+              <button 
                 className={`shifter-item ${activeModule === 'calendar' ? 'active' : ''}`} 
                 onClick={() => handleModuleChange('calendar')}
               >
@@ -133,6 +141,7 @@ const AdminPanel = () => {
         {activeModule === 'roles' && <AdminRoleManager />} 
         {activeModule === 'schedules' && <ScheduleManager />}
         {activeModule === 'exams' && <ExamManager />}
+        {activeModule === 'events' && <EventManager />}
         {activeModule === 'calendar' && <CalendarManager />}
       </main>
     </div>

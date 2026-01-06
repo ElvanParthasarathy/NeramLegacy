@@ -1,6 +1,6 @@
 import React, { useState, useEffect, forwardRef } from "react";
 import { db } from "../firebase"; 
-import { ref, update } from "firebase/database";
+import { ref, update, onValue } from "firebase/database";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { 
@@ -116,6 +116,39 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
     setScheduleStatus(resolvedStatus);
 
   }, [currentDate, allCalendar, masterData, todayStr]);
+
+  // --- NEW: FETCH SECTION-SPECIFIC EVENTS ---
+  useEffect(() => {
+    // Only run if we have a valid section and date
+    if (activeProfile?.section && todayStr) {
+      const { batch, department, section } = activeProfile;
+      // 1. Point to the specific section's event path
+      const sectionEventsRef = ref(db, `events/${batch}/${department}/${section}`);
+      
+      const unsub = onValue(sectionEventsRef, (snap) => {
+        const data = snap.val() || [];
+        const sectionEvents = Array.isArray(data) ? data : Object.values(data);
+        
+        // 2. Filter for TODAY's events
+        const todaysSpecialEvents = sectionEvents.filter(e => e.date === todayStr);
+        
+        if (todaysSpecialEvents.length > 0) {
+          // 3. Merge with existing calendar events
+          setTodayEvents(prev => {
+            const combined = [...prev, ...todaysSpecialEvents];
+            // Remove duplicates based on ID or Title
+            return Array.from(new Map(combined.map(item => [item.id || item.title, item])).values());
+          });
+        }
+      });
+
+      return () => unsub();
+    }
+  }, [activeProfile, todayStr]);
+  
+  // --- DETECT SPECIAL EVENTS ---
+  const fullDayEvent = todayEvents.find(e => e.type === "FullDay");
+  const halfDayEvent = todayEvents.find(e => e.type === "HalfDay");
 
   // --- DATABASE UPDATE ACTIONS ---
   const handleSaveNote = async () => {
@@ -235,6 +268,7 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
         </section>
 
         {/* Dynamic Schedule Section */}
+        {/* Dynamic Schedule Section */}
         <section className="timetable-section">
           <div className="section-header-row" style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'10px'}}>
              <h2 className="section-title" style={{marginBottom:0}}>Schedule</h2>
@@ -243,59 +277,113 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
 
           {isSyncing ? <div className="loading-shimmer">Synchronizing...</div> : (
             <>
-              {activeExamToday && (
-                <div className={`exam-mini-card ${activeExamToday.type.includes('CT') ? 'cycle' : 'major'}`}>
-                  <div className="exam-tag">TODAY'S EXAM</div>
-                  <div className="exam-content-flex">
-                    <RiTrophyLine className="exam-icon-large" />
-                    <div className="exam-info">
-                      <h3>{activeExamToday.title}</h3>
-                      <p><strong>{activeExamToday.todaySub.code}</strong>: {getSubjectName(activeExamToday.todaySub.code)}</p>
-                      <div className="exam-meta">
-                        <span><RiTimeLine /> {activeExamToday.todaySub.startTime} - {activeExamToday.todaySub.endTime}</span>
-                        <span className="portion-tag"><RiFilePaperLine /> {activeExamToday.todaySub.portion}</span>
+              {/* --- 1. FULL DAY EVENT (Highest Priority) --- */}
+              {/* Shows Card + Suspended Notice (Just like a Major Exam) */}
+              {fullDayEvent ? (
+                <>
+                  {/* Part A: The Event Card */}
+                  <div className="exam-mini-card major"> {/* Use 'cycle' here if you want Blue color */}
+                    <div className="exam-tag">TODAY'S EVENT</div>
+                    <div className="exam-content-flex">
+                      <RiCalendarEventLine className="exam-icon-large" />
+                      <div className="exam-info">
+                        <h3>{fullDayEvent.title}</h3>
+                        <p>{fullDayEvent.description || "Full Day Event"}</p>
+                        <div className="exam-meta">
+                          <span><RiTimeLine /> Full Day</span>
+                          <span className="portion-tag"><RiInformationLine /> No Classes</span>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              )}
 
-              {(!activeExamPeriod || activeExamPeriod.type.includes('CT')) ? (
-                dayOrder && masterData.timetable?.[dayOrder] ? (
-                  <div className="table-overflow">
-                    <table className="schedule-table">
-                      <thead><tr><th>#</th><th>Course Details</th><th>Faculty</th></tr></thead>
-                      <tbody>
-                        {masterData.timetable[dayOrder].map((code, index) => {
-                          const { name, faculty } = getPeriodDetails(code);
-                          return (
-                            <tr key={index}>
-                              <td className="cell-hour">{index + 1}</td>
-                              <td className="cell-course">
-                                <div className="course-code">{code}</div>
-                                <div className="course-name">{name}</div>
-                              </td>
-                              <td className="cell-faculty">{faculty}</td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
+                  {/* Part B: The Suspended Notice */}
+                  <div className="major-exam-notice">
+                    <RiInformationLine />
+                    <div>
+                      <p className="notice-bold">Classes Suspended</p>
+                      <p className="notice-sub">Day reserved for {fullDayEvent.title}.</p>
+                    </div>
                   </div>
-                ) : (
-                  <div className="no-classes-msg">
-                    No classes scheduled.<br/>
-                    <span style={{fontSize:'0.9em', opacity:0.8}}>({scheduleStatus})</span>
-                  </div>
-                )
+                </>
               ) : (
-                <div className="major-exam-notice">
-                  <RiInformationLine />
-                  <div>
-                    <p className="notice-bold">Classes Suspended</p>
-                    <p className="notice-sub">Suspended for {activeExamPeriod.title}.</p>
-                  </div>
-                </div>
+                /* --- 2. REGULAR / EXAM / HALF DAY VIEW --- */
+                <>
+                  {/* A. TODAY'S EXAM CARD (Existing) */}
+                  {activeExamToday && (
+                    <div className={`exam-mini-card ${activeExamToday.type.includes('CT') ? 'cycle' : 'major'}`}>
+                      <div className="exam-tag">TODAY'S EXAM</div>
+                      <div className="exam-content-flex">
+                        <RiTrophyLine className="exam-icon-large" />
+                        <div className="exam-info">
+                          <h3>{activeExamToday.title}</h3>
+                          <p><strong>{activeExamToday.todaySub.code}</strong>: {getSubjectName(activeExamToday.todaySub.code)}</p>
+                          <div className="exam-meta">
+                            <span><RiTimeLine /> {activeExamToday.todaySub.startTime} - {activeExamToday.todaySub.endTime}</span>
+                            <span className="portion-tag"><RiFilePaperLine /> {activeExamToday.todaySub.portion}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* B. HALF DAY EVENT CARD (Existing) */}
+                  {halfDayEvent && !activeExamToday && (
+                    <div className="exam-mini-card cycle">
+                      <div className="exam-tag">SPECIAL EVENT</div>
+                      <div className="exam-content-flex">
+                        <RiCalendarEventLine className="exam-icon-large" />
+                        <div className="exam-info">
+                          <h3>{halfDayEvent.title}</h3>
+                          <p>{halfDayEvent.description || "Special Session"}</p>
+                          <div className="exam-meta">
+                            <span><RiTimeLine /> {halfDayEvent.startTime || "09:00"} - {halfDayEvent.endTime || "12:00"}</span>
+                            <span className="portion-tag"><RiInformationLine /> Event</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* C. TIMETABLE vs MAJOR EXAM SUSPENSION (Existing) */}
+                  {(!activeExamPeriod || activeExamPeriod.type.includes('CT')) ? (
+                    dayOrder && masterData.timetable?.[dayOrder] ? (
+                      <div className="table-overflow">
+                        <table className="schedule-table">
+                          <thead><tr><th>#</th><th>Course Details</th><th>Faculty</th></tr></thead>
+                          <tbody>
+                            {masterData.timetable[dayOrder].map((code, index) => {
+                              const { name, faculty } = getPeriodDetails(code);
+                              return (
+                                <tr key={index}>
+                                  <td className="cell-hour">{index + 1}</td>
+                                  <td className="cell-course">
+                                    <div className="course-code">{code}</div>
+                                    <div className="course-name">{name}</div>
+                                  </td>
+                                  <td className="cell-faculty">{faculty}</td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    ) : (
+                      <div className="no-classes-msg">
+                        No classes scheduled.<br/>
+                        <span style={{fontSize:'0.9em', opacity:0.8}}>({scheduleStatus})</span>
+                      </div>
+                    )
+                  ) : (
+                    <div className="major-exam-notice">
+                      <RiInformationLine />
+                      <div>
+                        <p className="notice-bold">Classes Suspended</p>
+                        <p className="notice-sub">Suspended for {activeExamPeriod.title}.</p>
+                      </div>
+                    </div>
+                  )}
+                </>
               )}
             </>
           )}
