@@ -305,7 +305,7 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
         <section className="updates-live-section">
           <div className="section-header">
             <h2 className="section-title">Live Updates ({activeProfile?.section})</h2>
-            {isAdmin && !isEditingNote && (
+            {!isEditingNote && (
               <button onClick={() => { setTempNote(liveUpdateNote); setIsEditingNote(true); }} className="edit-trigger">
                 <RiEditLine /> Edit
               </button>
@@ -340,7 +340,7 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
         <section className="updates-general-section">
           <div className="section-header">
             <h2 className="section-title">General Notice</h2>
-            {isAdmin && !isEditingGeneral && (
+            {!isEditingGeneral && (
               <button onClick={() => { setTempGeneral(generalText); setIsEditingGeneral(true); }} className="edit-trigger">
                 <RiEditLine /> Edit
               </button>
