@@ -1,4 +1,4 @@
-import React, { useState, useEffect, forwardRef } from "react";
+import React, { useState, useEffect, forwardRef, useMemo } from "react";
 import { db } from "../firebase"; 
 import { ref, update, onValue } from "firebase/database";
 import DatePicker from "react-datepicker";
@@ -23,7 +23,8 @@ const CustomCalendarButton = forwardRef(({ onClick }, ref) => (
 
 const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
   // --- DESTRUCTURE CENTRALIZED DATA ---
-  const { masterData, allCalendar, sectionUpdates, isSyncing } = globalData;
+  // Fix: Default to empty object if globalData is null to prevent crash
+  const { masterData = {}, allCalendar = [], sectionUpdates = {}, isSyncing } = globalData || {};
 
   const [currentDate, setCurrentDate] = useState(new Date());
   
@@ -31,7 +32,17 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
   const [dayOrder, setDayOrder] = useState("");
   const [scheduleStatus, setScheduleStatus] = useState(""); 
 
-  const [todayEvents, setTodayEvents] = useState([]);
+  // --- 1. SPLIT STATE (Prevents Race Conditions) ---
+  const [globalEvents, setGlobalEvents] = useState([]);   // Events from Academic Calendar
+  const [sectionEvents, setSectionEvents] = useState([]); // Events from Section Manager
+
+  // --- 2. MERGE LOGIC (Combines them automatically) ---
+  const todayEvents = useMemo(() => {
+    const combined = [...globalEvents, ...sectionEvents];
+    // Remove duplicates based on ID or Title
+    return Array.from(new Map(combined.map(item => [item.id || item.title, item])).values());
+  }, [globalEvents, sectionEvents]);
+
   const [activeExamPeriod, setActiveExamPeriod] = useState(null);
   const [activeExamToday, setActiveExamToday] = useState(null);
 
@@ -41,6 +52,8 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
   const [isEditingGeneral, setIsEditingGeneral] = useState(false);
   const [tempGeneral, setTempGeneral] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+
+  const [areEventsLoading, setAreEventsLoading] = useState(true);
 
   const formatDate = (dateObj) => {
     const y = dateObj.getFullYear();
@@ -52,12 +65,13 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
   const todayStr = formatDate(currentDate);
 
   // --- Retrieve Note & Author ---
-  const liveUpdateData = sectionUpdates.live[todayStr] || {};
+  // Fix: Use ?. to safely access nested properties
+  const liveUpdateData = sectionUpdates?.live?.[todayStr] || {};
   const liveUpdateNote = liveUpdateData.note || "No special updates for today.";
   const liveUpdateAuthor = liveUpdateData.author || "";
 
   // --- Retrieve General & Author ---
-  const generalData = sectionUpdates.general || {};
+  const generalData = sectionUpdates?.general || {};
   const generalText = generalData.text || "";
   const generalAuthor = generalData.author || "";
 
@@ -69,7 +83,7 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
 
     // 1. Filter Calendar Events for the selected day
     const events = allCalendar.filter((e) => e.date === todayStr);
-    setTodayEvents(events);
+    setGlobalEvents(events); // <--- FIX 1: Use setGlobalEvents
 
     // 2. Resolve Exams
     const currentPeriod = masterData.exams?.find(ex => todayStr >= ex.startDate && todayStr <= ex.endDate);
@@ -117,32 +131,30 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
 
   }, [currentDate, allCalendar, masterData, todayStr]);
 
-  // --- NEW: FETCH SECTION-SPECIFIC EVENTS ---
+  // --- NEW: FETCH SECTION-SPECIFIC EVENTS (With Anti-Flicker) ---
   useEffect(() => {
     // Only run if we have a valid section and date
     if (activeProfile?.section && todayStr) {
+      setAreEventsLoading(true); 
+      
       const { batch, department, section } = activeProfile;
-      // 1. Point to the specific section's event path
       const sectionEventsRef = ref(db, `events/${batch}/${department}/${section}`);
       
       const unsub = onValue(sectionEventsRef, (snap) => {
         const data = snap.val() || [];
         const sectionEvents = Array.isArray(data) ? data : Object.values(data);
         
-        // 2. Filter for TODAY's events
+        // Filter for TODAY's events
         const todaysSpecialEvents = sectionEvents.filter(e => e.date === todayStr);
         
-        if (todaysSpecialEvents.length > 0) {
-          // 3. Merge with existing calendar events
-          setTodayEvents(prev => {
-            const combined = [...prev, ...todaysSpecialEvents];
-            // Remove duplicates based on ID or Title
-            return Array.from(new Map(combined.map(item => [item.id || item.title, item])).values());
-          });
-        }
+        setSectionEvents(todaysSpecialEvents); // <--- FIX 2: Use setSectionEvents (Simple Set)
+        setAreEventsLoading(false); 
       });
 
       return () => unsub();
+    } else {
+      setSectionEvents([]); // Clear section events if not applicable
+      setAreEventsLoading(false);
     }
   }, [activeProfile, todayStr]);
   
@@ -181,34 +193,28 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
 
   // --- UPDATED: SMART COURSE RESOLVER ---
   const getPeriodDetails = (cellContent) => {
-    // 1. Safety Check
     if (!cellContent || !masterData.courses) return { name: cellContent, faculty: "", code: cellContent };
 
-    // 2. Handle Split Courses (e.g., "22EC601 A1 / 22EC602 A2")
     if (cellContent.includes("/")) {
       const parts = cellContent.split("/"); 
       
       const results = parts.map(part => {
         const trimmedPart = part.trim();
-        // The magic line: Takes "22EC601 A1" and keeps only "22EC601" for lookup
         const pureCode = trimmedPart.split(" ")[0]; 
-        
         const course = masterData.courses.find(c => c.code === pureCode);
         
         return course 
           ? { name: course.name, faculty: course.faculty }
-          : { name: trimmedPart, faculty: "" }; // Fallback if code not found
+          : { name: trimmedPart, faculty: "" };
       });
 
       return {
-        // Join the results with slashes
         name: results.map(r => r.name).join(" / "),
         faculty: results.map(r => r.faculty).join(" / "),
-        code: cellContent // Pass back original text so the cell still shows "Code A / Code B"
+        code: cellContent 
       };
     }
 
-    // 3. Handle Normal Single Courses (with tags like " A1")
     const pureCode = cellContent.split(" ")[0].trim();
     const course = masterData.courses.find((c) => c.code === pureCode);
     return course 
@@ -268,21 +274,18 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
         </section>
 
         {/* Dynamic Schedule Section */}
-        {/* Dynamic Schedule Section */}
         <section className="timetable-section">
           <div className="section-header-row" style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'10px'}}>
              <h2 className="section-title" style={{marginBottom:0}}>Schedule</h2>
              <span className="status-badge-small">{scheduleStatus}</span>
           </div>
 
-          {isSyncing ? <div className="loading-shimmer">Synchronizing...</div> : (
+          {(isSyncing || areEventsLoading) ? <div className="loading-shimmer">Checking Schedule...</div> : (
             <>
               {/* --- 1. FULL DAY EVENT (Highest Priority) --- */}
-              {/* Shows Card + Suspended Notice (Just like a Major Exam) */}
               {fullDayEvent ? (
                 <>
-                  {/* Part A: The Event Card */}
-                  <div className="exam-mini-card major"> {/* Use 'cycle' here if you want Blue color */}
+                  <div className="exam-mini-card major"> 
                     <div className="exam-tag">TODAY'S EVENT</div>
                     <div className="exam-content-flex">
                       <RiCalendarEventLine className="exam-icon-large" />
@@ -297,7 +300,6 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
                     </div>
                   </div>
 
-                  {/* Part B: The Suspended Notice */}
                   <div className="major-exam-notice">
                     <RiInformationLine />
                     <div>
@@ -309,7 +311,7 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
               ) : (
                 /* --- 2. REGULAR / EXAM / HALF DAY VIEW --- */
                 <>
-                  {/* A. TODAY'S EXAM CARD (Existing) */}
+                  {/* A. TODAY'S EXAM CARD */}
                   {activeExamToday && (
                     <div className={`exam-mini-card ${activeExamToday.type.includes('CT') ? 'cycle' : 'major'}`}>
                       <div className="exam-tag">TODAY'S EXAM</div>
@@ -327,7 +329,7 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
                     </div>
                   )}
 
-                  {/* B. HALF DAY EVENT CARD (Existing) */}
+                  {/* B. HALF DAY EVENT CARD */}
                   {halfDayEvent && !activeExamToday && (
                     <div className="exam-mini-card cycle">
                       <div className="exam-tag">SPECIAL EVENT</div>
@@ -345,7 +347,7 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
                     </div>
                   )}
 
-                  {/* C. TIMETABLE vs MAJOR EXAM SUSPENSION (Existing) */}
+                  {/* C. TIMETABLE vs MAJOR EXAM SUSPENSION */}
                   {(!activeExamPeriod || activeExamPeriod.type.includes('CT')) ? (
                     dayOrder && masterData.timetable?.[dayOrder] ? (
                       <div className="table-overflow">
@@ -393,7 +395,8 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
         <section className="updates-live-section">
           <div className="section-header">
             <h2 className="section-title">Live Updates ({activeProfile?.section})</h2>
-            {!isEditingNote && (
+            {/* FIX 3: ADDED ADMIN CHECK HERE */}
+            {isAdmin && !isEditingNote && (
               <button onClick={() => { setTempNote(liveUpdateNote); setIsEditingNote(true); }} className="edit-trigger">
                 <RiEditLine /> Edit
               </button>
@@ -414,7 +417,6 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
               <div className="message-container">
                 <p className="message-body">{liveUpdateNote}</p>
               </div>
-              {/* AUTHOR BADGE: MOVED OUTSIDE */}
               {liveUpdateAuthor && (
                 <div className="last-edited-badge right-aligned">
                   <RiUserVoiceLine /> Posted by {liveUpdateAuthor}
@@ -428,7 +430,8 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
         <section className="updates-general-section">
           <div className="section-header">
             <h2 className="section-title">General Notice</h2>
-            {!isEditingGeneral && (
+            {/* FIX 3: ADDED ADMIN CHECK HERE */}
+            {isAdmin && !isEditingGeneral && (
               <button onClick={() => { setTempGeneral(generalText); setIsEditingGeneral(true); }} className="edit-trigger">
                 <RiEditLine /> Edit
               </button>
@@ -449,7 +452,6 @@ const Home = ({ isAdmin, globalData, userProfile, activeProfile }) => {
               <div className="message-container">
                 <p className="message-body">{generalText || "No general notices."}</p>
               </div>
-              {/* AUTHOR BADGE: MOVED OUTSIDE */}
               {generalAuthor && (
                 <div className="last-edited-badge right-aligned">
                   <RiUserVoiceLine /> Posted by {generalAuthor}
