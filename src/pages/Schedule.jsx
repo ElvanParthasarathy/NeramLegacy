@@ -1,4 +1,6 @@
-import React, { useState, useEffect, forwardRef } from "react";
+import React, { useState, useEffect, forwardRef, useMemo } from "react";
+import { db } from "../firebase"; 
+import { ref, onValue } from "firebase/database";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 
@@ -23,12 +25,18 @@ const CustomCalendarButton = forwardRef(({ onClick }, ref) => (
 ));
 
 const Schedule = ({ globalData, userProfile, activeProfile }) => {
-  const { masterData, allCalendar, isSyncing } = globalData;
+  // --- 1. SAFE DESTRUCTURING (Crash Prevention) ---
+  const { masterData = {}, allCalendar = [], isSyncing } = globalData || {};
 
   const [currentDate, setCurrentDate] = useState(new Date());
   const [dayOrder, setDayOrder] = useState("");
   const [todayNote, setTodayNote] = useState("");
   const [activeTab, setActiveTab] = useState("class"); 
+
+  // --- 2. SPLIT STATE FOR EVENTS ---
+  const [globalEvents, setGlobalEvents] = useState([]);   
+  const [sectionEvents, setSectionEvents] = useState([]); 
+  const [areEventsLoading, setAreEventsLoading] = useState(true);
 
   const [activeExamPeriod, setActiveExamPeriod] = useState(null); 
   const [activeExamToday, setActiveExamToday] = useState(null);   
@@ -38,6 +46,44 @@ const Schedule = ({ globalData, userProfile, activeProfile }) => {
     return masterData.courses?.find(c => c.code === code)?.name || "General Subject";
   };
 
+  // --- 3. MERGE LOGIC ---
+  const todayEvents = useMemo(() => {
+    const combined = [...globalEvents, ...sectionEvents];
+    return Array.from(new Map(combined.map(item => [item.id || item.title, item])).values());
+  }, [globalEvents, sectionEvents]);
+
+  // Detect Special Events
+  const fullDayEvent = todayEvents.find(e => e.type === "FullDay");
+  const halfDayEvent = todayEvents.find(e => e.type === "HalfDay");
+
+  // --- 4. FETCH SECTION EVENTS ---
+  useEffect(() => {
+    const y = currentDate.getFullYear();
+    const m = String(currentDate.getMonth() + 1).padStart(2, '0');
+    const d = String(currentDate.getDate()).padStart(2, '0');
+    const todayStr = `${y}-${m}-${d}`;
+
+    if (activeProfile?.section) {
+      setAreEventsLoading(true);
+      const { batch, department, section } = activeProfile;
+      const sectionEventsRef = ref(db, `events/${batch}/${department}/${section}`);
+      
+      const unsub = onValue(sectionEventsRef, (snap) => {
+        const data = snap.val() || [];
+        const rawEvents = Array.isArray(data) ? data : Object.values(data);
+        const todaysSpecialEvents = rawEvents.filter(e => e.date === todayStr);
+        
+        setSectionEvents(todaysSpecialEvents);
+        setAreEventsLoading(false);
+      });
+      return () => unsub();
+    } else {
+      setSectionEvents([]);
+      setAreEventsLoading(false);
+    }
+  }, [activeProfile, currentDate]);
+
+  // --- 5. LOGIC RESOLUTION (Day Order & Global Events) ---
   useEffect(() => {
     if (!masterData || !allCalendar) return;
 
@@ -46,19 +92,26 @@ const Schedule = ({ globalData, userProfile, activeProfile }) => {
     const d = String(currentDate.getDate()).padStart(2, '0');
     const todayStr = `${y}-${m}-${d}`;
 
-    const tomorrowDate = new Date(currentDate);
-    tomorrowDate.setDate(tomorrowDate.getDate() + 1);
-    const ty = tomorrowDate.getFullYear();
-    const tm = String(tomorrowDate.getMonth() + 1).padStart(2, '0');
-    const td = String(tomorrowDate.getDate()).padStart(2, '0');
-    const tomorrowStr = `${ty}-${tm}-${td}`;
+    // Set Global Events
+    const gEvents = allCalendar.filter(event => event.date === todayStr);
+    setGlobalEvents(gEvents);
 
+    // Exam Logic
     const currentPeriod = masterData.exams?.find(ex => todayStr >= ex.startDate && todayStr <= ex.endDate);
     setActiveExamPeriod(currentPeriod || null);
 
     if (currentPeriod) {
       const subToday = currentPeriod.subjects?.find(s => s.date === todayStr);
       setActiveExamToday(subToday ? { ...currentPeriod, todaySub: subToday } : null);
+      
+      // Calculate Tomorrow
+      const tomorrowDate = new Date(currentDate);
+      tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+      const ty = tomorrowDate.getFullYear();
+      const tm = String(tomorrowDate.getMonth() + 1).padStart(2, '0');
+      const td = String(tomorrowDate.getDate()).padStart(2, '0');
+      const tomorrowStr = `${ty}-${tm}-${td}`;
+
       const subTom = currentPeriod.subjects?.find(s => s.date === tomorrowStr);
       setActiveExamTomorrow(subTom ? { ...currentPeriod, tomSub: subTom } : null);
     } else {
@@ -66,9 +119,10 @@ const Schedule = ({ globalData, userProfile, activeProfile }) => {
       setActiveExamTomorrow(null);
     }
 
-    const todayEvents = allCalendar.filter(event => event.date === todayStr);
-    const holidayEvent = todayEvents.find(e => e.title.toLowerCase().includes("holiday"));
-    const orderEvent = todayEvents.find(e => e.title.toLowerCase().includes("order"));
+    // Day Order Logic (Using MERGED todayEvents would be ideal, but here we use Global + Check)
+    // We re-derive specific flags for the Note display
+    const holidayEvent = gEvents.find(e => e.title.toLowerCase().includes("holiday"));
+    const orderEvent = gEvents.find(e => e.title.toLowerCase().includes("order"));
 
     if (holidayEvent) {
       setTodayNote(`Holiday: ${holidayEvent.title}`);
@@ -85,44 +139,39 @@ const Schedule = ({ globalData, userProfile, activeProfile }) => {
         else { setDayOrder(order); setTodayNote(`Today is ${order}.`); }
       }
     }
-  }, [currentDate, globalData]);
+  }, [currentDate, globalData, allCalendar, masterData]);
 
-  // --- UPDATED: SMART COURSE RESOLVER ---
+  // --- SMART COURSE RESOLVER ---
   const getPeriodDetails = (cellContent) => {
-    // 1. Safety Check
     if (!cellContent || !masterData.courses) return { name: "", faculty: "", code: "" };
 
-    // 2. Handle Split Courses (e.g., "22EC601 A1 / 22EC602 A2")
     if (cellContent.includes("/")) {
       const parts = cellContent.split("/"); 
       
       const results = parts.map(part => {
         const trimmedPart = part.trim();
-        // Takes "22EC601 A1", splits by space, keeps "22EC601"
         const pureCode = trimmedPart.split(" ")[0]; 
-        
         const course = masterData.courses.find(c => c.code === pureCode);
-        
         return course 
           ? { name: course.name, faculty: course.faculty }
           : { name: trimmedPart, faculty: "" }; 
       });
 
       return {
-        // Join the results nicely with slashes
         name: results.map(r => r.name).join(" / "),
         faculty: results.map(r => r.faculty).join(" / "),
-        code: cellContent // Keep the original text (e.g., "Code A / Code B")
+        code: cellContent 
       };
     }
 
-    // 3. Handle Normal Single Courses
     const pureCode = cellContent.split(" ")[0].trim();
     const course = masterData.courses.find((c) => c.code === pureCode);
     return course 
       ? { ...course, code: cellContent } 
       : { name: cellContent, faculty: "", code: cellContent };
   };
+
+  const isLoading = isSyncing || (activeProfile?.section && areEventsLoading);
 
   if (isSyncing && (!masterData.courses || masterData.courses.length === 0)) {
     return <div className="loading-container">Syncing Schedule Data...</div>;
@@ -154,7 +203,6 @@ const Schedule = ({ globalData, userProfile, activeProfile }) => {
           </div>
 
           <div className="date-controls-group">
-             {/* This wrapper ensures the selection is only triggered by clicking, not typing */}
             <div className="date-picker-wrapper">
               <DatePicker 
                 selected={currentDate} 
@@ -174,7 +222,6 @@ const Schedule = ({ globalData, userProfile, activeProfile }) => {
 
             <button 
               className="round-calendar-btn" 
-              /* Triggering click on the DatePicker container via a ref or query */
               onClick={() => document.querySelector('.date-display-pill').click()}
               type="button"
             >
@@ -185,60 +232,115 @@ const Schedule = ({ globalData, userProfile, activeProfile }) => {
 
         {activeTab === 'class' ? (
           <>
-            {(activeExamToday || (dayOrder && masterData.timetable?.[dayOrder]) || (activeExamPeriod && !activeExamPeriod.type.includes('CT'))) && (
-              <section className="today-schedule-section">
-                {activeExamToday && (
-                  <div className={`exam-mini-card ${activeExamToday.type.includes('CT') ? 'cycle' : 'major'}`}>
-                    <div className="exam-tag">TODAY'S EXAM</div>
-                    <div className="exam-content-flex">
-                      <RiTrophyLine className="exam-icon-large" />
-                      <div className="exam-info">
-                        <h3>{activeExamToday.title}</h3>
-                        <p><strong>{activeExamToday.todaySub.code}</strong>: {getSubjectName(activeExamToday.todaySub.code)}</p>
-                        <div className="exam-meta">
-                          <span><RiTimeLine /> {activeExamToday.todaySub.startTime} - {activeExamToday.todaySub.endTime}</span>
-                          <span className="portion-tag"><RiFilePaperLine /> {activeExamToday.todaySub.portion}</span>
+            {/* LOGIC: Check Full Day Event -> Check Exam -> Check Schedule */}
+            {isLoading ? <div className="loading-shimmer" style={{margin:'20px 0'}}>Loading Schedule...</div> : (
+               <>
+                 {/* 1. FULL DAY EVENT (Highest Priority) */}
+                 {fullDayEvent ? (
+                    <section className="today-schedule-section">
+                      <div className="exam-mini-card major"> 
+                        <div className="exam-tag">TODAY'S EVENT</div>
+                        <div className="exam-content-flex">
+                          <RiCalendarEventLine className="exam-icon-large" />
+                          <div className="exam-info">
+                            <h3>{fullDayEvent.title}</h3>
+                            <p>{fullDayEvent.description || "Full Day Event"}</p>
+                            <div className="exam-meta">
+                              <span><RiTimeLine /> Full Day</span>
+                              <span className="portion-tag"><RiInformationLine /> No Classes</span>
+                            </div>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </div>
-                )}
-                {(!activeExamPeriod || activeExamPeriod.type.includes('CT')) ? (
-                  dayOrder && masterData.timetable?.[dayOrder] && (
-                    <>
-                      <h2 className="section-title">Timetable for {activeProfile?.section} ({dayOrder})</h2>
-                      <div className="table-overflow">
-                        <table className="schedule-table">
-                          <thead><tr><th>#</th><th>Course Details</th><th>Faculty</th></tr></thead>
-                          <tbody>
-                            {masterData.timetable[dayOrder].map((code, index) => {
-                              const { name, faculty } = getPeriodDetails(code);
-                              return (
-                                <tr key={index}>
-                                  <td className="cell-hour">{index + 1}</td>
-                                  <td className="cell-course">
-                                    <div className="course-code">{code}</div>
-                                    <div className="course-name">{name}</div>
-                                  </td>
-                                  <td className="cell-faculty">{faculty}</td>
-                                </tr>
-                              );
-                            })}
-                          </tbody>
-                        </table>
+                      <div className="major-exam-notice">
+                        <RiInformationLine />
+                         <div>
+                           <h4 className="notice-bold">Classes Suspended</h4>
+                           <p className="notice-sub">Day reserved for <strong>{fullDayEvent.title}</strong>.</p>
+                         </div>
                       </div>
-                    </>
-                  )
-                ) : (
-                  <div className="major-exam-notice">
-                    <RiInformationLine />
-                    <div>
-                      <h4 className="notice-bold">Classes Suspended</h4>
-                      <p className="notice-sub">Regular classes are suspended during the <strong>{activeExamPeriod.title}</strong> period.</p>
-                    </div>
-                  </div>
-                )}
-              </section>
+                    </section>
+                 ) : (
+                    /* 2. REGULAR / EXAM VIEW */
+                    (activeExamToday || (dayOrder && masterData.timetable?.[dayOrder]) || (activeExamPeriod && !activeExamPeriod.type.includes('CT'))) && (
+                      <section className="today-schedule-section">
+                        
+                        {/* A. TODAY'S EXAM */}
+                        {activeExamToday && (
+                          <div className={`exam-mini-card ${activeExamToday.type.includes('CT') ? 'cycle' : 'major'}`}>
+                            <div className="exam-tag">TODAY'S EXAM</div>
+                            <div className="exam-content-flex">
+                              <RiTrophyLine className="exam-icon-large" />
+                              <div className="exam-info">
+                                <h3>{activeExamToday.title}</h3>
+                                <p><strong>{activeExamToday.todaySub.code}</strong>: {getSubjectName(activeExamToday.todaySub.code)}</p>
+                                <div className="exam-meta">
+                                  <span><RiTimeLine /> {activeExamToday.todaySub.startTime} - {activeExamToday.todaySub.endTime}</span>
+                                  <span className="portion-tag"><RiFilePaperLine /> {activeExamToday.todaySub.portion}</span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* B. HALF DAY EVENT */}
+                        {halfDayEvent && !activeExamToday && (
+                          <div className="exam-mini-card cycle" style={{marginBottom:'15px'}}>
+                            <div className="exam-tag">SPECIAL EVENT</div>
+                            <div className="exam-content-flex">
+                              <RiCalendarEventLine className="exam-icon-large" />
+                              <div className="exam-info">
+                                <h3>{halfDayEvent.title}</h3>
+                                <p>{halfDayEvent.description || "Special Session"}</p>
+                                <div className="exam-meta">
+                                  <span><RiTimeLine /> {halfDayEvent.startTime || "09:00"} - {halfDayEvent.endTime || "12:00"}</span>
+                                  <span className="portion-tag"><RiInformationLine /> Event</span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* C. TIMETABLE vs SUSPENSION */}
+                        {(!activeExamPeriod || activeExamPeriod.type.includes('CT')) ? (
+                          dayOrder && masterData.timetable?.[dayOrder] && (
+                            <>
+                              <h2 className="section-title">Timetable for {activeProfile?.section} ({dayOrder})</h2>
+                              <div className="table-overflow">
+                                <table className="schedule-table">
+                                  <thead><tr><th>#</th><th>Course Details</th><th>Faculty</th></tr></thead>
+                                  <tbody>
+                                    {masterData.timetable[dayOrder].map((code, index) => {
+                                      const { name, faculty } = getPeriodDetails(code);
+                                      return (
+                                        <tr key={index}>
+                                          <td className="cell-hour">{index + 1}</td>
+                                          <td className="cell-course">
+                                            <div className="course-code">{code}</div>
+                                            <div className="course-name">{name}</div>
+                                          </td>
+                                          <td className="cell-faculty">{faculty}</td>
+                                        </tr>
+                                      );
+                                    })}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </>
+                          )
+                        ) : (
+                          <div className="major-exam-notice">
+                            <RiInformationLine />
+                            <div>
+                              <h4 className="notice-bold">Classes Suspended</h4>
+                              <p className="notice-sub">Regular classes are suspended during the <strong>{activeExamPeriod.title}</strong> period.</p>
+                            </div>
+                          </div>
+                        )}
+                      </section>
+                    )
+                 )}
+               </>
             )}
 
             <section className="weekly-overview-section">
@@ -259,7 +361,7 @@ const Schedule = ({ globalData, userProfile, activeProfile }) => {
                                   <div className="course-code">{code}</div>
                                   <div className="course-name">{name}</div>
                                 </td>
-                                  <td className="cell-faculty">{faculty}</td>
+                                <td className="cell-faculty">{faculty}</td>
                               </tr>
                             );
                           })}
@@ -380,4 +482,3 @@ const Schedule = ({ globalData, userProfile, activeProfile }) => {
 };
 
 export default Schedule;
-
