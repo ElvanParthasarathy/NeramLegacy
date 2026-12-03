@@ -34,7 +34,7 @@
     "vite": "^7.2.4"
   },
   "description": "Legacy React 19 + Vite academic portal (Neram) with Firebase authentication and timetable modules.",
-  "license": "Apache-2.0",
+  "license": "AGPL-3.0-or-later",
   "author": {
     "name": "Elvan Parthasarathy",
     "email": "elvanpartha@gmail.com",
